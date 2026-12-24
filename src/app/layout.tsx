@@ -3,16 +3,16 @@ import { Bodoni_Moda, Manrope, Geist_Mono } from "next/font/google";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import Intro from "@/components/Intro";
-import CursorInk from "@/components/CursorInk";
+import { focusAreas, profile } from "@/data/portfolio";
 import "./globals.css";
 import "./immersive.css";
-import "./mascot-story.css";
+import "./hello-scene.css";
 import "./chapter-craft.css";
 import "./canvas-study.css";
 import "./scene-details.css";
-import "./hero-puzzle.css";
 import "./atmosphere-studies.css";
 import "./cursor-ink.css";
+import "./portrait-hero.css";
 
 const geist = Manrope({
   variable: "--font-geist",
@@ -26,14 +26,14 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Caesar Ferdiana Suwandi | Software / AI / Cloud",
+  title: `${profile.name} | ${profile.role}`,
   description:
-    "Kenalan dengan Caesar Ferdiana Suwandi, mahasiswa Informatika UNDIP yang suka membangun software, bereksperimen dengan AI, dan mendalami cloud.",
-  keywords: ["Caesar Ferdiana Suwandi", "developer", "portfolio", "Informatika UNDIP", "web development", "AI"],
+    "Kenalan dengan Caesar Ferdiana Suwandi, mahasiswa Informatika UNDIP yang mendalami cybersecurity, cloud, dan AI.",
+  keywords: [profile.name, "developer", "portfolio", "Informatika UNDIP", ...focusAreas],
   authors: [{ name: "Caesar Ferdiana Suwandi" }],
   openGraph: {
-    title: "Caesar Ferdiana Suwandi | Software / AI / Cloud",
-    description: "Software, AI, dan cloud. Lihat projek dan perjalanan belajar Caesar.",
+    title: `${profile.name} | ${profile.role}`,
+    description: "Cybersecurity, cloud, dan AI. Lihat projek dan perjalanan belajar Caesar.",
     type: "website",
     locale: "id_ID",
   },
@@ -47,7 +47,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <Navbar />
         <main>{children}</main>
         <Footer />
-        <CursorInk />
       </body>
     </html>
   );

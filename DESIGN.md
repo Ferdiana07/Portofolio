@@ -5,6 +5,11 @@ colors:
   forest-accent: "#254c3e"
   forest-ink: "#19372d"
   mineral-mint: "#bdd0b6"
+  portrait-canvas: "#211c19"
+  portrait-cream: "#f5e9d4"
+  portrait-gold: "#e9bc89"
+  portrait-warm-light: "#4e382b"
+  portrait-muted: "#dacbb8"
   rose-clay: "#e2c5c7"
   muted-lilac: "#d3c8e2"
   warm-apricot: "#e6bca7"
@@ -16,9 +21,9 @@ colors:
 typography:
   display:
     fontFamily: "Bodoni Moda, Georgia, serif"
-    fontSize: "clamp(8rem, 19vw, 18rem)"
+    fontSize: "clamp(5.25rem, 11.2vw, 11rem)"
     fontWeight: 400
-    lineHeight: 1
+    lineHeight: 0.82
     letterSpacing: "-0.04em"
   headline:
     fontFamily: "Bodoni Moda, Georgia, serif"
@@ -89,16 +94,17 @@ components:
 
 **Creative North Star: "A personal workshop on woven canvas"**
 
-The portfolio feels personal, elegant, and a little playful. Muted fabric-like grounds, a tactile C/F/S paper puzzle, and large Bodoni lettering give it an identity connected to its owner. Professional information stays readable in Manrope, with friendly Indonesian copy rather than advertising slogans.
+The portfolio opens on Caesar’s painted portrait and oversized Bodoni lettering against a textured, dark canvas. Professional information stays readable in Manrope. Studio light and floating dust give the opening scene depth.
 
-Texture is a clearly woven, static material; motion supplies the changing point of view. Fullscreen chapters provide room to read before reversible iris, side-curtain, and rounded-arch reveals, while controls and selected information panels feel raised or pressed into their surroundings. Sparse vector linework, drifting fibres, and shallow relief move slowly without covering the work. The opening puzzle is code-native paper geometry, not a rendered person or mascot. Its twelve fragments scatter across the hero only after an explicit action.
+Fullscreen chapters leave room to read before reversible iris, side-curtain, and rounded-arch reveals. The hero uses CSS perspective so its layers move at different rates under a fine pointer. Selected controls and information panels use raised or recessed relief.
 
 **Key Characteristics:**
 
 - Woven canvas and muted chapter colors.
 - Expressive serif display type with clear sans-serif information.
+- A full-height gouache portrait with a natural gaze painted into the artwork.
 - Tactile controls and selectively moulded information panels.
-- A fullscreen C/F/S paper puzzle with manual assembly and a stable reset control.
+- Soft dust around the portrait on dark woven canvas.
 - Fullscreen exploration with accessible content fallbacks.
 
 ## Colors
@@ -108,11 +114,12 @@ The palette moves between softened mineral and plant colors, anchored by deep, r
 ### Primary
 
 - **Forest Accent:** Shared actions on neutral surfaces; individual chapters provide their own paired accent and ink.
-- **Forest Ink:** Hero lettering, navigation, and the default dark foreground.
+- **Forest Ink:** Default dark foreground and navigation on light chapters.
+- **Portrait Canvas, Cream and Gold:** Opening scene ground, title and controls, and warm accent lettering.
 
 ### Secondary
 
-- **Mineral Mint:** Opening scene and CFS introduction.
+- **Mineral Mint:** CFS intro palette.
 - **Rose Clay:** The personal greeting and interest tabs.
 - **Muted Lilac:** Profile, education, and skills.
 - **Warm Apricot:** Project preview, paired with warm espresso text.
@@ -142,7 +149,7 @@ The broad serif name and italic greeting provide expression. Manrope handles the
 
 ### Hierarchy
 
-- **Display:** The oversized first name in the opening composition. Mobile uses a viewport-width size rather than squeezing the desktop measure.
+- **Display:** The oversized first name in the opening composition. The surname follows in warm gold italic. Phone widths use `clamp(4.3rem, 18.6vw, 7rem)`, short phones use `clamp(3.5rem, 16.5vw, 5rem)`, and short landscape uses `clamp(3.4rem, 13svh, 5.8rem)`.
 - **Headline:** Chapter titles. The greeting is a deliberate larger exception with staggered letters and an italic name.
 - **Title:** Project names and other clear entry points.
 - **Body:** Greeting copy uses the recorded body role; supporting information varies by component, with generous line height. The greeting's biography is constrained to a readable measure.
@@ -154,7 +161,7 @@ The broad serif name and italic greeting provide expression. Manrope handles the
 
 The enhanced landing page uses seven fullscreen chapters in one fixed stage. Desktop wheel input is routed to the active chapter's scrollable content first. A separate gesture at the boundary advances one chapter; leftover deltas and trackpad momentum never spill into repeated transitions. Compact layouts (up to 1024px or a coarse primary pointer) use arrows or the header menu, never scrolling, to change chapters. Content itself keeps native touch scrolling. The desktop content shell reaches a maximum width of 1240px. Non-hero chapter bodies reserve a bottom inset (110px) for the fixed journey controls; the hero keeps its own composition and is excluded from that rule. The learning chapter holds its introduction in place while the certificate pane scrolls independently; linear fallback restores normal document flow.
 
-The opening composition centers three tilted C/F/S paper sheets beneath the oversized first name, with smaller copy around them. Clicking the sheets scatters twelve quarters across the entire hero, leaving header and dock accessible. Faint assembled guides support manual placement; the stable reset reconstructs the original composition. The project CTA is temporarily hidden while playing and returns after assembly. On short laptops, the home area uses a viewport-relative height (50svh), a bottom offset (112px), and its action at the composition's bottom edge; short landscape uses a bottom offset (105px). The greeting is centered; factual chapters use content grids and lists. The separate project catalogue uses a two-column grid that becomes a single column on smaller screens.
+The opening composition places the painted face on the right and the large name and actions low on the left. On phones the portrait centers above the copy and fades into the same canvas. On short landscape screens the copy stays beside the painting at a compact scale. The hero presents the project link and CV above the dock. The separate project catalogue uses a two-column grid that becomes a single column on smaller screens.
 
 Responsive rules adapt at 1100px, 1024px, and 767px, with additional short-height treatments. On phones, the bottom controls retain the current chapter, previous/next arrows, and an icon-only background-motion toggle. Long content stays reachable. Reduced motion keeps the navigable stage but changes chapters instantly, suppressing decorative movement and looping type. Without JavaScript, all chapters remain in a readable linear document.
 
@@ -175,7 +182,7 @@ Neumorphism expresses the material of both controls and selected information pan
 
 ## Shapes
 
-Pills and circles signal actions. Fields have gently curved corners; project media and factual panels use broader but restrained corners. Thin borders or moulded edges provide separation without nested decorative frames. Circular reliefs and low-contrast SVG linework sit behind selected chapters. The woven tile is shared by chapter grounds, the intro, catalogue, footer and C/F/S sheets. The paper sheets have lightly rounded outer corners, a printed serif initial and a static folded highlight. The opening composition has no mascot. The separate About portrait uses the user-supplied `tanpa pupi.png`, fully contained as a half-body figure, with code-native pupil overlays matched to the blank eye shapes for its cursor-following gaze.
+Pills and circles signal actions. Fields have gently curved corners and media and factual panels use broader corners. Circular reliefs and low-contrast SVG linework sit behind selected chapters. The etched paths beside the hero portrait run from copper `#ad7b52` to warm gold `#f1c58f`. The separate About portrait uses the supplied `tanpa pupi.png` illustration.
 
 ## Components
 
@@ -203,19 +210,19 @@ The fixed header follows the chapter's ground and ink, with About me and Profil 
 
 Music is off by default, with a visible “Nyalakan musik” action. There is no additional lofi hint. The visitor's explicit play action attaches the supplied lofi track to an HTML audio element; it has no source before that action and uses `preload="none"`. Playback loops at a quiet volume (18%). Music pauses when the page is hidden and resumes only if the visitor had enabled it. Playback failure has a clear retry label.
 
-### Paper puzzle and staged motion
+### Studio light and staged motion
 
-The three sheets split into twelve independent quarters. A finite 620ms scatter with at most 132ms stagger reaches the whole hero, not just the central art box. Pointer capture and direct MotionValue updates support mouse/touch dragging without React renders per move. Rotated bounds keep fragments on screen; dropping within 30–56px of home magnetically aligns the fragment. Selected pieces offer Putar and Pasang, a single-click alternative to dragging. Arrow keys move, Shift increases the step, R rotates and Home places a piece. Progress reports actual assembled pieces. “Susun ulang” restores all sheets; there is no Acak button. Manual completion restores the break control and keyboard focus. Resize reflows the play area; blur, hidden pages and chapter changes cancel capture and finish in-flight movements at a consistent destination. Reduced motion makes placement/scatter immediate, without removing the game. No idle puzzle loop, physics, WebGL or new runtime package is used. Without JavaScript the assembled paper art stays visible and inert custom controls are hidden.
+The hero uses `caesar-gouache-restored.webp`, an ImageGen restoration of the supplied painting with the supplied studio portrait as a reference for the gaze. Two stationary eyelid clips bound the gaze. Two feathered masks sample just the original irises. A shared vector limits travel to 9.5 horizontal and 3.5 vertical source pixels so the skin, whites and lid edges stay still. The gaze settles first, then the head follows around the shirt opening by up to 2.1 degrees. The eyes blink twice in a 9.8-second sequence. On desktop the portrait keeps breathing when the cursor rests or leaves. Touch screens repeat a horizontal left, right, centre sequence. The shoulders and head breathe on a separate 5.4-second loop. The monospaced focus line erases and retypes over eight seconds. The two primary links catch a short sweep of reflected light with directional arrow movement on hover. Only the head and painted gaze track the pointer. The stationary canvas shares its texture with a cropped head layer and a narrow eye strip. Warm light dims, rests and rises over 16 seconds. Three layers of dust float around the silhouette. The effects pause when the chapter is inactive, the page is hidden or Gerak is off. Reduced motion shows a still composition.
 
-In the greeting, nearby glyphs gently repel a fine pointer. Software / AI / Cloud loops through typing, a reading hold, deleting and retyping (70ms type, 38ms delete, 1450ms hold, 500ms empty pause); complete accessible text remains available. The About portrait keeps the supplied pupil-free artwork on desktop, with code-native pupils following the real fine pointer and a clipped 5.6s hair-breeze layer. Compact and coarse-pointer layouts use the supplied finished illustration instead: its painted pupils stay static, the artificial cursor is absent, and only the quiet portrait/hair motion remains. Reduced motion removes the ambient portrait motion as well.
+In the greeting, nearby glyphs gently repel a fine pointer. The text “Cybersecurity / Cloud / AI” types at 70 ms per character, holds for 1450 ms, deletes at 38 ms per character, and pauses for 500 ms before repeating. The full text is available to assistive technology. The About portrait keeps the supplied pupil-free artwork on desktop, with code-native pupils following the real fine pointer and a clipped 5.6s hair-breeze layer. Compact and coarse-pointer layouts use the supplied finished illustration instead: its painted pupils stay static, the artificial cursor is absent, and only the quiet portrait/hair motion remains. Reduced motion removes the ambient portrait motion as well.
 
 Explicit chapter changes start one symmetric eased animation immediately—about 760ms on desktop and 660ms on compact layouts—without a long scroll runway or chained camera spring. The six boundaries now have six distinct woven-stage gestures: off-centre iris, diagonal curtain, vertical arch, pointed paper fold, centred rounded aperture, and soft vertical sweep. The chosen boundary is locked before the first frame so reversing never flashes the neighbouring transition. The outgoing scene recedes slightly while one incoming scene-body layer settles from the matching axis; individual children are not all animated again. Chapter theme and semantic state change before movement begins, with a temporary ground-coloured text halo keeping the transparent header legible across mixed grounds. Decorative atmosphere loops pause during the finite transition and resume afterward. Poses depend only on camera position, so the same position looks the same in either direction; a tiny boundary snap removes endpoint residue. The outgoing base and incoming clipped overlay remain opaque, only those two panels are visible, repeated navigation is ignored until the current transition settles, and reduced motion changes chapters instantly.
 
-Chapter-specific particles replace the earlier generic fibre layer rather than stacking on top of it. One shallow relief drifts (24s); project contour linework moves gently (26s). The opening contains twenty locally imported technology logos in forest ink, scattered as unframed printed marks. Three drift paths last 14–25s with staggered negative phases; phones retain fourteen logos, including AWS, Google, Gemini, ChatGPT/OpenAI, Java, HTML and MongoDB. Positions are deterministic and have separate mobile placement. These decorative marks are not additional skill claims. Objects and particles now move approximately 20% faster than the preceding 17–31s pass, without increasing counts, travel distance, or chapter-transition speed.
+One shallow relief drifts over 24 seconds and project contour linework moves over 26 seconds. Positions are deterministic on each device size.
 
 Each other chapter has six objects plus seven small particles: birds/feathers with pollen drift, orbit/code/node marks with hollow motes, wireframe prisms with diamond drift, route/compass waypoints, stars with constellation traces and glimmer, or post/paper planes with rising message rings. On phones, four objects and four particles remain. Backgrounds are permanently inert and aria-hidden; they never intercept input or cover the foreground with overlays. Only transforms and bounded opacity animate; texture, paths and shadows stay static. Inactive motifs are paused; hidden pages, manual background pause and reduced motion stop the loops. There is no canvas runtime, frame callback, physics engine, network asset dependency or new runtime package. Scene updates touch only outgoing/incoming accessibility states; scroll-cue geometry is read on a subsequent frame after arrival, not between transition writes.
 
-A fine mouse pointer uses a locally authored woven-paper arrow via the browser's native SVG cursor mechanism, with cream and forest action variants and the true hotspot at (3,3). This keeps pointing instant even between JavaScript frames, with an ordinary cursor fallback. A 36px chapter-tinted canvas seam follows directly (no spring delay), raised with static offset shadows and an inset dashed stitch; actionable targets open its scale to 1.2. Eight fixed, inert DOM fibres are recycled, moving only through transform/opacity for 480ms, at most once per 56ms after 12px travel. A single stitched click impression lasts 360ms. No new particles are spawned. Cursor geometry is never read from layout; no React state, root mouse variables, blend mode, filter, physics or extra package is used. Frames are requested only by pointer events, not an idle loop. Forms retain native text/select cursors; puzzle pieces retain grab/grabbing. Header/dock suppress fibre trails, not action feedback. Drag hides the follower and cancels fibres. Keyboard, leaving the window, intro, hidden pages, coarse/touch pointers, manual pause and reduced motion clear or suppress effects. Route cleanup cancels frames/animations and disconnects listeners. The catalogue uses the same bounded interaction in forest ink.
+A fine mouse pointer uses two local woven-paper SVGs through native CSS cursors on every page. The arrow hotspot is (3,3) and the action hotspot is (7,2). Fields retain their native text cursor.
 
 Before splitting, the C/F/S sheets gently open and lift as the mouse approaches, bounded to roughly 20px. Each sheet wrapper translates its four quarters together, paired with its guide, independently of MotionValue home/drag transforms. This reduces moving hover surfaces from fifteen to six. The three wrappers become display:contents while split so held fragments retain a global z-order and unchanged coordinates. Geometry is cached on first entry and invalidated on exit, resize and chapter changes; unchanged offsets are not rewritten. A local event-driven frame batches updates without React renders or an idle animation. Leaving, keyboard, blur, pause, hidden pages and reduced motion reset offsets. During chapter transitions and while broken the effect is disabled, preserving exact scatter, snap and reset geometry; touch has no proximity effect. The click target never moves with the sheets.
 

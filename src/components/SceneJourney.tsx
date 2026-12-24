@@ -277,7 +277,7 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       <div className="journey-frame">
         {Children.toArray(children).map((child, index) => (
           <div key={chapters[index].id} className="journey-panel" data-scene={chapters[index].id}>
-            <SceneAtmosphere chapter={chapters[index].id} />
+            {index !== 0 && <SceneAtmosphere chapter={chapters[index].id} />}
             <div className="scene-body" tabIndex={0} role="region" aria-label={chapters[index].label}>{child}</div>
           </div>
         ))}

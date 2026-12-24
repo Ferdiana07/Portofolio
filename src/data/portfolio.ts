@@ -1,7 +1,9 @@
+export const focusAreas = ["Cybersecurity", "Cloud", "AI"] as const;
+
 export const profile = {
   name: "Caesar Ferdiana Suwandi",
   shortName: "Caesar",
-  role: "Software / AI / Cloud",
+  role: focusAreas.join(" / "),
   university: "Universitas Diponegoro",
   faculty: "S1 Informatika - Semester 5",
   gpa: "N/A",

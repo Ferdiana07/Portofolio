@@ -10,7 +10,7 @@ export default function About() {
         <Reveal className="about-statement">
           <h2>Belajar, bikin, ulangi.</h2>
           <p>
-            Teori di kelas jadi lebih masuk akal setelah dicoba langsung. Dari situ saya terus belajar software, AI, dan cloud.
+            Teori di kelas jadi lebih masuk akal setelah dicoba langsung. Dari situ saya terus belajar cybersecurity, cloud, dan AI.
           </p>
         </Reveal>
 

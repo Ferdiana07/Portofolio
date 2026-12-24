@@ -1,0 +1,440 @@
+.dream-hero {
+  --hero-canvas: #211c19;
+  --hero-cream: #f5e9d4;
+  --hero-gold: #e9bc89;
+  --hero-margin: clamp(28px, 6.2vw, 112px);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: end;
+  min-height: 100svh;
+  padding: 110px var(--hero-margin) clamp(116px, 15svh, 161px);
+  overflow: hidden;
+  color: var(--hero-cream);
+  background:
+    radial-gradient(ellipse at 13% 0%, #4e382b, transparent 56%),
+    var(--canvas-weave) 0 0 / 68px 68px,
+    var(--hero-canvas);
+}
+
+.hero-studio {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hero-portrait {
+  position: absolute;
+  inset: 55px 0 0 21%;
+  margin: 0;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 27%), linear-gradient(180deg, transparent, #000 8%, #000 76%, transparent);
+  mask-composite: intersect;
+}
+
+.hero-portrait-art {
+  position: absolute;
+  inset: -2.5%;
+  container-type: size;
+}
+
+/* Cover the frame while retaining one coordinate system for the painted layers. */
+.portrait-paint {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, calc(100cqh * 1679 / 937));
+  aspect-ratio: 1679 / 937;
+  transform: translate(-50%, -50%);
+}
+
+.portrait-paint > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.portrait-head {
+  position: absolute;
+  left: calc(514 / 1679 * 100%);
+  top: 0;
+  width: calc(652 / 1679 * 100%);
+  height: calc(680 / 937 * 100%);
+  background-image: var(--portrait-source);
+  background-size: calc(1679 / 652 * 100%) auto;
+  background-position: calc(514 / (1679 - 652) * 100%) top;
+  background-repeat: no-repeat;
+  /* Pivot at the shirt opening. Blend the lower neck into the fixed collar. */
+  mask-image:
+    radial-gradient(ellipse 48.62% 53% at 49.54% 42%, #000 75%, transparent),
+    linear-gradient(black 79%, transparent 96%);
+  mask-composite: intersect;
+  transform-origin: calc(323 / 652 * 100%) calc(655 / 680 * 100%);
+}
+
+.portrait-lids {
+  position: absolute;
+  left: calc((730 - 514) / 652 * 100%);
+  top: calc(315 / 680 * 100%);
+  width: calc(220 / 652 * 100%);
+  height: calc(45 / 680 * 100%);
+}
+
+.portrait-blink { transform: translateY(-24px); }
+
+.hero-portrait::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, var(--hero-canvas), #211c19ab 12%, transparent 37%);
+}
+
+.hero-studio-light {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 68% 34%, #ffcb8638, transparent 54%),
+    linear-gradient(123deg, transparent 30%, #f8c8932b 48%, transparent 65%);
+  opacity: .5;
+}
+
+/* Three small layers of illuminated dust drift around the silhouette.
+   Keep the centre of the face clear and fade toward the copy. */
+.hero-dust {
+  position: absolute;
+  inset: 10% 0 13% 23%;
+  mask-image: radial-gradient(ellipse 24% 45% at 49% 38%, transparent 59%, black 100%);
+}
+
+.hero-dust i {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background:
+    radial-gradient(circle at 12% 16%, #ffdfaa 1px, transparent 2px),
+    radial-gradient(circle at 36% 9%, #fff2d6 .7px, transparent 1.5px),
+    radial-gradient(circle at 69% 28%, #ffd5a5 1px, transparent 2px),
+    radial-gradient(circle at 93% 18%, #f5dcba 1px, transparent 1.7px),
+    radial-gradient(circle at 81% 47%, #ffe1ad 1.2px, transparent 2px),
+    radial-gradient(circle at 25% 54%, #ffd48e .9px, transparent 2px),
+    radial-gradient(circle at 72% 72%, #ffbf7d 1px, transparent 2px),
+    radial-gradient(circle at 96% 84%, #ffeecb .8px, transparent 1.6px),
+    radial-gradient(circle at 8% 76%, #f8ca98 .7px, transparent 1.7px);
+}
+.hero-dust i:nth-child(2) { inset: 5% 7% 8% 2%; rotate: 180deg; }
+.hero-dust i:nth-child(3) { inset: 12% 4% 0 14%; scale: -1 1; }
+
+.portrait-hero-content {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 540px);
+}
+
+.portrait-hero-name {
+  margin: 0;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(5.25rem, 11.2vw, 11rem);
+  font-weight: 400;
+  line-height: .82;
+  letter-spacing: -.04em;
+}
+
+.portrait-hero-name span {
+  display: block;
+  margin-top: .35em;
+  color: var(--hero-gold);
+  font-size: .37em;
+  font-style: italic;
+  line-height: 1.15;
+  letter-spacing: -.026em;
+}
+
+.portrait-hero-interests {
+  width: max-content;
+  margin: 26px 0 10px;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: clamp(.82rem, 1.05vw, .98rem);
+  font-weight: 550;
+  color: var(--hero-cream);
+}
+
+.portrait-type {
+  display: block;
+  box-sizing: content-box;
+  width: 100%;
+  border-inline-end: 2px solid transparent;
+  white-space: pre;
+  overflow: hidden;
+  line-height: 1.55;
+}
+
+.portrait-hero-bio {
+  max-width: 34ch;
+  margin: 0;
+  color: #dacbb8;
+  font-size: clamp(.83rem, 1.14vw, 1rem);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+.portrait-hero-actions, .portrait-hero-socials {
+  display: flex;
+  align-items: center;
+}
+
+.portrait-hero-actions { gap: 10px; margin-top: 22px; }
+
+.portrait-hero-actions a {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  color: inherit;
+  font-size: .82rem;
+  font-weight: 650;
+}
+
+.portrait-hero-actions > a {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 0 15px;
+  border-radius: 999px;
+  transition: color 180ms ease-out, background-color 180ms ease-out, border-color 180ms ease-out;
+}
+
+.portrait-hero-actions > a:not(.portrait-hero-primary) {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  font-weight: 650;
+  border: 1px solid color-mix(in srgb, currentColor 39%, transparent);
+  background: color-mix(in srgb, var(--chapter-ground, #211c19) 25%, transparent);
+}
+
+.portrait-hero-actions .portrait-hero-primary {
+  color: #301e16;
+  background: #f3d5aa;
+  box-shadow: 0 5px 12px #120d0a58, inset 0 1px 1px #fff5df;
+}
+
+.portrait-hero-actions .portrait-hero-primary:is(:focus-visible, :active) { background: #ffebcb; }
+.portrait-hero-actions > a:not(.portrait-hero-primary):is(:focus-visible, :active) {
+  background: var(--chapter-ink, #f5e9d4);
+  color: var(--chapter-ground, #211c19);
+}
+
+.portrait-hero-socials {
+  margin-left: 4px;
+  padding-left: 7px;
+  border-left: 1px solid #eaccaa44;
+}
+
+.portrait-hero-socials a { width: 44px; border-radius: 50%; }
+.portrait-hero-socials a:hover { color: var(--hero-gold); }
+
+.portrait-hero-actions a:focus-visible {
+  outline: 2px solid var(--hero-gold);
+  outline-offset: 4px;
+}
+
+body:has(.journey:not([data-enhanced=true]) [data-scene=top]) .site-nav[data-surface=home] {
+  --chapter-ink: #f5e9d4;
+  --chapter-ground: #211c19;
+  --neu-surface: #382b24;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .portrait-hero-actions .portrait-hero-primary:hover { background: #ffebcb; }
+  .portrait-hero-actions > a:not(.portrait-hero-primary):hover {
+    background: var(--chapter-ink, #f5e9d4);
+    color: var(--chapter-ground, #211c19);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .journey[data-motion-paused=false] .portrait-hero-actions > a {
+    transition: transform 220ms var(--ease), box-shadow 240ms ease-out, color 180ms ease-out, background-color 180ms ease-out;
+  }
+  .journey[data-motion-paused=false] .portrait-hero-actions > a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(110deg, transparent 30%, #fff9db99, transparent 70%);
+    transform: translateX(-110%);
+  }
+  .journey[data-motion-paused=false] .portrait-hero-actions > a:active { transform: scale(.96); }
+  .journey[data-motion-paused=false] .portrait-hero-actions > a:focus-visible::after {
+    animation: portrait-sheen 600ms ease-out;
+  }
+
+  .portrait-type {
+    animation: portrait-type 8s steps(var(--type-count)) infinite paused,
+      portrait-caret 8s linear infinite paused;
+  }
+  html[data-intro=done] .journey[data-active=top][data-motion-paused=false]:not([data-hidden=true], [data-transitioning=true]) {
+    & .portrait-blink { animation: portrait-blink 9.8s ease-in-out infinite; }
+    & .portrait-type { animation-play-state: running; }
+  }
+  .journey[data-motion-paused=true] .portrait-type { animation: none; }
+  .journey[data-active=top][data-motion-paused=false] .portrait-head { will-change: transform; }
+  .hero-studio-light { animation: hero-light-cycle 16s ease-in-out infinite paused; }
+  .hero-dust i { animation: dust-float 11s ease-in-out -3s infinite alternate paused; }
+  .hero-dust i:nth-child(2) { animation-duration: 15s; animation-delay: -9s; }
+  .hero-dust i:nth-child(3) { animation-duration: 8s; animation-delay: -5s; }
+
+  /* Breathing is independent of gaze. CSS composes translate and rotate
+     with the head turn, so idle motion needs no JavaScript frame loop. */
+  .portrait-paint::after {
+    content: "";
+    position: absolute;
+    /* Rasterize just the jacket and shoulders, leaving the canvas still. */
+    inset: 63% 0 0;
+    background: var(--portrait-source) center bottom / 100% calc(100% / .37) no-repeat;
+    mask-image: radial-gradient(ellipse 39% 76% at 50% 76%, #000 63%, transparent);
+    transform-origin: 50% 100%;
+    animation: portrait-breathe 5.4s ease-in-out infinite paused;
+  }
+  .portrait-head { animation: portrait-nod 5.4s ease-in-out infinite paused; }
+  html[data-intro=done] .journey[data-active=top][data-motion-paused=false]:not([data-hidden=true], [data-transitioning=true]) {
+    & .portrait-head, & .portrait-paint::after, & .hero-studio-light,
+    & .hero-dust i { animation-play-state: running; }
+  }
+}
+
+@keyframes portrait-breathe {
+  0%, 100% { transform: translateY(0); }
+  44% { transform: translateY(-.65%); }
+}
+
+@keyframes portrait-nod {
+  0%, 100% { translate: 0 0; rotate: -.15deg; }
+  45% { translate: .07% -.34%; rotate: .2deg; }
+  79% { translate: -.04% -.06%; rotate: -.08deg; }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .journey[data-motion-paused=false] .portrait-hero-actions > a:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 7px 14px #10090470, inset 0 1px 1px #fff6db;
+  }
+  .journey[data-motion-paused=false] .portrait-hero-actions > a:hover::after {
+    animation: portrait-sheen 600ms ease-out;
+  }
+  .journey[data-motion-paused=false] .portrait-hero-actions > a:hover svg {
+    animation: portrait-arrow 430ms cubic-bezier(.2,.75,.3,1);
+  }
+  .portrait-hero-primary { --arrow-x: 0px; --arrow-y: 16px; }
+}
+
+@keyframes portrait-arrow {
+  38% { transform: translate(var(--arrow-x, 13px), var(--arrow-y, -13px)); opacity: 0; }
+  39% { transform: translate(calc(-1 * var(--arrow-x, 13px)), calc(-1 * var(--arrow-y, -13px))); opacity: 0; }
+  100% { transform: translate(0, 0); opacity: 1; }
+}
+
+@keyframes portrait-sheen { to { transform: translateX(110%); } }
+
+@keyframes portrait-type {
+  0%, 52%, 100% { width: 100%; }
+  67%, 73% { width: 0; }
+}
+
+@keyframes portrait-caret {
+  0%, 47%, 100% { border-color: transparent; }
+  51%, 97% { border-color: var(--hero-gold); }
+}
+
+@keyframes portrait-blink {
+  0%, 34%, 37.7%, 83%, 87%, 100% { transform: translateY(-24px); }
+  35.1%, 35.55%, 84.1%, 84.5% { transform: translateY(0); }
+  36.9%, 86.2% { transform: translateY(-21px); }
+}
+
+/* A long dim hold, a gradual rise, then a short warm plateau. */
+@keyframes hero-light-cycle {
+  0%, 100% { opacity: .55; }
+  20%, 33% { opacity: .06; }
+  71%, 82% { opacity: 1; }
+}
+
+@keyframes dust-float {
+  from { opacity: .16; transform: translate(2%, 5%); }
+  45% { opacity: .64; }
+  to { opacity: .25; transform: translate(-5%, -6%); }
+}
+
+@media (max-width: 1040px) {
+  .hero-portrait { inset-inline-start: 13%; }
+}
+
+@media (max-width: 700px) {
+  .dream-hero {
+    --hero-margin: clamp(18px, 6vw, 35px);
+    padding-top: 84px;
+    padding-bottom: 122px;
+  }
+
+  .hero-portrait {
+    inset: 53px 0 auto;
+    height: min(57svh, 510px);
+    mask-image: linear-gradient(180deg, transparent, #000 11%, #000 70%, transparent);
+  }
+
+  .hero-portrait::after {
+    background: linear-gradient(0deg, var(--hero-canvas), #211c19bd 12%, transparent 40%);
+  }
+
+  .hero-studio-light { bottom: 35%; background: radial-gradient(ellipse at 52% 37%, #ffc88246, transparent 64%); }
+  .hero-dust { inset: 10% 0 46%; }
+
+  .portrait-hero-name { font-size: clamp(4.3rem, 18.6vw, 7rem); }
+  .portrait-hero-name span { font-size: .48em; }
+  .portrait-hero-interests { margin-block: 17px 8px; }
+  .portrait-hero-actions { gap: 8px; margin-top: 15px; }
+  .portrait-hero-actions > a { padding-inline: 12px; }
+  .portrait-hero-socials { margin-left: 0; padding-left: 1px; }
+}
+
+@media (max-width: 370px) {
+  .portrait-hero-actions { display: grid; grid-template-columns: minmax(0, 1.24fr) minmax(0, 1fr) auto; gap: 4px; }
+  .portrait-hero-actions > a { gap: 4px; padding-inline: 5px; font-size: .76rem; }
+  .portrait-hero-actions > a svg { width: 14px; height: 14px; }
+  .portrait-hero-socials { padding-left: 0; border-left: 0; }
+}
+
+@media (max-width: 700px) and (max-height: 700px) {
+  .hero-portrait { height: 52svh; }
+  .portrait-hero-name { font-size: clamp(3.5rem, 16.5vw, 5rem); }
+  .portrait-hero-interests { margin-top: 12px; }
+  .portrait-hero-actions { margin-top: 10px; }
+}
+
+@media (min-width: 701px) and (max-height: 570px) {
+  .dream-hero { padding-block: 64px 101px; }
+  .hero-portrait { inset-block-start: 42px; }
+  .portrait-hero-name { font-size: clamp(3.4rem, 13svh, 5.8rem); }
+  .portrait-hero-name span { margin-top: .27em; }
+  .portrait-hero-interests { margin-block: 10px 4px; }
+  .portrait-hero-bio { max-width: 43ch; }
+  .portrait-hero-actions { margin-top: 8px; }
+}
+
+/* Raised switches share the chapter's surface and sink when pressed. */
+.music-control .sound-toggle[aria-pressed],
+button.motion-pause[aria-pressed] {
+  border-radius: 999px;
+  background: linear-gradient(145deg, #ffffff0d, #00000012), var(--neu-surface);
+  box-shadow: -4px -4px 9px var(--neu-light), 5px 6px 12px var(--neu-dark),
+    inset 1px 1px 2px #fff3, inset -2px -2px 4px #0003;
+  transition: box-shadow 180ms ease-out;
+}
+button.motion-pause { padding-inline: 12px; }
+:is(.music-control .sound-toggle, .motion-pause):is(:active, [aria-pressed=true]) {
+  box-shadow: inset 3px 4px 8px var(--neu-dark), inset -3px -3px 7px var(--neu-light),
+    0 1px 1px #ffffff24;
+}

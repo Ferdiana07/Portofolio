@@ -4,6 +4,18 @@
   "title": "Design System: Caesar Ferdiana Suwandi",
   "extensions": {
     "colorMeta": {
+      "portrait-canvas": {
+        "role": "primary",
+        "displayName": "Portrait Canvas"
+      },
+      "portrait-cream": {
+        "role": "primary",
+        "displayName": "Portrait Cream"
+      },
+      "portrait-gold": {
+        "role": "secondary",
+        "displayName": "Portrait Gold"
+      },
       "forest-accent": {
         "role": "primary",
         "displayName": "Forest Accent",
@@ -162,7 +174,7 @@
     "typographyMeta": {
       "display": {
         "displayName": "Opening Name",
-        "purpose": "Bodoni name in the opening composition; viewport-scaled on phones."
+        "purpose": "Bodoni name on the painted opening canvas, with a gold italic surname and responsive scale."
       },
       "headline": {
         "displayName": "Chapter Title",
@@ -278,6 +290,11 @@
         "name": "typed-interests",
         "value": "250ms initial;70ms type;1450ms full hold;38ms delete;500ms empty hold",
         "purpose": "Loops only in active Hello; pause/hidden/reduced stops it. Accessible text stays complete."
+      },
+      {
+        "name": "portrait-gaze",
+        "value": "95ms cubic-bezier(.22,.61,.36,1), horizontal ±31 and vertical ±12 source pixels",
+        "purpose": "Move the two iris layers inside the painted eyelids. Center the gaze on touch, reduced motion, chapter changes, visibility loss, or pause."
       },
       {
         "name": "puzzle-scatter",
@@ -436,10 +453,11 @@
   ],
   "narrative": {
     "northStar": "A personal workshop on woven canvas",
-    "overview": "The portfolio feels personal, elegant, and a little playful. Muted fabric-like grounds, a tactile C/F/S paper puzzle, and large Bodoni lettering give it an identity connected to its owner. Professional information stays readable in Manrope, with friendly Indonesian copy rather than advertising slogans.\n\nTexture is a clearly woven, static material; motion supplies the changing point of view. Fullscreen chapters provide room to read before reversible iris, side-curtain, and rounded-arch reveals, while controls and selected information panels feel raised or pressed into their surroundings. Sparse vector linework, drifting fibres, and shallow relief move slowly without covering the work. The opening puzzle is code-native paper geometry, not a rendered person or mascot. Its twelve fragments scatter across the hero only after an explicit action.",
+    "overview": "The opening scene places Caesar’s painted portrait and large Bodoni lettering on a dark textured canvas. Two masked irises follow a fine pointer. The other chapters use woven grounds, restrained motion, and tactile controls. The C/F/S puzzle opens from an optional control in the hero.",
     "keyCharacteristics": [
       "Woven canvas and muted chapter colors.",
       "Expressive serif display type with clear sans-serif information.",
+      "A gouache portrait with independently masked irises.",
       "Tactile controls and selectively moulded information panels.",
       "A fullscreen C/F/S paper puzzle with manual assembly and a stable reset control.",
       "Fullscreen exploration with accessible content fallbacks."

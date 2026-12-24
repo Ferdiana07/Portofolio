@@ -1,36 +1,48 @@
 import type { CSSProperties } from "react";
-import { FaAws, FaJava } from "react-icons/fa6";
-import { RiOpenaiFill } from "react-icons/ri";
-import { SiCss, SiDocker, SiFigma, SiGit, SiGithub, SiGoogle, SiGooglecloud, SiGooglegemini, SiHtml5, SiMongodb, SiNextdotjs, SiNodedotjs, SiPostgresql, SiPython, SiReact, SiTailwindcss, SiTypescript } from "react-icons/si";
+import { FaAws } from "react-icons/fa6";
+import {
+  SiCss, SiDocker, SiFigma, SiGit, SiGithub, SiHtml5, SiJavascript, SiMongodb,
+  SiNextdotjs, SiNodedotjs, SiPostgresql, SiPython, SiReact, SiTailwindcss, SiTypescript,
+} from "react-icons/si";
 
-// Authored positions, not runtime randomness: stable hydration and clear reading space.
-// Mobile keeps the first 14, including every brand explicitly requested by Caesar.
+// Independent desktop and phone anchors leave space for the face and the copy.
 const technologies = [
-  { name: "AWS", Icon: FaAws, x: 7, y: 18, mx: 7, my: 42, size: 43 },
-  { name: "Google", Icon: SiGoogle, x: 91, y: 17, mx: 91, my: 15, size: 29 },
-  { name: "Gemini", Icon: SiGooglegemini, x: 79, y: 32, mx: 88, my: 43, size: 38 },
-  { name: "ChatGPT", Icon: RiOpenaiFill, x: 3, y: 65, mx: 9, my: 77, size: 36 },
-  { name: "Java", Icon: FaJava, x: 20, y: 36, mx: 87, my: 77, size: 38 },
-  { name: "HTML", Icon: SiHtml5, x: 95, y: 43, mx: 6, my: 27, size: 30 },
-  { name: "MongoDB", Icon: SiMongodb, x: 85, y: 80, mx: 93, my: 61, size: 38 },
-  { name: "React", Icon: SiReact, x: 22, y: 61, mx: 14, my: 48, size: 35 },
-  { name: "Python", Icon: SiPython, x: 77, y: 62, mx: 64, my: 45, size: 27 },
-  { name: "TypeScript", Icon: SiTypescript, x: 35, y: 16, mx: 42, my: 40, size: 23 },
-  { name: "Node.js", Icon: SiNodedotjs, x: 31, y: 84, mx: 7, my: 59, size: 28 },
-  { name: "Docker", Icon: SiDocker, x: 43, y: 36, mx: 81, my: 82, size: 35 },
-  { name: "GitHub", Icon: SiGithub, x: 96, y: 62, mx: 51, my: 83, size: 28 },
-  { name: "CSS", Icon: SiCss, x: 80, y: 13, mx: 36, my: 45, size: 27 },
-  { name: "Next.js", Icon: SiNextdotjs, x: 59, y: 12, mx: 0, my: 0, size: 24 },
-  { name: "PostgreSQL", Icon: SiPostgresql, x: 70, y: 83, mx: 0, my: 0, size: 31 },
-  { name: "Google Cloud", Icon: SiGooglecloud, x: 55, y: 81, mx: 0, my: 0, size: 36 },
-  { name: "Git", Icon: SiGit, x: 5, y: 40, mx: 0, my: 0, size: 23 },
-  { name: "Tailwind CSS", Icon: SiTailwindcss, x: 94, y: 82, mx: 0, my: 0, size: 34 },
-  { name: "Figma", Icon: SiFigma, x: 25, y: 26, mx: 0, my: 0, size: 27 },
+  { name: "AWS", Icon: FaAws, x: 10, y: 21, mx: 13, my: 16, size: 52, ink: "#f5bd78" },
+  { name: "Docker", Icon: SiDocker, x: 31, y: 26, mx: 86, my: 67, size: 48, ink: "#99d2f6" },
+  { name: "Python", Icon: SiPython, x: 82, y: 33, mx: 87, my: 19, size: 39, ink: "#ffdb90" },
+  { name: "HTML", Icon: SiHtml5, x: 94, y: 47, mx: 10, my: 53, size: 34, ink: "#f99e70" },
+  { name: "CSS", Icon: SiCss, x: 43, y: 64, mx: 89, my: 48, size: 31, ink: "#c8b9ff" },
+  { name: "React", Icon: SiReact, x: 19, y: 25, mx: 12, my: 70, size: 38, ink: "#a6e5ef" },
+  { name: "Git", Icon: SiGit, x: 5, y: 32, mx: 86, my: 33, size: 26, ink: "#ef9475" },
+  { name: "Node.js", Icon: SiNodedotjs, x: 85, y: 70, mx: 10, my: 35, size: 40, ink: "#b0d7ab" },
+  { name: "TypeScript", Icon: SiTypescript, x: 90, y: 20, size: 26, ink: "#a3ccec" },
+  { name: "GitHub", Icon: SiGithub, x: 36, y: 16, size: 31, ink: "#f4debf" },
+  { name: "Tailwind CSS", Icon: SiTailwindcss, x: 72, y: 78, size: 37, ink: "#93dae6" },
+  { name: "PostgreSQL", Icon: SiPostgresql, x: 94, y: 79, size: 34, ink: "#b2cbe1" },
+  { name: "MongoDB", Icon: SiMongodb, x: 94, y: 60, size: 32, ink: "#a9d2aa" },
+  { name: "Figma", Icon: SiFigma, x: 44, y: 78, size: 25, ink: "#f4c5aa" },
+  { name: "Next.js", Icon: SiNextdotjs, x: 78, y: 18, size: 25, ink: "#f3d9b3" },
+  { name: "JavaScript", Icon: SiJavascript, x: 23, y: 16, size: 24, ink: "#e9cd7c" },
 ];
 
-/** Decorative only: these marks are not an additional claim of proficiency. */
 export default function TechConstellation() {
-  return <div className="scene-ornaments tech-constellation">
-    {technologies.map(({ name, Icon, x, y, mx, my, size }, index) => <span key={name} className={`scene-ornament tech-mote tech-drift-${index % 3} ambient-loop`} data-tech={name} style={{ "--tech-x": `${x}%`, "--tech-y": `${y}%`, "--tech-mobile-x": `${mx}%`, "--tech-mobile-y": `${my}%`, "--tech-size": `${size}px`, "--tech-tilt": `${index % 2 ? 7 : -9}deg`, "--tech-duration": `${14 + index % 6 * 2.2}s`, "--tech-delay": `${-index * 2.7}s` } as CSSProperties}><Icon focusable="false" /></span>)}
-  </div>;
+  return (
+    <div className="tech-constellation" aria-hidden="true">
+      {technologies.map(({ name, Icon, x, y, mx, my, size, ink }, index) => (
+        <span key={name} className={`scene-ornament tech-mote tech-drift-${index % 3} ambient-loop`}
+          data-tech={name}
+          data-compact={mx !== undefined}
+          style={{
+            "--tech-x": `${x}%`, "--tech-y": `${y}%`,
+            "--tech-mobile-x": `${mx ?? x}%`, "--tech-mobile-y": `${my ?? y}%`,
+            "--tech-size": `${size}px`, "--tech-ink": ink,
+            "--tech-tilt": `${index % 2 ? 6 : -7}deg`,
+            "--tech-duration": `${8 + index % 6 * 1.4}s`,
+            "--tech-delay": `${-index * 2.7}s`,
+          } as CSSProperties}>
+          <Icon focusable="false" />
+        </span>
+      ))}
+    </div>
+  );
 }

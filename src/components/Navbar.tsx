@@ -122,14 +122,6 @@ export default function Navbar() {
               {link.label}
             </Link>
           ))}
-          <a
-            href={profile.resume}
-            target="_blank"
-            rel="noreferrer"
-            className="nav-cv-button"
-          >
-            <ArrowDownToLine size={15} /> Resume CV
-          </a>
         </nav>
 
         <button

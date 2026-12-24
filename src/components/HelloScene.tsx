@@ -2,13 +2,14 @@
 
 import { getImageProps } from "next/image";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { ArrowUpRight, Code2, Cloud, ScanText } from "lucide-react";
+import { ArrowUpRight, Cloud, ScanText, ShieldCheck } from "lucide-react";
+import { focusAreas, profile } from "@/data/portfolio";
 
-const interests = [
-  { name: "Software", Icon: Code2, text: "Aku suka merangkai tampilan, API, dan database sampai jadi satu produk yang utuh. Bagian favoritku: saat sesuatu yang tadinya cuma ide akhirnya bisa diklik dan dipakai." },
-  { name: "AI", Icon: ScanText, text: "Di UlasJujur dan DOCVIA, aku bereksperimen dengan AI untuk membaca ulasan dan mencari jawaban dari dokumen. Aku penasaran sejauh mana AI bisa benar-benar membantu, bukan sekadar jadi fitur tambahan." },
-  { name: "Cloud", Icon: Cloud, text: "Cloud lagi aku dalami juga. Setelah aplikasinya jadi, aku ingin paham cara membuatnya tetap berjalan dengan baik dan bisa diakses orang lain. Masih banyak yang perlu dipelajari, dan itu justru menarik." },
-];
+const interests = {
+  Cybersecurity: { Icon: ShieldCheck, text: "Aku sedang belajar cara menjaga aplikasi dan data tetap aman, mulai dari kontrol akses dan validasi input sampai mengenali risiko sejak awal pengembangan." },
+  Cloud: { Icon: Cloud, text: "Setelah aplikasi jalan di laptop, aku ingin paham cara men-deploy, memantau, dan merawatnya supaya tetap bisa dipakai orang lain." },
+  AI: { Icon: ScanText, text: "Di UlasJujur dan SINAUWU, aku bereksperimen dengan AI untuk memahami sentimen ulasan dan mengubah PDF menjadi bahan belajar." },
+};
 
 const desktopPortraitImage = "/caesar-layers/tanpa pupi.png";
 const portraitSizes = "(max-width: 767px) 32vw, (max-width: 1024px) 34vw, 455px";
@@ -40,7 +41,7 @@ function PortraitAsset({ className, alt }: { className: string; alt: string }) {
 }
 
 function TypedInterests() {
-  const text = "Software / AI / Cloud";
+  const text = profile.role;
   const [length, setLength] = useState(text.length);
   useEffect(() => {
     let timer = 0;
@@ -78,7 +79,7 @@ function TypedInterests() {
     reduce.addEventListener("change", sync);
     sync();
     return () => { clearTimeout(timer); observer.disconnect(); reduce.removeEventListener("change", sync); window.removeEventListener("portfolio:chapter", chapter); document.removeEventListener("visibilitychange", visibility); };
-  }, []);
+  }, [text.length]);
   return <p className="hello-typed"><span className="sr-only">{text}</span><span aria-hidden="true">{text.slice(0, length)}<i className={length < text.length ? "is-typing" : undefined} /></span></p>;
 }
 
@@ -248,21 +249,26 @@ export default function HelloScene() {
           <span className="hello-line" aria-hidden="true">{"Hi, aku".split("").map((letter, i) => <span className="hello-letter" key={i} style={{ "--letter": i } as CSSProperties}><span className="hello-glyph">{letter === " " ? "\u00a0" : letter}</span></span>)}</span>
           <span className="hello-line hello-line-name" aria-hidden="true">{"Caesar.".split("").map((letter, i) => <span className="hello-letter" key={i} style={{ "--letter": i + 7 } as CSSProperties}><span className="hello-glyph">{letter}</span></span>)}</span>
         </h2>
-        <p className="hello-bio">Aku Caesar, mahasiswa Informatika UNDIP. Aku suka ngulik: dari merangkai aplikasi full-stack sampai mencoba AI untuk hal yang dekat dengan keseharian. Buatku, cara belajar paling seru itu bikin sesuatu, mentok sebentar, lalu nemu jalan keluarnya.</p>
+        <p className="hello-bio">Aku Caesar, mahasiswa Informatika UNDIP. Aku lagi mendalami cybersecurity, cloud, dan AI. Buatku, cara belajar paling seru itu bikin sesuatu, mentok sebentar, lalu nemu jalan keluarnya.</p>
         <TypedInterests />
         <div className="hello-explore">
           <div className="interest-tabs" role="tablist" aria-label="Minat Caesar">
-            {interests.map(({ name, Icon }, i) => <button key={name} type="button" role="tab" id={`interest-${i}`} aria-controls="interest-panel" aria-selected={interest === i} tabIndex={interest === i ? 0 : -1} onClick={() => setInterest(i)} onKeyDown={(event) => {
-              let next = i;
-              if (event.key === "ArrowRight") next = (i + 1) % interests.length;
-              else if (event.key === "ArrowLeft") next = (i + interests.length - 1) % interests.length;
-              else if (event.key === "Home") next = 0;
-              else if (event.key === "End") next = interests.length - 1;
-              else return;
-              event.preventDefault(); setInterest(next); document.getElementById(`interest-${next}`)?.focus();
-            }}><Icon size={17} aria-hidden="true" />{name}</button>)}
+            {focusAreas.map((name, i) => {
+              const { Icon } = interests[name];
+              return <button key={name} type="button" role="tab" id={`interest-${i}`} aria-controls="interest-panel" aria-selected={interest === i} tabIndex={interest === i ? 0 : -1} onClick={() => setInterest(i)} onKeyDown={(event) => {
+                let next = i;
+                if (event.key === "ArrowRight") next = (i + 1) % focusAreas.length;
+                else if (event.key === "ArrowLeft") next = (i + focusAreas.length - 1) % focusAreas.length;
+                else if (event.key === "Home") next = 0;
+                else if (event.key === "End") next = focusAreas.length - 1;
+                else return;
+                event.preventDefault();
+                setInterest(next);
+                document.getElementById(`interest-${next}`)?.focus();
+              }}><Icon size={17} aria-hidden="true" />{name}</button>;
+            })}
           </div>
-          <div id="interest-panel" role="tabpanel" aria-labelledby={`interest-${interest}`} tabIndex={0} className="interest-panel"><p key={interest}>{interests[interest].text}</p></div>
+          <div id="interest-panel" role="tabpanel" aria-labelledby={`interest-${interest}`} tabIndex={0} className="interest-panel"><p key={interest}>{interests[focusAreas[interest]].text}</p></div>
         </div>
         <a href="#about" className="hello-next">Lihat profil & skill <ArrowUpRight size={19} /></a>
       </div>

@@ -1,4 +1,4 @@
-/* Folded canvas replaces the character; all relief is static painted CSS. */
+/* Folded canvas for the C/F/S puzzle. */
 .paper-study { position: absolute; z-index: 3; left: 50%; bottom: 112px; width: min(52vw,640px); height: min(56svh,560px); transform: translateX(-50%); }
 .paper-action { position: absolute; bottom: 4%; left: 50%; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 15px; transform: translateX(-50%); border-radius: 999px; background: #d5dfc9; box-shadow: var(--neu-flat-sm); font-size: .7rem; }
 .paper-action svg { transition: transform .7s var(--ease); }

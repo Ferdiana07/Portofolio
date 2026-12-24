@@ -82,7 +82,6 @@
   .journey-scroll-cue,.motion-pause > span { display: none; }
   .motion-pause { width: 44px; justify-content: center; }
   .journey[data-enhanced=true] .scene-body { inset-block: 85px 90px; }
-  .dream-enter { bottom: 98px; }
   .hello-bio { margin-block: 18px; font-size: .8rem; }
   .hello-typed { margin: -2px 0 20px; font-size: .7rem; }
   .canvas-relief { width: 65vw; }

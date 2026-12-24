@@ -8,7 +8,7 @@ web
 
 ## Product Purpose
 
-A personal portfolio introducing Caesar Ferdiana Suwandi, an Informatics student at Universitas Diponegoro, and his work in Software / AI / Cloud. Visitors can explore projects, education, skills, experience, certifications, CV, and contact him.
+A personal portfolio introducing Caesar Ferdiana Suwandi, an Informatics student at Universitas Diponegoro, and his interests in cybersecurity, cloud, and AI. Visitors can explore projects, education, skills, experience, certifications, and his CV. They can also contact him through the portfolio.
 
 ## Capabilities and Constraints
 

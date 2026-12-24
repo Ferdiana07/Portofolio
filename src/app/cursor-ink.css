@@ -1,14 +1,10 @@
-/* Canvas cursor with a short, split clear-water wake behind its path. */
-.cursor-water { display: none; position: fixed; z-index: 80; inset: 0; overflow: hidden; pointer-events: none; contain: strict; --cursor-ink: #19372d; }
-.cursor-water-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .cursor-water { display: block; }
-  html[data-cursor=water-wake],html[data-cursor=water-wake] body { cursor: url('/images/canvas-cursor.svg') 3 3,auto; }
-  html[data-cursor=water-wake] :where(a[href],button,[role=button],[role=tab],summary,label) { cursor: url('/images/canvas-cursor-action.svg') 7 2,pointer; }
-  html[data-cursor=water-wake] :where(input,textarea,[contenteditable]:not([contenteditable=false])) { cursor: text; }
-  html[data-cursor=water-wake] select { cursor: default; }
-  html[data-cursor=water-wake] .puzzle-piece { cursor: grab; }
-  html[data-cursor=water-wake] .puzzle-piece[data-dragging=true] { cursor: grabbing; }
-  html[data-cursor=water-wake] :where(button:disabled,[aria-disabled=true]) { cursor: not-allowed; }
+/* The two woven pointers are native cursors, independent of background motion. */
+@media (hover: hover) and (pointer: fine) {
+  html, body { cursor: url('/images/canvas-cursor.svg') 3 3, auto; }
+  html :is(a[href], button, [role=button], [role=tab], summary, label) {
+    cursor: url('/images/canvas-cursor-action.svg') 7 2, pointer;
+  }
+  html :is(input, textarea, [contenteditable]:not([contenteditable=false])) { cursor: text; }
+  html select { cursor: default; }
+  html :is(button:disabled, [aria-disabled=true]) { cursor: not-allowed; }
 }

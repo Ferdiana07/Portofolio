@@ -2,13 +2,13 @@ export const chapters = [
   {
     id: "top",
     label: "Kenalan",
-    background: "#bdd0b6", // Mineral mint canvas
-    ink: "#19372d",        // Deep forest ink
-    accent: "#19372d",
-    glow: "rgba(25, 55, 45, 0.14)",
-    surface: "rgba(189, 208, 182, 0.78)",
-    neuLight: "rgba(255, 255, 245, 0.32)",
-    neuDark: "rgba(25, 55, 45, 0.1)",
+    background: "#211c19",
+    ink: "#f5e9d4",
+    accent: "#e9bc89",
+    glow: "rgba(233, 188, 137, 0.16)",
+    surface: "#382b24",
+    neuLight: "rgba(253, 223, 187, 0.12)",
+    neuDark: "rgba(14, 10, 8, 0.36)",
   },
   {
     id: "hello",

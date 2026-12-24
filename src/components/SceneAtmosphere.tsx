@@ -1,9 +1,7 @@
 import { Bird, Box, Braces, CircleDot, CodeXml, Compass, Database, Feather, Flag, Hexagon, Mail, MessageCircle, Orbit, Route, Send, Sparkle, Sparkles, Star, Triangle, Wind } from "lucide-react";
 import { memo, type CSSProperties } from "react";
-import TechConstellation from "./TechConstellation";
 
 const ornaments = {
-  top: [],
   hello: [Bird, Bird, Feather, Bird, Sparkle, Wind],
   about: [Orbit, Braces, CodeXml, Hexagon, Database, CircleDot],
   projects: [Box, Box, Sparkle, Triangle, Hexagon, CodeXml],
@@ -12,7 +10,7 @@ const ornaments = {
   contact: [Send, Mail, MessageCircle, Send, Mail, Sparkle],
 };
 
-/** Printed motion studies: brand constellation, birds, nodes, prisms, routes, stars, post. */
+/** Printed motion studies: birds, nodes, prisms, routes, stars, post. */
 export default memo(function SceneAtmosphere({ chapter }: { chapter: string }) {
   const marks = ornaments[chapter as keyof typeof ornaments];
   if (!marks) return null;
@@ -28,10 +26,8 @@ export default memo(function SceneAtmosphere({ chapter }: { chapter: string }) {
       </svg>}
       {chapter === "certifications" && <svg className="atmosphere-linework constellation-trace" viewBox="0 0 1440 1000" preserveAspectRatio="xMidYMid slice" fill="none"><path d="m54 340 86-137 130 58-53 152 130 66M1180 140l115 125-72 153 126 140" /><g>{[[54,340],[140,203],[270,261],[217,413],[347,479],[1180,140],[1295,265],[1223,418],[1349,558]].map(([cx,cy]) => <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="4" />)}</g></svg>}
       {chapter === "contact" && <svg className="atmosphere-linework message-trace" viewBox="0 0 1440 1000" preserveAspectRatio="xMidYMid slice" fill="none"><path d="M-90 420c130-240 290-30 160 50S-10 240 250 170M1200 850c310-100 20-240 100-370s180 20 240-90" /></svg>}
-      {chapter === "top" ? <TechConstellation /> : <>
-        <div className="scene-ornaments">{marks.map((Mark, index) => <span key={index} className={`scene-ornament ornament-${index + 1} ambient-loop`}><Mark strokeWidth={1} /></span>)}</div>
-        <div className={`atmosphere-particles particles-${chapter}`}>{Array.from({ length: 7 }, (_, index) => <span key={index} className="atmosphere-particle ambient-loop" style={{ "--particle-phase": `${-index * 3.1}s` } as CSSProperties} />)}</div>
-      </>}
+      <div className="scene-ornaments">{marks.map((Mark, index) => <span key={index} className={`scene-ornament ornament-${index + 1} ambient-loop`}><Mark strokeWidth={1} /></span>)}</div>
+      <div className={`atmosphere-particles particles-${chapter}`}>{Array.from({ length: 7 }, (_, index) => <span key={index} className="atmosphere-particle ambient-loop" style={{ "--particle-phase": `${-index * 3.1}s` } as CSSProperties} />)}</div>
     </div>
   );
 });
