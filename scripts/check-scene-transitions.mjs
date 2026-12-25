@@ -15,7 +15,7 @@ function loadSource(path) {
   return moduleRecord.exports;
 }
 
-const { chapterBlend, eyeReveal, eyeScale, eyeTarget, eyeTravel, sceneTransition, transitionKinds } = loadSource("../src/lib/scene-transition.ts");
+const { chapterBlend, eyeReveal, eyeScale, eyeTarget, eyeTravel, portraitSlice, sceneTransition, transitionKinds } = loadSource("../src/lib/scene-transition.ts");
 const count = 7;
 const pose = raw => sceneTransition(raw, count);
 const samples = Array.from({ length: 1201 }, (_, index) => index / 200);
@@ -84,5 +84,30 @@ assert.equal(eyeTarget(0, 120, eyeTravel), 120 / eyeTravel);
 assert.equal(eyeTarget(120 / eyeTravel, -120, eyeTravel), 0);
 assert.ok(eyeTarget(0, 3000, eyeTravel) < .2);
 assert.equal(eyeTarget(.95, 200, eyeTravel), 1);
+assert.equal(eyeTarget(.01, -17.279999, 1728), 0);
+assert.equal(eyeTarget(.99, 17.279999, 1728), 1);
 assert.equal(eyeReveal(1).story, 1);
+// At rest the mobile painting is shorter than the viewport. The visible
+// part must keep the same magnification on both axes as each edge exits.
+for (const [width, height] of [[360, 640], [390, 844], [430, 932]]) {
+  const h = Math.min(height * (height <= 700 ? .52 : .57), 510) * 1.05;
+  const w = h * 1679 / 937;
+  const left = (width - w) / 2;
+  const top = 53 - h * .025 / 1.05;
+  const x = left + 767.4 * w / 1679;
+  const y = top + 336 * h / 937;
+  for (let step = 0; step <= 278; step++) {
+    const mix = step / 1000;
+    const scale = eyeScale(mix);
+    const center = eyeReveal(mix).center;
+    for (const [origin, size, pivot, viewport, pixels] of [[left, w, x, width, 1679], [top, h, y, height, 937]]) {
+      const target = pivot + (viewport / 2 - pivot) * center;
+      const slice = portraitSlice((origin - pivot) * scale + target, size * scale, viewport, pixels);
+      assert.ok(slice.source >= 0 && slice.source + slice.sourceLength <= pixels + 1e-8);
+      assert.ok(Math.abs(slice.length / slice.sourceLength - scale * h / 937) < 1e-8);
+      const pupil = (pivot - origin) * pixels / size;
+      assert.ok(Math.abs(slice.start + (pupil - slice.source) * slice.length / slice.sourceLength - target) < 1e-8);
+    }
+  }
+}
 console.log("Motion checks passed: forward/reverse parity, boundaries, zoom and staged reveals.");

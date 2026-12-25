@@ -5,7 +5,7 @@ import { animate, useMotionValue } from "framer-motion";
 import { ArrowDown, ArrowLeft, ArrowRight } from "lucide-react";
 import { chapters } from "@/data/journey";
 import SceneAtmosphere from "./SceneAtmosphere";
-import { chapterBlend, eyeReveal, eyeScale, eyeTarget, eyeTravel, sceneTransition, transitionKinds } from "@/lib/scene-transition";
+import { chapterBlend, eyeReveal, eyeScale, eyeTarget, eyeTravel, portraitSlice, sceneTransition, transitionKinds } from "@/lib/scene-transition";
 
 const rulerTicks = Array.from({ length: 61 }, (_, i) => `M${i * 1000 / 60} ${i % 5 === 0 ? 1 : 8}V${i % 5 === 0 ? 23 : 19}`).join(" ");
 
@@ -116,7 +116,8 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       });
     };
     const studio = root.querySelector<HTMLElement>(".hero-studio")!;
-    const pupil = root.querySelector(".portrait-gaze ellipse");
+    const pupil = root.querySelector<SVGEllipseElement>(".portrait-gaze ellipse");
+    const mobilePortrait = matchMedia("(max-width: 700px)");
     const copy = root.querySelector<HTMLElement>(".portrait-hero-content");
     const heading = root.querySelector<HTMLElement>(".hello-heading")!;
     const ink = root.querySelector<SVGPathElement>(".hello-ink")!;
@@ -134,14 +135,27 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
     const painting = studio.querySelector<HTMLImageElement>(".portrait-paint > img")!;
     const closeup = root.querySelector<HTMLCanvasElement>(".portrait-closeup")!;
     const context = closeup.getContext("2d");
+    const resetPortrait = () => {
+      closeup.style.removeProperty("opacity");
+      delete studio.dataset.zoomLayer;
+      for (const name of ["opacity", "transform", "transform-origin"]) studio.style.removeProperty(name);
+    };
     const measureEye = () => {
+      // Measure the unscaled painting, including after a resize mid-gesture.
+      resetPortrait();
+      const mobile = mobilePortrait.matches;
       const rect = pupil!.getBoundingClientRect();
       const panel = studio.getBoundingClientRect();
       const art = painting.getBoundingClientRect();
-      const x = rect.left + rect.width / 2 - panel.left;
-      const y = rect.top + rect.height / 2 - panel.top;
-      const width = frame.clientWidth;
-      const height = frame.clientHeight;
+      // The mobile gaze can still be returning to neutral. Its SVG coordinates
+      // are in the original painting's space, independent of the moving head.
+      const x = mobile
+        ? art.left - panel.left + art.width * pupil!.cx.baseVal.value / Number(painting.getAttribute("width"))
+        : rect.left - panel.left + rect.width / 2;
+      const y = mobile
+        ? art.top - panel.top + art.height * pupil!.cy.baseVal.value / Number(painting.getAttribute("height"))
+        : rect.top - panel.top + rect.height / 2;
+      const { width, height } = closeup.getBoundingClientRect();
       // Keep the drawing surface bounded even at 60x magnification.
       const ratio = Math.min(devicePixelRatio, 1920 / Math.max(width, height));
       const w = Math.round(width * ratio);
@@ -152,7 +166,7 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       }
       const bounds = studio.querySelector(".hero-portrait")!.getBoundingClientRect();
       const wrapped = words[words.length - 1].offsetTop > words[0].offsetTop;
-      return { bounds, wrapped, lift: Math.min(height * .2, (details?.offsetHeight ?? 0) / 2), x, y, dx: width / 2 - x, dy: height / 2 - y, width, height,
+      return { mobile, bounds, wrapped, lift: Math.min(height * .2, (details?.offsetHeight ?? 0) / 2), x, y, dx: width / 2 - x, dy: height / 2 - y, width, height,
         left: art.left - panel.left, top: art.top - panel.top, art };
     };
     let eye: ReturnType<typeof measureEye> | undefined;
@@ -163,16 +177,30 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       const tx = dx * reveal.center;
       const ty = dy * reveal.center;
       if (!context || !painting.naturalWidth || !reveal.portrait) return;
-      // Only the canvas moves. Keep the masked SVG face at its native size.
-      closeup.style.opacity = String(Math.min(1, mix / .018));
-      studio.style.opacity = String(Math.max(0, 1 - mix / .018));
-      const sx = painting.naturalWidth / art.width;
-      const sy = painting.naturalHeight / art.height;
-      context.clearRect(0, 0, closeup.width, closeup.height);
+      if (eye.mobile) {
+        // A single base painting throughout. Only the animated details sit
+        // above it, sharing the same pivot and scale until they fade out.
+        if (!studio.dataset.zoomLayer) studio.dataset.zoomLayer = "details";
+        closeup.style.opacity = "1";
+        const fade = Math.min(1, mix / .045);
+        studio.style.opacity = String(1 - fade * fade * (3 - 2 * fade));
+        if (fade < 1) {
+          studio.style.transformOrigin = `${x}px ${y}px`;
+          studio.style.transform = `translate3d(${tx}px,${ty}px,0) scale(${scale})`;
+        }
+      } else {
+        closeup.style.opacity = String(Math.min(1, mix / .018));
+        studio.style.opacity = String(Math.max(0, 1 - mix / .018));
+      }
+      const horizontal = portraitSlice((left - x) * scale + x + tx, art.width * scale, width, painting.naturalWidth);
+      const vertical = portraitSlice((top - y) * scale + y + ty, art.height * scale, height, painting.naturalHeight);
+      context.save();
+      context.scale(closeup.width / width, closeup.height / height);
+      context.clearRect(0, 0, width, height);
       context.drawImage(painting,
-        (x - left - (x + tx) / scale) * sx, (y - top - (y + ty) / scale) * sy,
-        width * sx / scale, height * sy / scale, 0, 0, closeup.width, closeup.height);
-      if (reveal.closeup < 1) {
+        horizontal.source, vertical.source, horizontal.sourceLength, vertical.sourceLength,
+        horizontal.start, vertical.start, horizontal.length, vertical.length);
+      if (reveal.closeup < 1 || (eye.mobile && mix < .17)) {
         // Recreate the painting's feathered edges in screen space.
         const { bounds } = eye;
         const l = (bounds.left - x) * scale + x + tx;
@@ -180,15 +208,13 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
         const w = bounds.width * scale;
         const h = bounds.height * scale;
         const fade = `rgba(0,0,0,${reveal.closeup})`;
-        context.save();
-        context.scale(closeup.width / width, closeup.height / height);
         context.globalCompositeOperation = "destination-in";
-        const vertical = context.createLinearGradient(0, t, 0, t + h);
-        vertical.addColorStop(0, fade);
-        vertical.addColorStop(.1, "black");
-        vertical.addColorStop(.7, "black");
-        vertical.addColorStop(1, fade);
-        context.fillStyle = vertical;
+        const mask = context.createLinearGradient(0, t, 0, t + h);
+        mask.addColorStop(0, eye.mobile ? "transparent" : fade);
+        mask.addColorStop(eye.mobile ? .11 : .1, "black");
+        mask.addColorStop(.7, "black");
+        mask.addColorStop(1, eye.mobile ? "transparent" : fade);
+        context.fillStyle = mask;
         context.fillRect(0, 0, width, height);
         if (bounds.left > 0) {
           const side = context.createLinearGradient(l, 0, l + w * .27, 0);
@@ -197,8 +223,8 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
           context.fillStyle = side;
           context.fillRect(0, 0, width, height);
         }
-        context.restore();
       }
+      context.restore();
     };
     // Derive every pose from the camera so reversing never restarts an animation.
     const stagger = (amount: number, index: number, count: number) =>
@@ -317,8 +343,7 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
         update();
         if (eye) {
           eye = undefined;
-          closeup.style.removeProperty("opacity");
-          studio.style.removeProperty("opacity");
+          resetPortrait();
           ink.style.removeProperty("stroke-dashoffset");
           sun.style.removeProperty("rotate");
           moon.style.removeProperty("rotate");
@@ -498,6 +523,7 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
     window.addEventListener("hashchange", followHash);
     window.addEventListener("popstate", followHash);
     return () => {
+      resetPortrait();
       animation?.stop(); unsubscribe(); cancelAnimationFrame(initial); cancelAnimationFrame(cueFrame);
       document.removeEventListener("click", anchor, true);
       root.removeEventListener("touchstart", touchStart);

@@ -471,3 +471,12 @@ body:has(.journey:not([data-enhanced=true]) [data-scene=top]) .site-nav[data-sur
   opacity: 0;
   pointer-events: none;
 }
+
+@media (max-width: 700px) {
+  /* The canvas replaces just the static image; retain the live details above it. */
+  .hero-studio[data-zoom-layer=details] .portrait-paint > img { visibility: hidden; }
+  .hero-studio[data-zoom-layer=details] + .portrait-closeup { z-index: -2; }
+  .journey[data-transitioning=true][data-transition=iris] :is(.portrait-head, .portrait-gaze) {
+    transition: transform 240ms ease-out;
+  }
+}

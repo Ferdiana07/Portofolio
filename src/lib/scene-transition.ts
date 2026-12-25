@@ -75,6 +75,16 @@ function ramp(value: number, start: number, end: number) {
   return t * t * (3 - 2 * t);
 }
 
+// Clip in screen space first. On phones only part of the canvas contains
+// the portrait, so stretching a clipped source to the full canvas distorts it.
+export function portraitSlice(origin: number, size: number, viewport: number, pixels: number) {
+  const start = Math.max(0, origin);
+  const end = Math.min(viewport, origin + size);
+  const source = Math.max(0, (start - origin) / size * pixels);
+  const sourceEnd = Math.min(pixels, (end - origin) / size * pixels);
+  return { start, length: end - start, source, sourceLength: sourceEnd - source };
+}
+
 export function eyeScale(mix: number) {
   const zoom = Math.min(1, mix / .278);
   return Math.pow(60, zoom * (.29 + .71 * zoom));
@@ -112,5 +122,10 @@ export const eyeTravel = 4000;
 // Integrate distance, not gesture count. Limit unusually large wheel events.
 export function eyeTarget(position: number, delta: number, travel: number) {
   const step = Math.max(-.18, Math.min(.18, delta / travel));
-  return Math.min(1, Math.max(0, position + step));
+  // Fractional touch coordinates can leave the camera at a visually complete
+  // endpoint while the live portrait and links are still disabled.
+  const next = position + step;
+  if (next < .00001) return 0;
+  if (next > .99999) return 1;
+  return next;
 }
