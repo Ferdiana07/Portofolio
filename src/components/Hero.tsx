@@ -16,7 +16,6 @@ export default function Hero() {
           <span className="sr-only">{interests}</span>
           <span className="portrait-type" aria-hidden="true">{interests}</span>
         </p>
-        <p className="portrait-hero-bio">Mahasiswa Informatika UNDIP. Saya suka memahami cara kerja sistem dan menguji ide lewat projek.</p>
         <div className="portrait-hero-actions">
           <a href="#projects" className="portrait-hero-primary">Lihat projek <ArrowDown size={17} aria-hidden="true" /></a>
           <a href={profile.resume} target="_blank" rel="noreferrer">Buka CV <ArrowUpRight size={16} aria-hidden="true" /></a>
