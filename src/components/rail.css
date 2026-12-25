@@ -261,6 +261,19 @@
   inset-inline:20% 30%;
   background:linear-gradient(121deg,transparent 28%,#ffdf9120 41%,#fff5c01b 45%,transparent 47%,#ffd78614 52%,transparent 69%);
 }
+@media (max-width:760px) {
+  .rail-light {
+    background-size:100% 100%;
+    mask-image:linear-gradient(transparent 10%,#000 32%,#000 65%,transparent);
+  }
+  .rail-sunbeam {
+    /* Start at the window and fade before the moving layer's edges. */
+    inset:calc(var(--headroom) + .178 * var(--cabin-height)) 0 8%;
+    mask-image:radial-gradient(ellipse 50% 50%,#000 22%,transparent 100%);
+    --drift-start:-8%;
+    --drift-end:12%;
+  }
+}
 .rail-dust i {
   position:absolute;
   width:3px;
@@ -315,8 +328,8 @@
 }
 @keyframes lamp-pulse { from {opacity:.38} to {opacity:.96} }
 @keyframes sun-drift {
-  from { transform:translateX(-18%); opacity:.42; }
-  to { transform:translateX(35%); opacity:1; }
+  from { transform:translateX(var(--drift-start,-18%)); opacity:.42; }
+  to { transform:translateX(var(--drift-end,35%)); opacity:1; }
 }
 @keyframes mote {
   0% { opacity:0; transform:translate(0,3cqh); }
