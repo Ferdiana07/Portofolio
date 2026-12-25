@@ -22,7 +22,7 @@ export function folioScroll(
   const survey = trail.querySelector<SVGElement>(".survey")!;
   const orbit = studies.querySelector<SVGGElement>(".study-orbit")!;
   const stars = studies.querySelector<HTMLElement>(".star-field")!;
-  const thread = trail.querySelector<HTMLElement>(".trail-line")!;
+  const thread = trail.querySelector<HTMLElement>(".route")!;
   let offsets: number[] = [];
   let ends: number[] = [];
   let stops: number[] = [];
@@ -38,6 +38,7 @@ export function folioScroll(
   let remaining = 0;
   let lastTime = 0;
   let drift = 0;
+  let lastTurn = -1, lastSpin = -1;
   const sectionAt = (y: number) => offsets.reduce((index, offset, i) => y >= offset ? i : index, 0);
 
   const drawTrack = () => {
@@ -101,14 +102,16 @@ export function folioScroll(
       moving = true;
     }
     if (moving) frame = requestAnimationFrame(paint);
-    if (segment <= 1) {
-      const turn = clamp((drift - offsets[1]) / Math.max(1, ends[1] - offsets[1]));
+    const turn = clamp((drift - offsets[1]) / Math.max(1, ends[1] - offsets[1]));
+    if (turn !== lastTurn) {
+      lastTurn = turn;
       needle.style.transform = `rotate(${-37 + turn * 316}deg)`;
       survey.style.transform = `rotate(${turn * 52}deg) scale(${1 + turn * .26})`;
-      thread.style.setProperty("--route", String(.06 + turn * .94));
+      thread.style.transform = `scaleY(${.06 + turn * .94})`;
     }
-    if (segment >= 1) {
-      const spin = clamp((drift - offsets[2]) / Math.max(1, ends[2] - offsets[2]));
+    const spin = clamp((drift - offsets[2]) / Math.max(1, ends[2] - offsets[2]));
+    if (spin !== lastSpin) {
+      lastSpin = spin;
       orbit.style.transform = `rotate(${spin * 145}deg)`;
       stars.style.transform = `translateY(${-spin * 21}%) rotate(${spin * 12}deg)`;
     }
@@ -138,7 +141,8 @@ export function folioScroll(
     else {
       for (const node of [track, ...prints, ...woods, needle, orbit, survey, stars]) node.style.removeProperty("transform");
       intro.style.removeProperty("--shift");
-      thread.style.removeProperty("--route");
+      thread.style.removeProperty("transform");
+      lastTurn = lastSpin = -1;
     }
     request();
   };

@@ -14,6 +14,9 @@ export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
   const journal = sections[1];
   const header = journal.querySelector("header")!;
   const compass = header.querySelector<HTMLElement>(".compass")!;
+  const backdrop = [...journal.querySelectorAll<HTMLElement>(".window-light, .trail-line, .journal-shade, header h2, header p")];
+  const survey = header.querySelector<SVGElement>(".survey")!;
+  const night = layers[1].querySelector<HTMLElement>(".night-ground")!;
   const sky = layers[1].querySelector<HTMLElement>(".sky-window")!;
   const bezel = sky.querySelector<HTMLElement>(".brass-limb")!;
   const rings = sky.querySelector<HTMLElement>(".armillary")!;
@@ -31,17 +34,36 @@ export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
   let active = -1;
   let position = 0;
 
+  // Apply composited properties only to moving elements. Animated, inherited
+  // variables on a section would invalidate every text node and SVG tick.
+  const arrivals = [
+    [...journal.querySelectorAll<HTMLElement>(":scope > header, .trail-line")],
+    [...sections[2].querySelectorAll<HTMLElement>(":scope > :not(.observatory)")],
+    [...sections[3].querySelectorAll<HTMLElement>(":scope > :not(.studio-daylight)")],
+  ];
+  function arrive(index: number, amount: number, rise: number) {
+    for (const element of arrivals[index]) {
+      element.style.translate = `0 ${rise}svh`;
+      if (index !== 0) element.style.opacity = String(amount);
+    }
+  }
+
   function clear() {
     if (active < 0) return;
     layers[active].hidden = true;
     for (const section of [sections[active], sections[active + 1]]) {
-      for (const name of ["transform", "clip-path", "opacity", "pointer-events", "--landing", "--rise"]) {
+      for (const name of ["transform", "clip-path", "opacity", "pointer-events", "visibility"]) {
         section.style.removeProperty(name);
       }
     }
+    for (const element of arrivals[active]) {
+      element.style.removeProperty("translate");
+      element.style.removeProperty("opacity");
+    }
     if (active === 1) {
       destination.style.removeProperty("opacity");
-      journal.style.removeProperty("--journal");
+      for (const element of backdrop) element.style.removeProperty("opacity");
+      survey.style.removeProperty("opacity");
       header.style.removeProperty("position");
       header.style.removeProperty("top");
       compass.style.removeProperty("transform");
@@ -58,7 +80,7 @@ export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
   function oil(t: number, next: HTMLElement) {
     next.style.opacity = String(ease(t, .41, .54));
     const landing = ease(t, .56, 1);
-    next.style.setProperty("--rise", (1 - landing) * 12 + "svh");
+    arrive(0, 1, (1 - landing) * 12);
     brushes.forEach((brush, i) => {
       const delay = i * .032;
       const x = -112 * (1 - ease(t, delay, delay + .26)) + 112 * ease(t, .52 + delay, .80 + delay);
@@ -77,13 +99,18 @@ export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
     const dy = originY * travel - Math.sin(travel * Math.PI) * skySize * .045;
     compass.style.transform = `translate3d(${dx}px,${dy}px,0) scale(${Math.min(scale, 1) / originScale})`;
     compass.style.opacity = String(1 - ease(t, .40, .48));
-    journal.style.setProperty("--journal", String(1 - ease(t, .01, .28)));
+    const ink = 1 - ease(t, .01, .28);
+    for (const element of backdrop) element.style.opacity = String(ink);
+    survey.style.opacity = String(.21 * ink);
 
     // Both brass rims share the same centre and diameter through the handoff.
     sky.style.transform = `translate(-50%, -50%) translate3d(${dx - originX}px,${dy - originY}px,0) scale(${scale})`;
     sky.style.opacity = String(open * (1 - ease(t, .7, .92)));
-    layers[1].style.setProperty("--night", String(ease(t, .38, .56) * (1 - ease(t, .64, .90))));
-    next.style.clipPath = `circle(${ease(t, .48, .82) * 73}% at 50% 50%)`;
+    night.style.opacity = String(ease(t, .38, .56) * (1 - ease(t, .64, .90)));
+    // At full darkness the two canvases can swap without clipping or
+    // blending multiple screenfuls of the certificate list on every frame.
+    journal.style.visibility = t >= .60 ? "hidden" : "";
+    next.style.visibility = t < .60 ? "hidden" : "";
     const spin = ease(t, .25, .97);
     bezel.style.transform = `rotate(${spin * 142}deg)`;
     rings.style.transform = `rotateZ(${spin * 122}deg) rotateY(${30 + spin * 239}deg)`;
@@ -92,8 +119,8 @@ export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
     moon.style.transform = `translate3d(${targetX * retreat}px,${targetY * retreat}px,0) scale(${lunarScale}) rotate(${(1 - spin) * 58}deg)`;
     moon.style.opacity = String(ease(t, .41, .56) * (1 - ease(t, .975, 1)));
     destination.style.opacity = String(ease(t, .96, .982));
-    next.style.setProperty("--landing", String(ease(t, .69, .965)));
-    next.style.setProperty("--rise", (1 - ease(t, .69, .965)) * 12 + "svh");
+    const landing = ease(t, .69, .965);
+    arrive(1, landing, (1 - landing) * 12);
   }
 
   function paper(t: number, next: HTMLElement) {
@@ -103,8 +130,7 @@ export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
     next.style.clipPath = `polygon(${edge + skew}% 0,100% 0,100% 100%,${edge - skew}% 100%)`;
     fold.style.transform = `translate3d(${edge}vw,-50%,0) rotate(${Math.atan(skew * aspect / 50)}rad)`;
     fold.style.opacity = String(ease(t, .05, .17) * (1 - ease(t, .59, .73)));
-    next.style.setProperty("--landing", String(ease(t, .45, .87)));
-    next.style.setProperty("--rise", (1 - ease(t, .45, .91)) * 8 + "svh");
+    arrive(2, ease(t, .45, .87), (1 - ease(t, .45, .91)) * 8);
     const writing = ease(t, .53, .78);
     const underline = ease(t, .84, .95);
     const approach = 1 - ease(t, .25, .53);

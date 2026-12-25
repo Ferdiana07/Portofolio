@@ -91,14 +91,17 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       ? pane.scrollTop + pane.clientHeight < pane.scrollHeight - 2 : pane.scrollTop > 2;
     const updateCue = () => {
       if (!cue) return;
-      const panes = scrollPanes(null);
-      const remaining = panes.some(pane => canScroll(pane, 1));
+      // For the four final chapters only the last screen changes the cue.
+      // Avoid a computed style/layout read during every frame of a passage.
+      const inFolio = current === firstFolio;
+      const panes = inFolio ? [folioPane] : scrollPanes(null);
+      const remaining = (inFolio && root.dataset.active !== "contact") || panes.some(pane => canScroll(pane, 1));
       const compactCue = !panes.length ? "Usap atau pakai panah" : "Pindah pakai panah";
       const text = scrub !== undefined && boundaryStart >= 2
         ? compact.matches ? "Usap lagi untuk lanjut" : "Scroll lagi untuk lanjut"
         : current === firstFolio ? root.dataset.active === "contact" && !remaining ? "" : compact.matches ? "Usap untuk lanjut" : "Scroll untuk lanjut"
         : compact.matches ? compactCue : remaining ? "Scroll isi terlebih dulu" : panes.length ? "Ujung isi · scroll untuk pindah" : "Scroll atau panah untuk pindah";
-      cue.parentElement!.hidden = !text;
+      if (cue.parentElement!.hidden !== !text) cue.parentElement!.hidden = !text;
       if (cue.textContent !== text) cue.textContent = text;
       const state = remaining ? "content" : "edge";
       if (root.dataset.scrollState !== state) root.dataset.scrollState = state;
@@ -350,17 +353,21 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       const value = String(Math.round(progress * 100));
       if (progressBar?.getAttribute("aria-valuenow") !== value) progressBar?.setAttribute("aria-valuenow", value);
     };
+    let lastLight = -1;
     const folio = folioScroll(folioPane, reduce, (index, progress, top, bottom, dim) => {
       announce(index);
       paintProgress(progress);
       chrome.forEach(element => {
-        element.style.setProperty("--passage-light", String(dim));
-        element.toggleAttribute("data-obscured", dim === 0);
+        if (lastLight !== dim) {
+          element.style.setProperty("--passage-light", String(dim));
+          element.toggleAttribute("data-obscured", dim === 0);
+        }
         const colorIndex = element.classList.contains("site-nav") ? top : bottom;
         if (element.dataset.folio === String(colorIndex)) return;
         element.dataset.folio = String(colorIndex);
         for (const name of names) element.style.setProperty(name, palettes[colorIndex][name]);
       });
+      lastLight = dim;
       lastBlend = -1;
     });
     const update = () => {
@@ -416,6 +423,7 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
         return;
       }
       if (current === firstFolio) folio.hide();
+      lastLight = -1;
       chrome.forEach(element => {
         element.style.removeProperty("--passage-light");
         element.removeAttribute("data-obscured");

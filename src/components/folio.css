@@ -22,19 +22,20 @@
   inset-block: -23px -40px;
   mask-image: linear-gradient(transparent, black 19%, black);
 }
+.works { --linen: url(/images/linen-clay.webp); }
+.trail { --linen: url(/images/linen-pine.webp); }
+.studies { --linen: url(/images/linen-lapis.webp); }
+.postscript { --linen: url(/images/linen-ivory.webp); }
 .journey .folio {
-  --linen: url(/images/rough-linen.svg);
   --foreground: var(--chapter-ink);
   --accent: var(--chapter-accent);
   --accent-ink: var(--chapter-ground);
   --gutter: max(7vw, (100vw - 1380px) / 2);
   position: relative;
   min-height: 100svh;
-  --wash: color-mix(in srgb, var(--chapter-ground) 46%, transparent);
-  background: linear-gradient(110deg, #ffeaca0c, #101b2a08),
-    linear-gradient(var(--wash), var(--wash)), var(--canvas-weave) center / 80px,
-    var(--linen) center / 108px, var(--chapter-ground);
-  background-blend-mode: normal, normal, normal, soft-light, normal;
+  /* One 2x tile per pigment. The weave, grain and linen are baked together
+     so moving the canvas never recomputes the full-screen blend stack. */
+  background: var(--chapter-ground) var(--linen) center / 216px;
   color: var(--chapter-ink);
   scroll-margin-top: 0;
   outline: none;

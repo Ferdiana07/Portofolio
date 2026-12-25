@@ -14,15 +14,15 @@ export function StudioLight({ ivy = false }: { ivy?: boolean }) {
       <div className="sill-shadow" />
       <div className="sprig-shadow" />
       {ivy && <div className="hanging-ivy" />}
-      <Motes count={ivy ? 36 : 22} />
+      <Motes count={ivy ? 26 : 18} />
     </div>
   );
 }
 
-export function ForestLight() {
+export function WindowLight() {
   return (
-    <div className="forest-light" aria-hidden="true">
-      <div><Motes count={32} /></div>
+    <div className="window-light" aria-hidden="true">
+      <div><Motes count={24} /></div>
     </div>
   );
 }
@@ -49,14 +49,14 @@ export function NightSky() {
             <circle key={cx} cx={cx} cy={cy} r={i % 3 ? 2 : 4} fill="currentColor" />)}
         </svg>
         <span /><span />
-      </div>
-      <div className="star-field">
-        {Array.from({ length: 116 }, (_, i) => (
-          <i key={i} style={{
-            left: (i * 2317 % 100) + "%", top: ((i * i * 13 + i * 3) % 101) + "%",
-            animationDelay: -i * .61 + "s",
-          }} />
-        ))}
+        <div className="star-field">
+          {Array.from({ length: 44 }, (_, i) => (
+            <i key={i} style={{
+              left: (i * 2317 % 100) + "%", top: ((i * i * 13 + i * 3) % 101) + "%",
+              animationDelay: -i * .61 + "s",
+            }} />
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -76,6 +76,7 @@ export function Passages() {
         {Array.from({ length: 7 }, (_, i) => <i key={i} />)}
       </div>
       <div className="eclipse-pass" hidden>
+        <div className="night-ground" />
         <div className="sky-window">
           <div className="brass-limb">
             <svg viewBox="-300 -300 600 600" fill="none" stroke="currentColor">

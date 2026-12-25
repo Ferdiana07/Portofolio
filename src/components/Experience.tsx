@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { ForestLight, SurveyLines } from "./FolioArt";
+import { WindowLight, SurveyLines } from "./FolioArt";
 import { experiences } from "@/data/portfolio";
 
 function Compass() {
@@ -35,14 +35,16 @@ function Compass() {
 export default function Experience() {
   return (
     <section id="experience" className="folio trail" aria-labelledby="trail-heading" tabIndex={-1}>
-      <ForestLight />
+      <WindowLight />
       <header>
+        <div className="journal-shade" aria-hidden="true" />
         <h2 id="trail-heading">Jejak saya.</h2>
         <p>Organisasi dan magang</p>
         <SurveyLines />
         <Compass />
       </header>
       <div className="trail-line">
+        <span className="route" aria-hidden="true" />
         {experiences.filter(entry => !entry.archiveOnly).map(entry => (
           <article key={entry.id}>
             <p className="trail-period">{entry.period.replace(" - ", " – ")}</p>
