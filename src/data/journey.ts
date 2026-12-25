@@ -12,14 +12,14 @@ export const chapters = [
   },
   {
     id: "hello",
-    label: "About me",
-    background: "#e2c5c7", // Soft blush / rose clay canvas
-    ink: "#482c39",        // Deep plum/wine ink
-    accent: "#8c4456",
-    glow: "rgba(140, 68, 86, 0.14)",
-    surface: "rgba(226, 197, 199, 0.78)",
-    neuLight: "rgba(255, 248, 244, 0.32)",
-    neuDark: "rgba(72, 44, 57, 0.1)",
+    label: "Tentang aku",
+    background: "#244689",
+    ink: "#f5e9d4",
+    accent: "#efd095",
+    glow: "rgba(239, 208, 149, 0.16)",
+    surface: "#294981",
+    neuLight: "rgba(189, 204, 255, 0.12)",
+    neuDark: "rgba(2, 6, 20, 0.36)",
   },
   {
     id: "about",

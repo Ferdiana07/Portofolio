@@ -6,13 +6,13 @@ import Intro from "@/components/Intro";
 import { focusAreas, profile } from "@/data/portfolio";
 import "./globals.css";
 import "./immersive.css";
-import "./hello-scene.css";
 import "./chapter-craft.css";
 import "./canvas-study.css";
 import "./scene-details.css";
 import "./atmosphere-studies.css";
 import "./cursor-ink.css";
 import "./portrait-hero.css";
+import "./hello-scene.css";
 
 const geist = Manrope({
   variable: "--font-geist",

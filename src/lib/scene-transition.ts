@@ -16,13 +16,10 @@ export function sceneTransition(position: number, count: number) {
   let baseTransform = "none";
   let origin = "50% 50%";
   if (kind === "iris") {
-    const centerX = alternate > 0 ? 43 : 57;
-    const centerY = alternate > 0 ? 54 : 46;
-    clip = `ellipse(${(mix * 142).toFixed(4)}% ${(mix * 156).toFixed(4)}% at ${centerX}% ${centerY}%)`;
-    transform = `scale(${(.97 + mix * .03).toFixed(5)}) rotate(${(alternate * remaining * .2).toFixed(4)}deg)`;
-    baseTransform = `scale(${(1 - mix * .018).toFixed(5)}) rotate(${(-alternate * mix * .1).toFixed(4)}deg)`;
-    origin = `${centerX}% ${centerY}%`;
-  } else if (kind === "curtain") {
+    // The portrait canvas and individual text layers own this transition.
+    return { progress, from, to, mix, kind, clip, transform, baseTransform, origin };
+  }
+  if (kind === "curtain") {
     const lead = Math.min(100, mix * 110);
     const trail = Math.min(100, mix * 102);
     clip = alternate > 0
@@ -71,4 +68,49 @@ export function sceneTransition(position: number, count: number) {
     origin = alternate > 0 ? "50% 100%" : "50% 0%";
   }
   return { progress, from, to, mix, kind, clip, transform, baseTransform: mix ? baseTransform : "none", origin };
+}
+
+function ramp(value: number, start: number, end: number) {
+  const t = Math.max(0, Math.min(1, (value - start) / (end - start)));
+  return t * t * (3 - 2 * t);
+}
+
+export function eyeScale(mix: number) {
+  const zoom = Math.min(1, mix / .278);
+  return Math.pow(60, zoom * (.29 + .71 * zoom));
+}
+
+export function eyeReveal(mix: number, wrapped = false) {
+  const title = ramp(mix, .38, .655);
+  // On narrow screens the pen waits for the second line ("Caesar").
+  const penStart = wrapped ? .41 : .09;
+  return {
+    center: ramp(mix, 0, .187),
+    copy: 1 - ramp(mix, .009, .07),
+    closeup: ramp(mix, .039, .113),
+    portrait: 1 - ramp(mix, .19, .278),
+    tunnel: ramp(mix, .226, .305) * (1 - ramp(mix, .348, .461)),
+    depth: ramp(mix, .217, .47),
+    canvas: ramp(mix, .322, .444),
+    sky: ramp(mix, .348, .965),
+    title,
+    stroke: Math.max(0, (title - penStart) / (1 - penStart)),
+    lift: ramp(mix, .69, .795),
+    details: ramp(mix, .702, .84),
+    topics: ramp(mix, .86, .97),
+    story: ramp(mix, .935, 1),
+  };
+}
+
+// Blend the controls as the tunnel turns blue, even if the user pauses there.
+export function chapterBlend(from: number, mix: number) {
+  return from === 0 ? ramp(mix, .19, .49) : ramp(mix, .05, .95);
+}
+
+export const eyeTravel = 4000;
+
+// Integrate distance, not gesture count. Limit unusually large wheel events.
+export function eyeTarget(position: number, delta: number, travel: number) {
+  const step = Math.max(-.18, Math.min(.18, delta / travel));
+  return Math.min(1, Math.max(0, position + step));
 }

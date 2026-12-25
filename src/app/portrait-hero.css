@@ -425,14 +425,49 @@ body:has(.journey:not([data-enhanced=true]) [data-scene=top]) .site-nav[data-sur
 }
 
 /* Raised switches share the chapter's surface and sink when pressed. */
-.music-control .sound-toggle[aria-pressed] {
+.music-control .sound-toggle[aria-pressed],
+.chapter-arrows button,
+.site-nav .menu-button {
   border-radius: 999px;
   background: linear-gradient(145deg, #ffffff0d, #00000012), var(--neu-surface);
   box-shadow: -4px -4px 9px var(--neu-light), 5px 6px 12px var(--neu-dark),
     inset 1px 1px 2px #fff3, inset -2px -2px 4px #0003;
-  transition: box-shadow 180ms ease-out;
+  transition: box-shadow 160ms ease-out, transform 160ms ease-out, opacity 220ms ease-out;
 }
+/* Direct menu jumps have no intermediate camera frames. */
+@media (prefers-reduced-motion: no-preference) {
+  .site-nav[data-transitioning=false] :is(.sound-toggle[aria-pressed], .menu-button),
+  .journey-dock[data-transitioning=false] .chapter-arrows button {
+    transition: background-color 420ms ease, color 360ms ease, box-shadow 180ms ease,
+      opacity 220ms ease, transform 160ms ease;
+  }
+}
+.chapter-arrows { gap: 13px; }
+.chapter-arrows button:disabled {
+  opacity: .48;
+  box-shadow: inset 2px 2px 5px var(--neu-dark), inset -2px -2px 5px var(--neu-light);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .chapter-arrows button:enabled:hover {
+    transform: translateY(-2px);
+    box-shadow: -5px -5px 11px var(--neu-light), 6px 8px 15px var(--neu-dark),
+      inset 1px 1px 2px #fff4, inset -2px -2px 4px #0003;
+  }
+}
+.chapter-arrows button:enabled:active,
+.site-nav .menu-button:is(:active, [aria-expanded=true]),
 .music-control .sound-toggle:is(:active, [aria-pressed=true]) {
+  transform: translateY(1px);
   box-shadow: inset 3px 4px 8px var(--neu-dark), inset -3px -3px 7px var(--neu-light),
     0 1px 1px #ffffff24;
+}
+
+.portrait-closeup {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100svh;
+  z-index: -1;
+  opacity: 0;
+  pointer-events: none;
 }

@@ -51,19 +51,6 @@ body { background: #bdd0b6; }
   --line-strong: #eaccaa65;
 }
 
-.journey-panel[data-scene=hello] {
-  --background: #e2c5c7;
-  --surface: rgba(226, 197, 199, 0.72);
-  --surface-hover: rgba(214, 183, 185, 0.85);
-  --foreground: #482c39;
-  --muted: #6e4e5d;
-  --muted-light: #482c39;
-  --accent: #8c4456;
-  --accent-ink: #fffaf5;
-  --line: rgba(72, 44, 57, 0.14);
-  --line-strong: rgba(72, 44, 57, 0.28);
-}
-
 .journey-panel[data-scene=about] {
   --background: #d3c8e2;
   --surface: rgba(211, 200, 226, 0.72);

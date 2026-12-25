@@ -15,7 +15,7 @@ function loadSource(path) {
   return moduleRecord.exports;
 }
 
-const { sceneTransition, transitionKinds } = loadSource("../src/lib/scene-transition.ts");
+const { chapterBlend, eyeReveal, eyeScale, eyeTarget, eyeTravel, sceneTransition, transitionKinds } = loadSource("../src/lib/scene-transition.ts");
 const count = 7;
 const pose = raw => sceneTransition(raw, count);
 const samples = Array.from({ length: 1201 }, (_, index) => index / 200);
@@ -44,4 +44,45 @@ assert.equal(new Set(transitionKinds).size, 6);
 for (let boundary = 0; boundary < transitionKinds.length; boundary++) {
   assert.equal(sceneTransition(boundary + .5, count).kind, transitionKinds[boundary]);
 }
-console.log("Motion checks passed: 1,201 positions, forward/reverse parity, boundaries and six variants.");
+for (let n = 0; n <= 200; n++) {
+  const mix = n / 200;
+  const reveal = eyeReveal(mix);
+  assert.ok(eyeScale(mix) >= 1 && eyeScale(mix) <= 60);
+  if (mix >= .08) assert.equal(reveal.copy, 0);
+  assert.ok(Object.values(reveal).every(value => value >= 0 && value <= 1));
+  assert.ok(!reveal.portrait || !reveal.canvas, "Canvas must wait for blackout");
+  assert.ok(!reveal.topics || reveal.details === 1, "Finish bio before showing topics");
+  assert.ok(!reveal.details || reveal.title === 1, "Finish greeting before description");
+}
+for (let from = 0; from < count - 1; from++) {
+  assert.equal(chapterBlend(from, 0), 0);
+  assert.equal(chapterBlend(from, 1), 1);
+  for (let n = 1; n <= 100; n++) {
+    assert.ok(chapterBlend(from, n / 100) >= chapterBlend(from, (n - 1) / 100));
+  }
+}
+assert.ok(chapterBlend(0, .34) > .4 && chapterBlend(0, .34) < .6);
+for (const wrapped of [false, true]) {
+  let previous = 0;
+  for (let n = 0; n <= 1000; n++) {
+    const { stroke, title } = eyeReveal(n / 1000, wrapped);
+    assert.ok(stroke >= previous && stroke <= title, "Ink trails the letters without reversing");
+    previous = stroke;
+  }
+  assert.equal(eyeReveal(.655, wrapped).stroke, 1);
+}
+assert.ok(eyeReveal(.5).stroke > 0);
+assert.equal(eyeReveal(.5, true).stroke, 0);
+assert.equal(eyeReveal(.68).title, 1);
+assert.equal(eyeReveal(.68).details, 0);
+const blackout = eyeReveal(.3);
+assert.equal(blackout.portrait + blackout.canvas, 0);
+assert.equal(eyeReveal(1).details, 1);
+
+
+assert.equal(eyeTarget(0, 120, eyeTravel), 120 / eyeTravel);
+assert.equal(eyeTarget(120 / eyeTravel, -120, eyeTravel), 0);
+assert.ok(eyeTarget(0, 3000, eyeTravel) < .2);
+assert.equal(eyeTarget(.95, 200, eyeTravel), 1);
+assert.equal(eyeReveal(1).story, 1);
+console.log("Motion checks passed: forward/reverse parity, boundaries, zoom and staged reveals.");

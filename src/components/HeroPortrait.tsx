@@ -254,14 +254,17 @@ export default function HeroPortrait() {
   }, []);
 
   return (
-    <div className="hero-studio">
-      <figure className="hero-portrait">
-        <div className="hero-portrait-art">
-          <PaintedPortrait artRef={artRef} />
-        </div>
-      </figure>
-      <div className="hero-studio-light" aria-hidden="true" />
-      <div className="hero-dust" aria-hidden="true"><i /><i /><i /></div>
-    </div>
+    <>
+      <div className="hero-studio">
+        <figure className="hero-portrait">
+          <div className="hero-portrait-art">
+            <PaintedPortrait artRef={artRef} />
+          </div>
+        </figure>
+        <div className="hero-studio-light" aria-hidden="true" />
+        <div className="hero-dust" aria-hidden="true"><i /><i /><i /></div>
+      </div>
+      <canvas className="portrait-closeup" aria-hidden="true" />
+    </>
   );
 }

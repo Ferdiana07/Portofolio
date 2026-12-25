@@ -23,11 +23,6 @@
 
 /* Ink colours intentionally echo the canvas, without a live image filter. */
 .hello-glyph { display: inline-block; transform: translate(var(--repel-x,0),var(--repel-y,0)); transition: transform 180ms cubic-bezier(.2,.7,.2,1); }
-.hello-typed { min-height: 22px; margin: -5px 0 22px; font-size: .75rem; letter-spacing: .015em; color: #684550; }
-.hello-typed i { display: inline-block; width: 1px; height: .9em; margin-left: 5px; background: currentColor; opacity: 0; }
-.hello-typed i.is-typing { opacity: 1; }
-.hello-bio { max-width: 515px; font-size: .87rem; }
-.interest-panel { min-height: 90px; }
 
 /* Profile: moulded panels and recessed rows rather than flat separators. */
 .journey .education-panel,.journey .soft-skills-card { background: #d3c8e2; border: 0; box-shadow: 7px 8px 17px rgba(48,40,61,.13), -5px -5px 13px rgba(255,250,255,.38); }
@@ -65,10 +60,6 @@
 }
 @keyframes experience-surface-in { from { opacity: .25; transform: perspective(1000px) rotateX(5deg) translateY(24px); } to { opacity: 1; transform: none; } }
 @media (min-width: 768px) and (max-height: 800px) {
-  .journey .hello-title { font-size: min(8.3vw,12svh); }
-  .hello-bio { margin: 10px 0 16px; font-size: .82rem; }
-  .hello-typed { margin-bottom: 16px; }
-  .interest-panel { min-height: 65px; }
 }
 @media (max-width: 1024px) {
   .journey[data-enhanced=true] .certifications-layout { grid-template-rows: auto minmax(0,1fr); gap: 20px; }
@@ -80,8 +71,6 @@
   .journey-current { font-size: .68rem; }
   .journey-scroll-cue { display: none; }
   .journey[data-enhanced=true] .scene-body { inset-block: 85px 90px; }
-  .hello-bio { margin-block: 18px; font-size: .8rem; }
-  .hello-typed { margin: -2px 0 20px; font-size: .7rem; }
   .canvas-relief { width: 65vw; }
   .relief-one { right: -40%; top: 5%; }
   .relief-two { width: 50vw; left: -30%; }
@@ -101,5 +90,4 @@
 @media (prefers-reduced-motion: reduce) {
   .route-path { animation: none !important; }
   .hello-glyph { transform: none; transition: none; }
-  .hello-typed i { display: none; }
 }
