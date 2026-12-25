@@ -405,8 +405,11 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
         }
       }
       if (!busy) root.dataset.transition = pose.kind;
+      // Prepare the mobile gallery at native size behind the opaque painting
+      // before the reverse zoom reveals it at high magnification.
+      const prepareGallery = railFrame && innerWidth <= 760 && railFrame.glass < .5;
       panels.forEach((panel, index) => {
-        const base = index === pose.from && railFrame?.approach !== 1;
+        const base = index === pose.from && (railFrame?.approach !== 1 || prepareGallery);
         const overlay = index === pose.to && pose.mix > 0 && (!railFrame || railFrame.arrival > 0);
         const visibility = base || overlay ? "visible" : "hidden";
         const opacity = base || overlay

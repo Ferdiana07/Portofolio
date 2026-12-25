@@ -12,7 +12,7 @@ const topics = [
   {
     name: "AI",
     Icon: BrainCircuit,
-    story: "Aku suka banget ngulik AI. Salah satu eksperimenku di SINAUWU adalah mengubah materi kuliah dalam bentuk PDF jadi kuis latihan.",
+    story: "Aku suka ngulik cara AI belajar dari data dan mengenali pola. Aku juga penasaran gimana AI bisa memahami bahasa dan kenapa jawabannya kadang meleset.",
   },
   {
     name: "Cyber",

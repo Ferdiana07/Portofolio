@@ -64,19 +64,15 @@ export function railCamera(root: HTMLElement) {
     shot.style.transform = `translate3d(${w/2+x-focusX*scale}px,${h/2+y-focusY*scale}px,0) scale(${scale})`;
     shot.style.setProperty("--glint", String(Math.sin(light * Math.PI) * .84));
     shot.style.setProperty("--sweep", `${light * 62 - 31}%`);
-    // A phone-sized paper can grow to over 20×. Keep the studio layer
-    // bounded and carry the last part of the zoom on the painting alone.
+    // Keep the mobile wall, tape and mounted print in one coordinate system.
     const magnification = scale / start;
     const mobile = w <= 760;
-    const handoff = Math.min(1, Math.max(0, magnification - 2));
-    const zoom = mobile
-      ? Math.min(magnification, 3) - .5 * handoff ** 2
-      : Math.min(3, magnification);
-    const paper = mobile ? handoff * (2 - handoff) : Number(magnification > 3);
-    shot.style.setProperty("--paper", String(paper));
+    const zoom = mobile ? magnification : Math.min(3, magnification);
+    shot.style.setProperty("--paper", String(Number(!mobile && magnification > 3)));
     if (approach === 1) return "none";
     const tx = x + offsetX - (rect.left + rect.width/2 - w/2) * zoom;
     const ty = y + offsetY - (rect.top + rect.height/2 - h/2) * zoom;
+    if (mobile) return `translate3d(${tx}px,${ty}px,0) scale(${zoom})`;
     const limit = (shift: number, size: number) => Math.sign(shift) * Math.min(Math.abs(shift), size * (zoom - 1) / 2);
     return `translate3d(${limit(tx,w)}px,${limit(ty,h)}px,0) scale(${zoom})`;
   }

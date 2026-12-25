@@ -153,7 +153,10 @@
   .art-frame[data-slot="4"] { --x: 76%; --y: 85%; }
   .art-caption { font-size: clamp(10px,2.8vw,13px); }
 }
+.art-title-short { display: none; }
 @media (max-width: 700px) {
+  .art-title-short { display: inline; }
+  .art-title-full { display: none; }
   .art-frame { touch-action: pan-y; }
   .atelier > p span { display: none; }
   .art-caption { white-space: nowrap; }
@@ -329,8 +332,12 @@
   .studio-lamp { left: 3%; top: 14%; width: 10vw; transform-origin: center -14svh; }
   .journey .atelier h2 { font-size: min(7.2vw, 5svh); }
 }
+@media (max-width: 700px) and (min-height: 711px) and (max-aspect-ratio: 1/1) {
+  /* Leave room for the heading, link and fixed navigation below the stage. */
+  .atelier { --span: min(87vw, 54svh, 70svh - 218px); }
+}
 @media (max-height: 710px) and (max-aspect-ratio: 1/1) {
-
+  .journey[data-enhanced=true] .journey-panel[data-scene=projects] .scene-body { bottom: 100px; }
   .atelier-stage { margin: 1.7svh 0; }
   .atelier > p { display: none; }
   .atelier { --span: min(84vw, 39svh); }

@@ -8,6 +8,16 @@ import { Doodles } from "./StudioProps";
 import RailPainting from "./RailPainting";
 import ProjectArtwork from "./ProjectArtwork";
 
+function ProjectTitle({ project }: { project: (typeof projects)[number] }) {
+  if (project.id !== "himaose2") return project.title;
+  return (
+    <>
+      <span className="art-title-short">HIAMOSE</span>
+      <span className="art-title-full">{project.title}</span>
+    </>
+  );
+}
+
 export default function ProjectPreview() {
   const section = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
@@ -107,10 +117,14 @@ export default function ProjectPreview() {
             data-index={index}
             data-slot={slots[index]}
             data-target={target === index}
-            aria-label={`Buka detail ${project.title}`}
+            aria-labelledby={`art-title-${project.id}`}
             aria-haspopup="dialog"
             onPointerDown={event => {
               if (event.button !== 0 || !event.isPrimary) return;
+              if (event.pointerType === "touch" && matchMedia("(max-width: 700px)").matches) {
+                drag.current = null;
+                return;
+              }
               drag.current = { x: event.clientX, y: event.clientY, moved: false };
               event.currentTarget.setPointerCapture(event.pointerId);
             }}
@@ -130,8 +144,9 @@ export default function ProjectPreview() {
           >
             <span className="art-print"><ProjectArtwork project={project} /></span>
             <span className="art-caption">
-              <span className="print-name">
-                {project.title}
+              <span className="print-name" id={`art-title-${project.id}`}>
+                <span className="sr-only">Buka detail </span>
+                <ProjectTitle project={project} />
                 {[0, 2, 3].includes(index) && (
                   <svg className="featured-loop" aria-hidden="true" viewBox="0 0 130 36" preserveAspectRatio="none" fill="none" stroke="#b84e29">
                     <path pathLength="1" vectorEffect="non-scaling-stroke" strokeWidth="1.4" d="M109 6C82-2 5 3 4 20S123 37 125 15C128 2 77 1 52 6" />
@@ -169,7 +184,7 @@ export default function ProjectPreview() {
             </figure>
           </div>
           <div className="book-notes">
-            <h3 id="art-name" aria-live="polite">{selected.title}</h3>
+            <h3 id="art-name" aria-live="polite"><ProjectTitle project={selected} /></h3>
             <p>{selected.description}</p>
             <h4>Teknologi</h4>
             <ul>{selected.stack.map(tool => <li key={tool}>{tool}</li>)}</ul>
