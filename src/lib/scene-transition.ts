@@ -124,7 +124,10 @@ export function atelier(mix: number) {
   return {
     exit: ramp(mix, 0, .31),
     wall: ramp(mix, .45, .51),
-    gallery: ramp(mix, .56, 1),
+    light: ramp(mix, .52, .7),
+    gallery: ramp(mix, .59, .96),
+    underline: ramp(mix, .81, 1),
+    prints: ramp(mix, .65, 1),
     near,
     flight: ramp(mix, 0, .8),
   };

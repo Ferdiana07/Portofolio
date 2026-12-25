@@ -1,210 +1,28 @@
-"use client";
-
-import { useState, type FormEvent } from "react";
-import { ArrowUpRight, Check, Copy, Mail, MapPin, Send } from "lucide-react";
-import Reveal from "./Reveal";
+import { ArrowUpRight } from "lucide-react";
 import { GithubIcon, InstagramIcon, LinkedinIcon } from "./Icons";
+import { StudioLight } from "./FolioArt";
 import { profile } from "@/data/portfolio";
 
 export default function Contact() {
-  const [copied, setCopied] = useState(false);
-  const [copyError, setCopyError] = useState(false);
-  const [submitState, setSubmitState] = useState<"idle" | "sending" | "success" | "error">("idle");
-
-  const handleCopyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(profile.email);
-      setCopied(true);
-      setCopyError(false);
-    } catch {
-      setCopyError(true);
-    }
-  };
-
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (submitState === "sending") return;
-
-    const form = event.currentTarget;
-    const formData = new FormData(form);
-    const name = String(formData.get("name") ?? "").trim();
-    const email = String(formData.get("email") ?? "").trim();
-    const subject = String(formData.get("subject") ?? "").trim();
-    const message = String(formData.get("message") ?? "").trim();
-
-    setSubmitState("sending");
-
-    try {
-      const response = await fetch(`https://formsubmit.co/ajax/${profile.email}`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify({
-          name,
-          email,
-          subject,
-          message,
-          _subject: `[Portfolio] ${subject}`,
-          _template: "table",
-          _honey: String(formData.get("company") ?? ""),
-        }),
-      });
-
-      const result = await response.json();
-      if (!response.ok || (result.success !== true && result.success !== "true")) throw new Error("Pengiriman gagal");
-
-      setSubmitState("success");
-      form.reset();
-    } catch {
-      setSubmitState("error");
-    }
-  };
-
   return (
-    <section id="contact" className="section contact-section">
-      <div className="site-shell">
-        <Reveal className="contact-box-grid">
-          <div className="contact-left-card">
-            <h2>Ada ide?<br />Ngobrol, yuk.</h2>
-            <p className="contact-description">
-              Mau bahas projek, peluang magang, atau sekadar kenalan? Tulis saja di sini, nanti saya balas lewat email.
-            </p>
-
-            <div className="contact-primary-actions">
-              <button
-                type="button"
-                onClick={handleCopyEmail}
-                className="button button-secondary"
-              >
-                {copied ? (
-                  <><Check size={17} /> Email tersalin</>
-                ) : (
-                  <><Copy size={17} /> Salin {profile.email}</>
-                )}
-              </button>
-            </div>
-
-            {copyError && <p className="copy-error" role="status">Belum bisa menyalin. Email saya: <a href={`mailto:${profile.email}`}>{profile.email}</a></p>}
-
-            <div className="contact-meta-info">
-              <div className="contact-meta-row">
-                <MapPin size={16} className="contact-meta-icon" />
-                <span>{profile.location}</span>
-              </div>
-              <div className="contact-meta-row">
-                <Mail size={16} className="contact-meta-icon" />
-                <span>Komunikasi utama melalui email</span>
-              </div>
-            </div>
-          </div>
-
-          <form
-            className="contact-form-card"
-            onSubmit={handleSubmit}
-            onChange={() => {
-              if (submitState === "success" || submitState === "error") setSubmitState("idle");
-            }}
-          >
-            <div className="contact-form-heading">
-              <div>
-                <h3>Mulai dari pesan singkat.</h3>
-                <p>Ceritakan yang ada di pikiranmu.</p>
-              </div>
-              <Send size={21} aria-hidden="true" />
-            </div>
-
-            <input
-              className="contact-honeypot"
-              type="text"
-              name="company"
-              tabIndex={-1}
-              autoComplete="off"
-              aria-hidden="true"
-            />
-
-            <div className="contact-form-row">
-              <label className="contact-form-field">
-                <span>Nama</span>
-                <input
-                  type="text"
-                  name="name"
-                  autoComplete="name"
-                  placeholder="Nama lengkap"
-                  required
-                />
-              </label>
-              <label className="contact-form-field">
-                <span>Email</span>
-                <input
-                  type="email"
-                  name="email"
-                  autoComplete="email"
-                  placeholder="nama@email.com"
-                  required
-                />
-              </label>
-            </div>
-
-            <label className="contact-form-field">
-              <span>Subjek</span>
-              <input
-                type="text"
-                name="subject"
-                placeholder="Peluang magang, proyek, atau kolaborasi"
-                required
-              />
-            </label>
-
-            <label className="contact-form-field">
-              <span>Pesan</span>
-              <textarea
-                name="message"
-                placeholder="Hai Caesar, aku mau ngobrol soal..."
-                rows={6}
-                required
-              />
-            </label>
-
-            <div className="contact-form-footer">
-              <p className="contact-form-target">
-                Tujuan: <strong>{profile.email}</strong>
-              </p>
-              <button type="submit" className="button button-primary" disabled={submitState === "sending"}>
-                {submitState === "sending" ? "Mengirim..." : "Kirim Pesan"} <ArrowUpRight size={17} />
-              </button>
-            </div>
-
-            <p
-              className={`contact-form-status${submitState !== "idle" ? " is-visible" : ""}${submitState === "error" ? " is-error" : ""}`}
-              aria-live="polite"
-            >
-              {submitState === "sending" && "Sedang mengirim pesan..."}
-              {submitState === "success" && "Pesan sudah terkirim. Terima kasih sudah menghubungi saya."}
-              {submitState === "error" && <>Pesan belum berhasil dikirim. Coba lagi atau kirim langsung ke <a href={`mailto:${profile.email}`}>{profile.email}</a>.</>}
-            </p>
-          </form>
-        </Reveal>
-
-        <Reveal className="contact-channels-row" delay={0.08}>
-          <a href={profile.linkedin} target="_blank" rel="noreferrer" className="contact-channel-link">
-            <LinkedinIcon size={20} />
-            <span><small>Jejaring profesional</small>LinkedIn</span>
-            <ArrowUpRight size={17} />
-          </a>
-          <a href={profile.github} target="_blank" rel="noreferrer" className="contact-channel-link">
-            <GithubIcon size={20} />
-            <span><small>Repositori kode</small>GitHub</span>
-            <ArrowUpRight size={17} />
-          </a>
-          <a href={profile.instagram} target="_blank" rel="noreferrer" className="contact-channel-link">
-            <InstagramIcon size={20} />
-            <span><small>Media sosial</small>Instagram</span>
-            <ArrowUpRight size={17} />
-          </a>
-        </Reveal>
+    <section id="contact" className="folio postscript" aria-labelledby="post-heading" tabIndex={-1}>
+      <StudioLight ivy />
+      <div className="ink-signature" aria-hidden="true">
+        <svg viewBox="0 0 340 110" fill="none">
+          <path pathLength="1" d="M103 33C123 -30 11 42 15 83C18 116 98 54 106 42C94 37 71 84 103 51Q96 82 128 48C138 36 115 42 112 60Q113 80 160 30Q130 33 144 51Q156 71 130 63Q142 74 181 39Q176 32 162 54Q155 72 183 44Q169 81 211 37Q193 63 202 54Q226 31 231 39Q218 55 270 28" />
+          <path pathLength="1" d="M63 97Q155 61 325 55Q195 67 160 92" />
+        </svg>
+        <span className="post-quill" />
       </div>
+      <h2 id="post-heading">Ngobrol, yuk.</h2>
+      <p>Punya ide projek, peluang magang, atau sekadar ingin kenalan?</p>
+      <a className="post-address" href={`mailto:${profile.email}`}>{profile.email} <ArrowUpRight aria-hidden="true" /></a>
+      <div className="post-social">
+        <a href={profile.linkedin} target="_blank" rel="noreferrer"><LinkedinIcon />LinkedIn</a>
+        <a href={profile.github} target="_blank" rel="noreferrer"><GithubIcon />GitHub</a>
+        <a href={profile.instagram} target="_blank" rel="noreferrer"><InstagramIcon />Instagram</a>
+      </div>
+      <small>{profile.name} · {profile.location}</small>
     </section>
   );
 }

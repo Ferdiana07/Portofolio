@@ -1,0 +1,532 @@
+/* The preview button covers the print but keeps its heading and copy semantic. */
+.work-print { position: relative; }
+.journey[data-enhanced=true] .scene-body:has(.print-detail[open]) { overflow-y: hidden; }
+.work-print button {
+  display: inline-flex;
+  align-items: center;
+  gap: .55em;
+  font: inherit;
+}
+.work-print button::after { content: ""; position: absolute; inset: 0; z-index: 2; }
+.work-print button:focus-visible { outline: none; }
+.work-print button:focus-visible::after { outline: 2px solid; outline-offset: 6px; border-radius: 8px; }
+.work-print button svg { color: #80422e; }
+.work-mount { position: relative; }
+.work-mount::after, .compass::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(118deg, transparent 24%, #fff7df25 42%, #fff7df08 48%, transparent 54%);
+}
+.print-stack { position: relative; aspect-ratio: 5/3; margin: 1.5em 0; }
+.print-stack > div {
+  position: absolute;
+  inset: 0;
+  border: 4px solid #f9e3c8;
+  box-shadow: 4px 6px 10px #42291755;
+  rotate: -6deg;
+  background: #f9e3c8;
+}
+.print-stack > div:first-child { rotate: 14deg; translate: 8% -15%; }
+.print-stack > div:nth-child(2) { rotate: 5deg; translate: 3% -7%; }
+.journey .print-detail {
+  --paper: #eee6d4;
+  background: transparent;
+  color: #302b23;
+  width: min(92vw, 1170px);
+  max-width: none;
+  max-height: 86svh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 20px;
+  padding: 0;
+  margin: auto;
+  border: 0;
+  box-shadow: 5px 25px 100px #180d0980;
+  scrollbar-width: thin;
+}
+.print-detail::backdrop { background: #1a1714b8; }
+.print-sheet {
+  display: grid;
+  grid-template-columns: 52% 48%;
+  background: var(--paper) var(--canvas-weave) center / 77px;
+  align-items: start;
+  font-size: clamp(.94rem,1.06vw,1.05rem);
+  line-height: 1.65;
+}
+.print-close {
+  position: sticky;
+  top: 15px;
+  right: 15px;
+  z-index: 3;
+  grid-area: 1 / 2;
+  justify-self: end;
+  margin: 15px 15px 0 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: var(--shadow-soft);
+}
+.print-visual {
+  grid-area: 1 / 1;
+  padding: 48px 2vw 48px 3vw;
+  position: sticky;
+  top: 0;
+}
+.print-visual > div { position: relative; aspect-ratio: 5 / 3; border-radius: 10px; overflow: hidden; box-shadow: var(--shadow-soft); }
+.print-visual p { margin-top: 26px; font: 650 clamp(1.65rem, 2.7vw, 2.6rem)/1.1 var(--font-display),serif; letter-spacing: -.04em; text-wrap: balance; }
+.print-notes { grid-area: 1 / 2; padding: 50px 3vw 50px 1.5vw; }
+.print-notes small { color: #75462f; font-weight: 750; }
+.print-notes h3 { font: 750 clamp(1.9rem, 3.2vw, 3.5rem)/1.1 var(--font-display), serif; margin: .4em 0; overflow-wrap: anywhere; }
+.print-notes h4 { font-size: 1.12em; font-weight: 800; margin: 1.45em 0 .3em; }
+.print-notes ul { list-style: disc; padding-left: 1.25em; }
+.print-notes li + li { margin-top: .5em; }
+.print-links { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 12px; }
+.print-links a { display: inline-flex; align-items: center; gap: 9px; border-radius: 40px; padding: 11px 19px; font-size: .9em; background: #233c33; color: #fff7db; }
+.print-links a:hover { background: #744a33; }
+@media (max-width: 780px), (max-height: 480px) {
+  .print-sheet { display: block; position: relative; }
+  .print-close { float: right; }
+  .print-visual { position: static; padding: 72px 6vw 0; }
+  .print-visual p { display: none; }
+  .print-notes { padding: 24px 6vw 36px; }
+  .print-notes h3 { font-size: min(8.7vw, 3rem); }
+}
+
+/* The extra tile lets each depth loop without re-painting its background. */
+.woodline {
+  position: absolute;
+  inset: auto 0 0;
+  height: clamp(115px, 23svh, 350px);
+  overflow: clip;
+  pointer-events: none;
+  opacity: .6;
+  mask-image: linear-gradient(transparent, #000 37%, #000 65%, #0009);
+}
+.woodline i {
+  --tile: clamp(870px, 150svh, 2140px);
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(100% + var(--tile));
+  background: url(/images/hills.webp) 0 100% / var(--tile) 100% repeat-x;
+}
+.woodline i + i {
+  background-image: url(/images/pines.webp);
+  background-position-x: 8vw;
+}
+@media (max-width: 960px), (max-aspect-ratio: 1/1) {
+  .woodline { height: clamp(125px, 22svh, 195px); }
+  .woodline i { --tile: clamp(690px, 120svh, 1540px); }
+}
+@media (max-height: 480px) {
+  .woodline { height: 22svh; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-arrival] .works-intro { animation: enter-gallery 1.05s cubic-bezier(.22,.67,.25,1) both; }
+  @keyframes enter-gallery { from { translate: calc(-105% - 9vw) 0; } }
+}
+
+/* Raking light, leaf shadows and motes on the two sunlit canvases. */
+.studio-daylight, .observatory {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+.studio-daylight {
+  background: radial-gradient(ellipse at 20% 30%, #fff0c842, transparent 54%), linear-gradient(145deg,#82442915,transparent 50%,#6137241c);
+}
+.sill-shadow {
+  position: absolute;
+  inset: -15%;
+  background: linear-gradient(122deg, #5638193b 16%, transparent 18% 36%, #57352124 38% 40%, transparent 42% 61%, #5c392927 64% 66%, transparent 68%),
+    linear-gradient(10deg,transparent 26%,#613e2221 29% 32%,transparent 35%);
+  mask-image: linear-gradient(105deg,black,transparent 73%);
+}
+.sprig-shadow {
+  position: absolute;
+  inset: -13% auto -8% -5%;
+  width: min(49vw, 90svh);
+  background: url(/images/studio-shade.svg) right top / contain no-repeat;
+  transform-origin: 50% 40%;
+  scale: -1 1;
+  filter: blur(8px);
+  opacity: .12;
+}
+.works .sprig-shadow { inset: -27% auto auto -12%; height: 122%; }
+.postscript .sprig-shadow { inset: -20% -5% auto auto; height: 120%; scale: 1; transform-origin: right; }
+.postscript .studio-daylight { background: radial-gradient(at 55% 46%, #ffefcc70, transparent 65%); }
+.postscript > :not(.studio-daylight) { position: relative; }
+.studio-daylight i, .star-field i, .forest-light i {
+  position: absolute;
+  width: 3px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff7c4;
+  box-shadow: 0 0 5px 1px #ffedac7d;
+  opacity: .65;
+}
+
+.hanging-ivy {
+  position: absolute;
+  top: -4%;
+  left: -4%;
+  height: min(35svh, 28vw);
+  aspect-ratio: 3/4;
+  transform-origin: 10% 0;
+  scale: -1 1;
+  translate: 80% 0;
+  background: url(/images/studio-ivy.webp) center / contain no-repeat;
+  filter: drop-shadow(-12px 17px 7px #492e194d);
+}
+.postscript .studio-daylight::before {
+  content: "";
+  position: absolute;
+  inset: -10%;
+  background: linear-gradient(128deg, transparent 21%, #fff4bb70 28%, transparent 33% 39%, #fff3bb44 41%, transparent 60%);
+}
+.postscript .studio-daylight i:nth-of-type(3n) {
+  width: 4px;
+  background: #ab692a;
+  box-shadow: 3px 4px 2px #5d3c163b;
+  border-radius: 100% 0;
+}
+.postscript .studio-daylight i:nth-of-type(5n) {
+  width: 7px;
+  box-shadow: 0 0 10px 5px #ffd5759e;
+  filter: blur(2px);
+}
+@media (max-width: 640px) {
+  .hanging-ivy { top: 0; height: min(25svh, 48vw); }
+}
+
+/* Recessed compass with an engraved brass bezel and a moving survey beneath. */
+.journey .trail, .journey .studies { overflow: clip; isolation: isolate; }
+.survey {
+  position: absolute;
+  width: 170%;
+  left: -41%;
+  top: -8%;
+  z-index: -1;
+  color: #f6d994;
+  opacity: .21;
+  mask-image: radial-gradient(closest-side, transparent 15%, #000 50%, transparent 100%);
+}
+.trail .compass {
+  position: relative;
+  padding: clamp(6px, .94vw, 16px);
+  background: var(--canvas-weave) center / 80px, repeating-radial-gradient(#62441b30 0 1px,transparent 1px 3px),
+    conic-gradient(from 5deg,#7f582b,#e8be70 11%,#f7df9e 14%,#ac773d 25%,#614328 42%,#f0c778 58%,#987040 68%,#d9a85c 79%,#fce5ac 90%,#7f582b);
+  box-shadow: 0 0 0 2px #48331f, 0 0 0 5px #94734c, -7px -8px 18px #d4ffde1a, 9px 19px 30px #00170fb8, inset 2px 2px 4px #ffedc8a8;
+}
+.compass svg { background: var(--canvas-weave) center / 66px, radial-gradient(#34544e, #142e27 69%, #080e0c); }
+.compass::after { inset: 6%; box-shadow: inset 0 0 14px #000a; }
+.trail-line::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -1px;
+  width: 2px;
+  transform-origin: top;
+  transform: scaleY(var(--route,1));
+  background: linear-gradient(#c8964900,#dcb771 5%,#f8d18a 98%,#fff7c8);
+  box-shadow: 0 0 6px #d2984a50;
+}
+.trail-line article { z-index: 1; }
+
+/* The light and the chart are one viewport tall, even on a long list. */
+.forest-light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  opacity: var(--journal,1);
+}
+.forest-light > div, .night-air {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+}
+.forest-light > div::before, .forest-light > div::after, .night-air::before {
+  content: "";
+  position: absolute;
+  inset: -12%;
+}
+.forest-light > div::before {
+  background: linear-gradient(121deg, transparent 14%, #ffdb8142 23%, #ffe5a518 27%, transparent 29% 31%, #fed38e1c 34%, transparent 49%),
+    radial-gradient(ellipse at 85% 94%, #02180f8c, transparent 55%);
+}
+.forest-light > div::after {
+  left: 37%;
+  background: url(/images/studio-shade.svg) right center / contain no-repeat;
+  opacity: .22;
+  filter: blur(9px);
+  transform-origin: right center;
+}
+.forest-light i { background: #ffd88c; box-shadow: 0 0 7px 2px #e9b34790; }
+.forest-light i:nth-child(3n) { width: 1px; }
+.forest-light i:nth-child(5n) { width: 6px; filter: blur(2px); }
+
+/* Blue pigment and an instrument under the night sky. */
+.observatory { z-index: -1; background: radial-gradient(ellipse at right top,#061a44ab,transparent 57%), url(/images/blue-grain.svg) 0 0 / 196px; }
+.night-air::before {
+  background: radial-gradient(ellipse at 75% 40%, #b1cef229, transparent 38%),
+    linear-gradient(148deg, transparent 37%, #95b5e019 47%, transparent 55%, #9ca4db21 61%, transparent 74%);
+}
+.night-air svg {
+  position: absolute;
+  width: min(46vw, 75svh);
+  color: #ffe3ab;
+  opacity: .33;
+  left: -4%;
+  bottom: 12%;
+  filter: drop-shadow(0 0 5px #ffddaa9e);
+}
+.night-air span {
+  position: absolute;
+  top: 16%;
+  right: 19%;
+  width: clamp(75px, 15vw, 260px);
+  height: 1px;
+  opacity: 0;
+  rotate: -28deg;
+  background: linear-gradient(90deg,#fff6c9,transparent);
+  box-shadow: 0 -1px 6px #a2d7ff73;
+}
+.night-air span + span { top: 55%; right: 44%; }
+.night-air span::before {
+  content: "";
+  position: absolute;
+  inset: -1px auto -1px 0;
+  width: 3px;
+  border-radius: 50%;
+  background: #fff1ca;
+  box-shadow: 0 0 8px 2px #fbf1e4;
+}
+.star-field { position: absolute; inset: -6% -25% -36%; }
+.star-field i { width: 2px; box-shadow: 0 0 4px 1px #ffe6b1aa; }
+.star-field i:nth-child(4n) { width: 4px; }
+.star-field i:nth-child(7n) { width: 1px; }
+.studies .study-sky { position: relative; filter: none; }
+.study-sky svg { width: 100%; overflow: visible; }
+.lunar-disk {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: 36%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: url(/images/luna.webp) center / contain no-repeat;
+  box-shadow: -8px -6px 40px #faeac23a, 0 0 80px #94b3ec4f;
+}
+.study-sky .lunar-disk { z-index: -1; }
+.ink-signature {
+  width: min(24vw, 36svh);
+  aspect-ratio: 340 / 110;
+  container-type: size;
+  margin: 2svh 0 3svh;
+}
+.ink-signature svg { width: 100%; stroke: #203b32; fill: none; stroke-linejoin: round; stroke-linecap: round; stroke-width: 3; }
+.ink-signature path { stroke-dasharray: 1; }
+.post-quill {
+  position: absolute;
+  left: 95.59%;
+  top: 50%;
+  width: 86%;
+  aspect-ratio: 1100 / 520;
+  transform-origin: 0 90%;
+  translate: -1% -90%;
+  pointer-events: none;
+}
+.post-quill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform-origin: inherit;
+  rotate: -10deg;
+  background: url(/images/quill.webp) center / contain no-repeat;
+  filter: drop-shadow(4px 8px 4px #2d332f44);
+}
+@media (max-width: 960px) {
+  .trail .compass { position: absolute; }
+  .ink-signature { width: min(36vw, 260px); margin-bottom: 5svh; }
+  .post-quill { width: 80%; }
+  .sprig-shadow { width: 80vw; }
+  .survey { width: 99%; top: -120%; left: 38%; }
+}
+
+/* Keep the instrument in sight as the journal passes under it. */
+.trail > header { z-index: 2; }
+.trail > header :is(h2,p), .trail > header::before, .trail-line {
+  opacity: var(--journal, 1);
+}
+.trail > header .survey { opacity: calc(.21 * var(--journal, 1)); }
+@media (prefers-reduced-motion: no-preference) {
+  @media (max-width: 960px), (max-aspect-ratio: 1/1), (max-height: 630px) {
+    .trail { padding-bottom: 14svh; }
+    .trail > header { position: sticky; top: max(70px, 11svh); }
+    .trail > header::before {
+      content: "";
+      position: absolute;
+      inset: -18svh -12vw -6svh;
+      z-index: -1;
+      background: var(--canvas-weave) center / 80px, var(--chapter-ground);
+      mask-image: linear-gradient(#000 81%, transparent);
+    }
+    .journey .trail h2 { font-size: min(11vw, 7svh); }
+    .trail > header p { margin-top: .5em; }
+    .trail .compass { position: absolute; margin: 0; right: 0; top: -1svh; width: min(26vw, 13svh); }
+  }
+  @media (max-height: 630px) {
+    .trail > header { top: 61px; }
+    .trail { padding-bottom: 90px; }
+    .trail > header p { font-size: .74rem; }
+    .trail .compass { padding: 4px; }
+  }
+}
+
+/* Three long passages. The extra travel disappears with reduced motion. */
+.passages, .passages > div { position: absolute; inset: 0; pointer-events: none; overflow: clip; }
+.passages { z-index: 4; }
+.passages > div[hidden] { display: none; }
+.site-nav[data-folio]:not(:has(.mobile-nav)), .journey-dock[data-folio] { opacity: var(--passage-light,1); }
+:is(.site-nav, .journey-dock)[data-obscured]:not(:has(.mobile-nav, :focus-visible)) { pointer-events: none; }
+:is(.site-nav, .journey-dock)[data-folio]:has(:focus-visible) { opacity: 1; }
+.oil-pass { isolation: isolate; }
+.oil-pass i {
+  position: absolute;
+  left: -18%;
+  width: 136%;
+  height: 37%;
+  background: url(/images/impasto.webp) center / 100% 100% no-repeat;
+}
+.oil-pass i:nth-child(1) { top: -14%; }
+.oil-pass i:nth-child(2) { top: 3%; rotate: -5deg; }
+.oil-pass i:nth-child(3) { top: 18%; }
+.oil-pass i:nth-child(4) { top: 34%; rotate: 6deg; }
+.oil-pass i:nth-child(5) { top: 50%; }
+.oil-pass i:nth-child(6) { top: 67%; rotate: -3deg; }
+.oil-pass i:nth-child(7) { top: 81%; }
+.oil-pass i:nth-child(2n) { background-position: 70% center; background-size: 108% 100%; filter: brightness(.68); }
+.oil-pass i:nth-child(3n) { background-size: 100% 130%; filter: saturate(.65) brightness(.85); }
+.eclipse-pass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: var(--night);
+  background: url(/images/blue-grain.svg), var(--canvas-weave) center / 74px, radial-gradient(ellipse, #1c335b 0%,#111f3a 54%,#0c202c);
+}
+.sky-window {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 75vmin;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(#27435a,#13213c 65%,#0b1b30 69%);
+  box-shadow: 0 0 0 2px #dcac62, 0 0 0 6px #3b2c23, 0 0 0 9px #bf985d, 0 0 0 11px #493c2e, 0 0 60px 15px #0006;
+  overflow: hidden;
+}
+.brass-limb, .armillary { position: absolute; inset: 0; }
+.brass-limb {
+  color: #ffe3aa;
+  background: radial-gradient(transparent 48%,#271c13bb 49%,#635238bb 63%,transparent 64%),
+    conic-gradient(from 5deg,#7f582b,#e8be70,#f7df9e,#ac773d,#614328,#f0c778,#987040,#d9a85c,#fce5ac,#7f582b);
+  mask-image: radial-gradient(transparent 48%,black 48.3%);
+}
+.brass-limb svg { width: 100%; font-family: var(--font-display), serif; }
+.armillary { inset: 16%; transform-style: preserve-3d; }
+.armillary i { position: absolute; inset: 0; border-radius: 50%; border: max(2px, .45vmin) solid #dbb36d; box-shadow: 1px 1px #fff1ba, inset 2px 2px #473621; }
+.armillary i:nth-child(2) { transform: rotateX(72deg); }
+.armillary i:nth-child(3) { transform: rotateY(90deg); }
+.eclipse-pass .lunar-disk { width: 31.5vmin; }
+.paper-pass > div {
+  position: absolute;
+  left: -17vw;
+  top: 50%;
+  width: 34vw;
+  height: 250vmax;
+  background: var(--canvas-weave) center / 74px, linear-gradient(90deg, transparent, #06173696 20%, #615845 21%, #dbcaac 22%, #fff4d9 35%, #d7c4a2 45%, #79664b 49.9%, #261d1682 50%, transparent 78%);
+  mask-image: linear-gradient(90deg, transparent, black 15% 61%,transparent 80%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .journey[data-enhanced=true] .folio.works { margin-bottom: 123svh; }
+  .journey[data-enhanced=true] .folio.trail { margin-bottom: 187svh; }
+  .journey[data-enhanced=true] .folio.studies { margin-bottom: 131svh; }
+  .trail > header, .studies > :not(.observatory), .postscript > :not(.studio-daylight) {
+    translate: 0 var(--rise,0);
+    opacity: var(--landing,1);
+  }
+  .trail-line { translate: 0 var(--rise,0); }
+  .work-mount, .work-mount img { transition: transform .65s cubic-bezier(.2,.8,.3,1); }
+  .work-print:hover .work-mount { transform: translateY(-5px); }
+  .work-print:hover .work-mount img { transform: scale(1.04); }
+  .print-detail[open] { animation: unfold-print .46s cubic-bezier(.18,.82,.22,1) both; }
+  .print-detail[open]::backdrop { animation: ink-backdrop .35s both; }
+  @keyframes unfold-print {
+    from { transform: perspective(1200px) rotateX(6deg) translateY(28px) scale(.96); opacity: 0; }
+  }
+  @keyframes ink-backdrop { from { opacity: 0; } }
+  .journey[data-active=projects] .works-laurel { animation: leaf-settle 7s ease-in-out infinite alternate; }
+  @keyframes leaf-settle { from { rotate: -8deg; } to { rotate: 2deg; translate: 0 -5px; } }
+  .journey[data-active=experience] .forest-light i {
+    animation-name: firefly;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+  }
+  .journey[data-active=experience] .forest-light > div::after { animation: dapple 15s ease-in-out infinite alternate; }
+  .journey[data-active=experience] .forest-light > div::before,
+  .journey[data-active=contact] .studio-daylight::before,
+  .journey[data-active=certifications] .night-air::before { animation: sunbeam 13s ease-in-out infinite alternate; }
+  .journey[data-active=certifications] .night-air svg { animation: chart 29s ease-in-out infinite alternate; }
+  .journey[data-active=certifications] .night-air span { animation: meteor 14s linear infinite -2s; }
+  .journey[data-active=certifications] .night-air span + span { animation-delay: -8s; animation-duration: 18s; }
+  .journey[data-active=contact] .hanging-ivy { animation: ivy-breeze 9s ease-in-out infinite alternate; }
+  @keyframes ivy-breeze { 0% { rotate: -2deg; } 45% { rotate: 5deg; } 70% { rotate: 2deg; } 100% { rotate: 7deg; } }
+  @keyframes firefly {
+    0%,100% { opacity: 0; }
+    24% { opacity: .72; transform: translate(3vw,-4svh); }
+    52% { opacity: .23; transform: translate(-1vw,-9svh); }
+    73% { opacity: .8; }
+    100% { transform: translate(5vw,-17svh); }
+  }
+  @keyframes sunbeam { from { opacity: .5; transform: translateX(-5%); } to { opacity: 1; transform: translateX(8%); } }
+  @keyframes chart { to { transform: translate3d(4vw,-10svh,0) rotate(12deg); opacity: .2; } }
+  @keyframes meteor {
+    0%, 68% { opacity: 0; transform: translateX(120%) scaleX(.25); }
+    70% { opacity: .95; }
+    75%,100% { opacity: 0; transform: translateX(-165%) scaleX(1.25); }
+  }
+  .journey[data-active=projects] .works .studio-daylight i, .journey[data-active=contact] .postscript .studio-daylight i {
+    animation-name: airborne;
+    animation-iteration-count: infinite;
+    animation-timing-function: ease-in-out;
+  }
+  .journey[data-active=projects] .works .sprig-shadow, .journey[data-active=contact] .postscript .sprig-shadow {
+    animation: dapple 11s ease-in-out infinite alternate;
+  }
+  .journey[data-active=projects] .works .sill-shadow, .journey[data-active=contact] .postscript .sill-shadow { animation: sidelight 17s ease-in-out infinite alternate; }
+  .journey[data-active=experience] .compass::after { animation: lens 8s ease-in-out infinite alternate; }
+  .journey[data-active=experience] .compass-hand { animation: compass-drift 6s ease-in-out infinite; }
+  .journey[data-active=certifications] .star-field i { animation-name: glint; animation-duration: 6s; animation-iteration-count: infinite; }
+  .journey[data-active=certifications] .study-sky .lunar-disk { animation: lunation 36s ease-in-out infinite alternate; }
+  .journey[data-active=contact] .post-quill::before { animation: poised 7s ease-in-out infinite alternate; }
+  @keyframes airborne {
+    0%,100% { opacity: 0; transform: translate(0, 3vh); }
+    40% { opacity: .9; }
+    99% { opacity: 0; transform: translate(7vw,-21vh); }
+  }
+  @keyframes dapple { 0% { rotate: -7deg; } 45% { rotate: 4deg; } 62% { rotate: 1deg; } 100% { rotate: 8deg; } }
+  @keyframes sidelight { to { transform: translateX(6vw); } }
+  @keyframes lens { from { rotate: -45deg; } to { rotate: 38deg; } }
+  @keyframes compass-drift { 0%,100% { rotate: -1deg; } 38% { rotate: 3deg; } 65% { rotate: -2deg; } }
+  @keyframes glint { 0%, 100% { opacity: .18; } 45% { opacity: .86; } 60% { opacity: .4; } }
+  @keyframes lunation { to { rotate: 32deg; } }
+  @keyframes poised { to { rotate: -14deg; } }
+}

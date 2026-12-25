@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { TrainFront } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { experiences } from "@/data/portfolio";
 import TravelJournal from "@/components/TravelJournal";
 import "./archive.css";
@@ -15,7 +15,7 @@ export default function ExperiencePage() {
     <div className="catalogue-page journal-archive">
       <div className="site-shell">
         <header className="archive-cover">
-          <Link href="/#experience"><TrainFront size={17} /> Kembali ke gerbong</Link>
+          <Link href="/#experience"><ArrowLeft size={17} /> Kembali ke pengalaman</Link>
           <h1>Jurnal perjalanan</h1>
           <p>Catatan magang dan organisasi</p>
         </header>

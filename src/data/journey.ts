@@ -46,24 +46,24 @@ export const chapters = [
   {
     id: "experience",
     label: "Jejak",
-    background: "#271611",
+    background: "#233c33",
     ink: "#f0eddf",        // Cream parchment ink
     accent: "#ffd28c",
     glow: "rgba(255, 210, 140, 0.18)",
-    surface: "rgba(53, 29, 19, 0.85)",
+    surface: "#294439",
     neuLight: "rgba(255, 255, 255, 0.08)",
     neuDark: "rgba(0, 0, 0, 0.32)",
   },
   {
     id: "certifications",
     label: "Belajar",
-    background: "#d6dec5", // Sage linen canvas
-    ink: "#293a29",        // Deep moss ink
-    accent: "#4a634a",
-    glow: "rgba(74, 99, 74, 0.14)",
-    surface: "rgba(214, 222, 197, 0.78)",
-    neuLight: "rgba(255, 255, 245, 0.32)",
-    neuDark: "rgba(41, 58, 41, 0.1)",
+    background: "#203e74",
+    ink: "#fff1d4",
+    accent: "#ffda97",
+    glow: "rgba(255, 211, 147, 0.16)",
+    surface: "#26457d",
+    neuLight: "rgba(255, 255, 255, 0.08)",
+    neuDark: "rgba(0, 0, 0, 0.32)",
   },
   {
     id: "contact",

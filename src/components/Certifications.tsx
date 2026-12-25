@@ -1,51 +1,54 @@
-import { ArrowUpRight, Award, ShieldCheck } from "lucide-react";
-import Reveal from "./Reveal";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { ArrowUpRight } from "lucide-react";
+import { NightSky } from "./FolioArt";
 import { certificationCategories, profile } from "@/data/portfolio";
 
 export default function Certifications() {
+  const images: Record<string, string> = {};
+  for (const { items } of certificationCategories) {
+    for (const { id } of items) {
+      const file = ["webp", "png", "jpg", "jpeg"]
+        .map(ext => id + "." + ext)
+        .find(name => existsSync(join(process.cwd(), "public", "certificates", name)));
+      if (file) images[id] = "/certificates/" + file;
+    }
+  }
   return (
-    <section id="certifications" className="section section-certifications" aria-labelledby="certification-title">
-      <div className="site-shell certifications-layout">
-        <Reveal className="certification-copy">
-          <h2 id="certification-title">Rasa penasaran yang terus jalan.</h2>
-          <p>
-            Kursus dan sertifikasi membantu saya mengisi celah yang belum sempat dipelajari di kelas atau projek.
-          </p>
-          <div className="cert-cta-row">
-            <a
-              href={profile.certificateUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="button button-primary"
-            >
-              <Award size={18} /> Lihat sertifikat <ArrowUpRight size={17} strokeWidth={2} />
-            </a>
-          </div>
-        </Reveal>
-
-        <div className="certificate-cards-grid" tabIndex={0} role="region" aria-label="Daftar kursus dan sertifikasi">
-          {certificationCategories.map((group, index) => (
-            <Reveal className="cert-card-item" key={group.title} delay={index * 0.06}>
-              <div className="cert-card-header">
-                <div className="cert-badge-row">
-                  <span className="cert-issuer-tag">{group.issuer}</span>
-                  <span className="cert-count-pill">{group.badge}</span>
-                </div>
-                <h3 className="cert-category-title">{group.title}</h3>
-              </div>
-
-              <ul className="cert-items-list">
-                {group.items.map((item) => (
-                  <li key={item} className="cert-single-item">
-                    <ShieldCheck size={16} className="cert-check-icon" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
-          ))}
+    <section id="certifications" className="folio studies" aria-labelledby="study-heading" tabIndex={-1}>
+      <NightSky />
+      <header>
+        <h2 id="study-heading">Catatan belajar.</h2>
+        <div className="study-sky" aria-hidden="true">
+          <div className="lunar-disk" />
+          <svg viewBox="-160 -100 320 200" fill="none" stroke="currentColor" strokeWidth=".65">
+            <g className="study-orbit">
+              <ellipse rx="155" ry="49" transform="rotate(-16)" />
+              <ellipse rx="117" ry="76" transform="rotate(24)" strokeDasharray="2 5" />
+              <circle cx="-134" cy="60" r="4" fill="currentColor" />
+              <circle cx="114" cy="-61" r="2" fill="currentColor" />
+            </g>
+          </svg>
         </div>
-      </div>
+      </header>
+      {certificationCategories.map(group => (
+        <article key={group.title}>
+          <h3>{group.title}</h3>
+          <ul>
+            {group.items.map(item => (
+              <li key={item.id}>
+                {images[item.id] ? (
+                  <a href={images[item.id]} target="_blank" rel="noreferrer">{item.name} <ArrowUpRight size={17} /></a>
+                ) : <span>{item.name}</span>}
+                <small>{item.issuer}</small>
+              </li>
+            ))}
+          </ul>
+        </article>
+      ))}
+      <a className="chapter-secondary" href={profile.certificateUrl} target="_blank" rel="noreferrer">
+        Lihat koleksi sertifikat <ArrowUpRight aria-hidden="true" size={16} />
+      </a>
     </section>
   );
 }

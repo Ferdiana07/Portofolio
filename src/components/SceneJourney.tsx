@@ -7,65 +7,14 @@ import { chapters } from "@/data/journey";
 import { CloudPass, OliveLeaves, Swallows } from "./ProfileSky";
 import SceneAtmosphere from "./SceneAtmosphere";
 import "./atelier.css";
-import "./rail.css";
-import RailPainting from "./RailPainting";
-import { railTravel } from "@/lib/rail-travel";
-import { railCamera } from "@/lib/rail-camera";
-import StudioProps from "./StudioProps";
-import { atelier, descent, chapterBlend, eyeReveal, eyeScale, eyeTarget, eyeTravel, portraitSlice, railPose, sceneTransition, transitionKinds } from "@/lib/scene-transition";
+import "./folio.css";
+import "./folio-motion.css";
+import { Passages } from "./FolioArt";
+import { firstFolio, folioScroll } from "@/lib/folio-scroll";
+import { atelier, descent, chapterBlend, eyeReveal, eyeScale, eyeTarget, eyeTravel, portraitSlice, sceneTransition, transitionKinds } from "@/lib/scene-transition";
 
 const rulerTicks = Array.from({ length: 61 }, (_, i) => `M${i * 1000 / 60} ${i % 5 === 0 ? 1 : 8}V${i % 5 === 0 ? 23 : 19}`).join(" ");
 
-function Studio() {
-  const [lit, setLit] = useState(false);
-  return (
-    <>
-      <div className="atelier-wall" aria-hidden="true">
-        <div className="window-light" />
-        <div className="branch-shadow" />
-        <div className="lamp-glow" />
-        {Array.from({ length: 32 }, (_, i) => <i key={i} style={{ left: `${(i * 37) % 67}%`, top: `${(i * 53) % 98}%`, animationDelay: `-${i * .71}s` }} />)}
-      </div>
-      <StudioProps />
-      <div className="studio-butterflies" aria-hidden="true">
-        {[0, 1, 2].map(i => (
-          <span key={i}>
-            <svg viewBox="0 0 48 40">
-              {["left", "right"].map(side => (
-                <g key={side} transform={side === "right" ? "translate(48 0) scale(-1 1)" : undefined}>
-                  <g className="butterfly-wing">
-                    <path fill="currentColor" stroke="#402414" strokeWidth="2" d="M23 21C19 7 3 1 2 5S4 21 12 22C1 35 20 41 23 23Z" />
-                    <path fill="none" stroke="#4b261a" d="M23 22 5 8M23 22 4 14M23 22 10 22M23 22 12 32" />
-                    <path fill="#fff3be" d="M4 7h3v3H4zM6 14h2v2H6zM11 27h3v3h-3z" />
-                  </g>
-                </g>
-              ))}
-              <path stroke="#312116" fill="none" d="M24 18q0-6-5-10M24 18q0-6 5-10" />
-              <ellipse cx="24" cy="22" rx="1.8" ry="9" fill="#372419" />
-            </svg>
-          </span>
-        ))}
-      </div>
-      <button
-        type="button"
-        className="studio-lamp"
-        aria-label="Lampu studio"
-        aria-pressed={lit}
-        title={lit ? "Matikan lampu studio" : "Nyalakan lampu studio"}
-        onClick={() => setLit(value => !value)}
-      >
-        <span className="lamp-fixture">
-          <span className="lamp-cap" />
-          <span className="lamp-shade" />
-          <span className="lamp-bulb" />
-          <span className="lamp-chain" />
-        </span>
-      </button>
-    </>
-  );
-}
-
-/** Scroll content first. Desktop wheel advances at an edge; touch layouts also support swiping through the opening. */
 export default function SceneJourney({ children }: { children: ReactNode }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [scrubStart, setScrubStart] = useState<number>();
@@ -96,9 +45,11 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       "--neu-surface": chapter.surface,
     }));
     const names = Object.keys(palettes[0]) as (keyof typeof palettes[number])[];
-    panels.forEach((panel, index) => {
-      for (const name of names) panel.style.setProperty(name, palettes[index][name]);
+    chapters.forEach(({ id }, index) => {
+      const surface = index < firstFolio ? panels[index] : root.querySelector<HTMLElement>("#" + id)!;
+      for (const name of names) surface.style.setProperty(name, palettes[index][name]);
     });
+    const folioPane = bodies[firstFolio];
     let lastBlend = -1;
     const paintControls = (from: number, to: number, mix: number) => {
       const blend = chapterBlend(from, mix);
@@ -133,10 +84,7 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
         if (node === body) break;
         node = node.parentElement;
       }
-      const list = body.querySelector<HTMLElement>(".certificate-cards-grid");
-      for (const pane of [list, body]) {
-        if (pane && !candidates.includes(pane) && pane.scrollHeight > pane.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(pane).overflowY)) candidates.push(pane);
-      }
+      if (!candidates.includes(body) && body.scrollHeight > body.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(body).overflowY)) candidates.push(body);
       return candidates;
     };
     const canScroll = (pane: HTMLElement, direction: number) => direction > 0
@@ -145,11 +93,12 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       if (!cue) return;
       const panes = scrollPanes(null);
       const remaining = panes.some(pane => canScroll(pane, 1));
-      const compactCue = current <= 4 && !panes.length ? "Usap atau pakai panah" : "Pindah pakai panah";
+      const compactCue = !panes.length ? "Usap atau pakai panah" : "Pindah pakai panah";
       const text = scrub !== undefined && boundaryStart >= 2
         ? compact.matches ? "Usap lagi untuk lanjut" : "Scroll lagi untuk lanjut"
-        : current === 4 ? compact.matches ? "Usap untuk lanjut" : "Scroll untuk menyusuri rute"
+        : current === firstFolio ? root.dataset.active === "contact" && !remaining ? "" : compact.matches ? "Usap untuk lanjut" : "Scroll untuk lanjut"
         : compact.matches ? compactCue : remaining ? "Scroll isi terlebih dulu" : panes.length ? "Ujung isi · scroll untuk pindah" : "Scroll atau panah untuk pindah";
+      cue.parentElement!.hidden = !text;
       if (cue.textContent !== text) cue.textContent = text;
       const state = remaining ? "content" : "edge";
       if (root.dataset.scrollState !== state) root.dataset.scrollState = state;
@@ -158,16 +107,21 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       if (cueFrame) return;
       cueFrame = requestAnimationFrame(() => { cueFrame = 0; updateCue(); });
     };
+    const announce = (index: number) => {
+      const { id } = chapters[index];
+      if (root.dataset.active === id) return;
+      root.dataset.active = id;
+      setActive(index);
+      window.dispatchEvent(new CustomEvent("portfolio:chapter", { detail: id }));
+      queueCue();
+    };
     const activate = (index: number, interactive = true) => {
       if (index !== current) {
         const focused = document.activeElement;
         if (focused instanceof HTMLElement && panels.some((panel, panelIndex) => panelIndex !== index && panel.contains(focused))) focused.blur();
         current = index;
-        setActive(index);
-        root.dataset.active = chapters[index].id;
-        const chapter = chapters[index];
-        frame.style.backgroundColor = chapter.background;
-        window.dispatchEvent(new CustomEvent("portfolio:chapter", { detail: chapter.id }));
+        if (index < firstFolio) announce(index);
+        frame.style.backgroundColor = chapters[index].background;
       }
       panels.forEach((panel, panelIndex) => {
         const selected = panelIndex === index;
@@ -348,8 +302,9 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       node, phase: i * 2.4, delay: (i * 13 % 31) / 98,
       height: (i * 47 % 100), depth: .35 + (i * 73 % 100) / 100,
     }));
-    const wall = root.querySelector<HTMLElement>(".atelier-wall")!;
-    const prints = [...wall.parentElement!.querySelectorAll<HTMLElement>(".art-frame")];
+    const galleryTitle = folioPane.querySelector<HTMLElement>(".works-intro")!;
+    const stroke = galleryTitle.querySelector<SVGElement>(".works-stroke")!;
+    const prints = [...folioPane.querySelectorAll<HTMLElement>(".work-print")];
     let flying = false;
     const paintAtelier = (mix: number, layer: ReturnType<typeof atelier>) => {
       flying = mix > 0;
@@ -374,22 +329,42 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
         const scale = .09 + .55 * near + 4.3 * near ** 9;
         leaf.style.transform = `translate(-50%,-50%) translate3d(${(.55 - flight) * 154}vw,${-turn * 15}vh,0) rotate(${flight * 150 - 106}deg) scale(${scale},${scale * (1 - .6 * turn ** 2)})`;
       }
-      wall.style.transform = mix ? `scale(${1 + (1 - flight) * .45})` : "";
-      bodies[3].style.opacity = mix ? String(gallery) : "";
+      folioPane.style.opacity = mix ? String(layer.light) : "";
+      // The ground settles before the galleryTitle slides in from beyond the left edge.
+      galleryTitle.style.translate = mix ? `calc(${-105 * (1 - gallery)}% - ${9 * (1 - gallery)}vw) 0` : "";
+      stroke.style.clipPath = mix ? `inset(0 ${100 * (1 - layer.underline)}% 0 0)` : "";
       prints.forEach((print, i) => {
-        const lift = 1 - stagger(gallery, i, prints.length);
-        print.style.translate = mix ? `${lift * (i % 2 ? -12 : 12)}vw ${lift * (20 + i * 3)}vh` : "";
+        const lift = 1 - stagger(layer.prints, i, prints.length);
+        print.style.translate = mix ? `${lift * 10}vw ${lift * 5}vh` : "";
         print.style.opacity = mix ? String(1 - lift) : "";
       });
     };
-    const railway = railCamera(root);
-    const train = railTravel(root, reduce);
     let lastTickCount = -1;
+    const paintProgress = (position: number) => {
+      const progress = position / (chapters.length - 1);
+      const tickCount = progress === 1 ? 61 : Math.ceil(progress * 60);
+      if (rail && tickCount !== lastTickCount) {
+        rail.setAttribute("width", String(Math.max(0, tickCount - .5) * 1000 / 60));
+        lastTickCount = tickCount;
+      }
+      const value = String(Math.round(progress * 100));
+      if (progressBar?.getAttribute("aria-valuenow") !== value) progressBar?.setAttribute("aria-valuenow", value);
+    };
+    const folio = folioScroll(folioPane, reduce, (index, progress, top, bottom, dim) => {
+      announce(index);
+      paintProgress(progress);
+      chrome.forEach(element => {
+        element.style.setProperty("--passage-light", String(dim));
+        element.toggleAttribute("data-obscured", dim === 0);
+        const colorIndex = element.classList.contains("site-nav") ? top : bottom;
+        if (element.dataset.folio === String(colorIndex)) return;
+        element.dataset.folio = String(colorIndex);
+        for (const name of names) element.style.setProperty(name, palettes[colorIndex][name]);
+      });
+      lastBlend = -1;
+    });
     const update = () => {
-      const pose = sceneTransition(camera.get(), chapters.length);
-      const railFrame = pose.from === 3 ? railPose(pose.mix) : null;
-      const view = railway.paint(pose.mix, railFrame);
-      if (pose.from === 3) pose.baseTransform = view;
+      const pose = sceneTransition(camera.get(), panels.length);
       paintDescent(pose.from === 1 ? pose.mix : 0);
       const studioMix = pose.from === 2 ? pose.mix : 0;
       const studioFrame = studioMix || flying ? atelier(studioMix) : null;
@@ -408,16 +383,13 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
         }
       }
       if (!busy) root.dataset.transition = pose.kind;
-      // Prepare the gallery at native size behind the opaque painting
-      // before the reverse zoom reveals it at high magnification.
-      const prepareGallery = railFrame && railFrame.glass < .5;
       panels.forEach((panel, index) => {
-        const base = index === pose.from && (railFrame?.approach !== 1 || prepareGallery);
-        const overlay = index === pose.to && pose.mix > 0 && (!railFrame || railFrame.arrival > 0);
+        const base = index === pose.from;
+        const overlay = index === pose.to && pose.mix > 0;
         const visibility = base || overlay ? "visible" : "hidden";
         if (!base && !overlay && panel.style.visibility === "hidden") return;
         const opacity = base || overlay
-          ? String(overlay && railFrame ? railFrame.arrival : overlay && studioFrame && pose.from === 2 ? studioFrame.wall : reveal ? (base ? reveal.portrait : reveal.canvas) : 1) : "0";
+          ? String(overlay && studioFrame && pose.from === 2 ? studioFrame.wall : reveal ? (base ? reveal.portrait : reveal.canvas) : 1) : "0";
         if (panel.style.visibility !== visibility) panel.style.visibility = visibility;
         if (panel.style.opacity !== opacity) panel.style.opacity = opacity;
         if (base || overlay) {
@@ -426,35 +398,35 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
           panel.style.transform = overlay ? pose.transform : pose.baseTransform;
           panel.style.transformOrigin = pose.origin;
           panel.style.clipPath = overlay ? pose.clip : "none";
-          if (railFrame && pose.mix) panel.style.willChange = overlay ? "opacity" : "transform";
-          else if (reveal) panel.style.willChange = "opacity";
-          else if (pose.mix && pose.from >= 4) panel.style.willChange = overlay ? "transform, clip-path" : "transform";
+          if (reveal) panel.style.willChange = "opacity";
           else panel.style.removeProperty("will-change");
         } else {
           panel.style.removeProperty("will-change");
           panel.style.removeProperty("transform-origin");
         }
       });
-      const progress = pose.progress / (chapters.length - 1);
-      // The ruler has 61 discrete strokes. Only resize its clip as a tick passes.
-      const tickCount = progress === 1 ? 61 : Math.ceil(progress * 60);
-      if (rail && tickCount !== lastTickCount) {
-        rail.setAttribute("width", String(Math.max(0, tickCount - .5) * 1000 / 60));
-        lastTickCount = tickCount;
-      }
-      const value = String(Math.round(progress * 100));
-      if (progressBar?.getAttribute("aria-valuenow") !== value) progressBar?.setAttribute("aria-valuenow", value);
+      paintProgress(pose.progress);
     };
     const go = (index: number, focus = false, instant = false, reset = false, manual = false) => {
-      const target = Math.max(0, Math.min(chapters.length - 1, index));
+      const chapter = Math.max(0, Math.min(chapters.length - 1, index));
+      const target = Math.min(firstFolio, chapter);
       if (busy && !instant && scrub === undefined) return;
+      if (current === firstFolio && target === firstFolio && !busy) {
+        folio.show(chapter, !instant, focus);
+        return;
+      }
+      if (current === firstFolio) folio.hide();
+      chrome.forEach(element => {
+        element.style.removeProperty("--passage-light");
+        element.removeAttribute("data-obscured");
+        delete element.dataset.folio;
+      });
       setScrubStart(manual ? Math.min(current, target) : undefined);
       cancelAnimationFrame(scrubFrame);
       scrubFrame = 0;
       scrub = undefined;
       animation?.stop();
       const origin = camera.get();
-      if (target === 4 && current < 4) train.reset();
       const outgoing = current;
       if (Math.abs(target - origin) > .00001) root.dataset.direction = target > origin ? "forward" : "backward";
       root.dataset.target = chapters[target].id;
@@ -467,9 +439,9 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       });
       if (reset || (current === 1 && target === 2)) {
         bodies[target].scrollTop = 0;
-        bodies[target].querySelector<HTMLElement>(".certificate-cards-grid")?.scrollTo({ top: 0, behavior: "instant" });
       }
-      const direct = instant || reduce.matches || Math.abs(target - origin) > 1;
+      const direct = instant || reduce.matches || chapter > firstFolio || Math.abs(target - origin) > 1;
+      folioPane.toggleAttribute("data-arrival", direct && chapter === firstFolio && origin < 2.01);
       goal = target;
       busy = !direct && Math.abs(camera.get() - target) > .00001;
       root.dataset.transitioning = String(busy);
@@ -478,9 +450,8 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       if (busy && boundary === 0 && pupil) {
         eye = measureEye();
       }
-      if (manual && (eye || boundary === 1 || boundary === 2 || boundary === 3)) {
+      if (manual && (eye || boundary === 1 || boundary === 2)) {
         boundaryStart = boundary;
-        gestureOrigin = undefined;
         scrub = origin;
         queueCue();
         return;
@@ -503,7 +474,8 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
         root.dataset.transitioning = "false";
         chrome.forEach(element => { element.dataset.transitioning = "false"; });
         activate(target, true);
-        if (focus) requestAnimationFrame(() => {
+        if (target === firstFolio) folio.show(chapter, false, focus);
+        else if (focus) requestAnimationFrame(() => {
           if (bodies[target].isConnected && !bodies[target].closest("[inert]")) bodies[target].focus({ preventScroll: true });
         });
         // Read scroll geometry on the following frame, never immediately after
@@ -513,14 +485,14 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       if (!busy) complete();
       else {
         const distance = Math.min(1, Math.abs(target - origin));
-        const duration = boundary === 3 ? Math.max(.42, 4.6 * distance) : boundary === 2 ? Math.max(.45, 2.5 * distance) : boundary === 1 ? Math.max(.4, 1.85 * distance) : eye ? Math.max(.32, 3.65 * distance) : (compact.matches ? .84 : .98) * (.72 + .28 * Math.sqrt(distance));
-        animation = animate(camera, target, { duration, ease: eye || boundary === 3 ? "linear" : [.55, 0, .24, 1], onComplete: complete });
+        const duration = boundary === 2 ? Math.max(.45, 2.5 * distance) : boundary === 1 ? Math.max(.4, 1.85 * distance) : eye ? Math.max(.32, 3.65 * distance) : (compact.matches ? .84 : .98) * (.72 + .28 * Math.sqrt(distance));
+        animation = animate(camera, target, { duration, ease: eye ? "linear" : [.55, 0, .24, 1], onComplete: complete });
       }
     };
     navigateRef.current = go;
     const followHash = () => {
       const index = chapters.findIndex(chapter => `#${chapter.id}` === location.hash);
-      if (index >= 0) go(index, false, true);
+      if (index >= 0) go(index, false, true, true);
     };
     const anchor = (event: MouseEvent) => {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -538,18 +510,13 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
     // Once settled, leave the camera exactly there until the next input.
     let boundaryStart = 0;
     let lastTick = 0;
-    let touchRail = false;
-    let filteredTarget = 0;
     const tick = (time: number) => {
       scrubFrame = 0;
       if (scrub === undefined) return;
       const delta = scrub - camera.get();
       const dt = Math.min(64, Math.max(1, time - lastTick));
       lastTick = time;
-      // Two low-pass stages soften fast finger movements during the paper zoom.
-      if (touchRail) filteredTarget += (scrub - filteredTarget) * (1 - Math.exp(-dt / 58));
-      if (Math.abs(delta) < (touchRail || boundaryStart === 0 ? .0004 : .003)
-        && (!touchRail || Math.abs(filteredTarget - scrub) < .0004)) {
+      if (Math.abs(delta) < (boundaryStart === 0 ? .0004 : .003)) {
         camera.set(scrub);
         if (Number.isInteger(scrub)) {
           consumedGesture = true;
@@ -559,32 +526,19 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
         }
         return;
       }
-      const remaining = touchRail ? filteredTarget - camera.get() : delta;
-      camera.set(camera.get() + remaining * (1 - Math.exp(-dt / (touchRail ? 74 : 115))));
+      camera.set(camera.get() + delta * (1 - Math.exp(-dt / 115)));
       scrubFrame = requestAnimationFrame(tick);
     };
-    let gestureOrigin: number | undefined;
     const seek = (delta: number, travel: number) => {
       if (reduce.matches || !delta) return false;
       if (scrub === undefined) {
         const next = current + Math.sign(delta);
-        if (busy || next < 0 || next > 4 || current > 4 || (!pupil && Math.min(current, next) === 0)) return false;
+        if (busy || next < 0 || next > firstFolio || (!pupil && Math.min(current, next) === 0)) return false;
         go(next, false, false, false, true);
       }
       if (scrub === undefined) return false;
-      touchRail = boundaryStart === 3 && travel !== eyeTravel;
-      if (!scrubFrame) filteredTarget = camera.get();
-      const distance = boundaryStart === 3 ? travel * .64 : boundaryStart === 2 ? travel * .65 : boundaryStart === 1 ? travel * .58 : travel;
-      // Limit momentum from a single trackpad flick or swipe.
-      // Sustained wheel input can keep advancing the train. Cap individual
-      // wheel impulses so a fast trackpad flick still shows the approach.
-      if (boundaryStart === 3 && travel === eyeTravel) delta = Math.max(-135, Math.min(135, delta));
-      const startPosition = scrub;
+      const distance = boundaryStart === 2 ? travel * .65 : boundaryStart === 1 ? travel * .58 : travel;
       scrub = boundaryStart + eyeTarget(scrub - boundaryStart, delta, distance);
-      if (boundaryStart === 2) {
-        gestureOrigin ??= startPosition;
-        scrub = Math.max(gestureOrigin - .36, Math.min(gestureOrigin + .36, scrub));
-      }
       goal = Math.round(scrub);
       if (!scrubFrame) {
         lastTick = performance.now();
@@ -592,13 +546,18 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       }
       return true;
     };
-    const stepTrain = (direction: number) => current === 4 && train.step(direction);
     const wheel = (event: WheelEvent) => {
       if (root.querySelector("dialog[open]")) return;
-      if ((compact.matches && scrub === undefined && current > 4) || event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY) || root.closest("[inert]") || document.documentElement.dataset.intro === "playing") return;
+      if (event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY) || root.closest("[inert]") || document.documentElement.dataset.intro === "playing") return;
+      if (!busy && current === firstFolio && (event.deltaY > 0 || folioPane.scrollTop > 1)) {
+        if (event.target instanceof Node && folioPane.contains(event.target)) return;
+        event.preventDefault();
+        folioPane.scrollTop += event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
+        return;
+      }
       event.preventDefault();
       const now = performance.now();
-      if (now - lastWheel > 180) { gestureOrigin = undefined; consumedGesture = false; wheelAmount = 0; }
+      if (now - lastWheel > 180) { consumedGesture = false; wheelAmount = 0; }
       lastWheel = now;
       if (scrub === undefined && (busy || consumedGesture)) return;
       const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
@@ -613,12 +572,10 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
         return; // Never transfer a leftover delta into a transition.
       }
       if (now < contentEdgeUntil) return;
-      if (current === 4 && !reduce.matches && train.travel(delta, 900)) return;
       if (seek(delta, eyeTravel)) return;
       if (Math.sign(wheelAmount) !== Math.sign(delta)) wheelAmount = 0;
       wheelAmount += delta;
       if (Math.abs(wheelAmount) < 48) return;
-      if (reduce.matches && stepTrain(Math.sign(wheelAmount))) { consumedGesture = true; return; }
       const next = current + Math.sign(wheelAmount);
       wheelAmount = 0;
       if (next < 0 || next >= chapters.length) return;
@@ -627,9 +584,7 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
     };
     let start: Touch | undefined;
     const touchStart = (event: TouchEvent) => {
-      gestureOrigin = undefined;
-      if (event.target instanceof Element && event.target.closest(".art-frame") && !mobilePortrait.matches) { start = undefined; return; }
-      start = !root.querySelector("dialog[open]") && (!busy || scrub !== undefined) && current <= 4 && event.touches.length === 1
+      start = !root.querySelector("dialog[open]") && (!busy || scrub !== undefined) && event.touches.length === 1
         ? event.touches[0] : undefined;
     };
     const touchMove = (event: TouchEvent) => {
@@ -641,17 +596,6 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
         start = undefined;
         return;
       }
-      if (current === 4 && scrub === undefined) {
-        // Consume the gesture once, even if the finger keeps moving after arrival.
-        if (event.cancelable) event.preventDefault();
-        if (Math.abs(dy) < 38) return;
-        if (stepTrain(Math.sign(dy))) {
-          start = undefined;
-          return;
-        }
-        // Swipe back from the first stop still scrubs the gallery transition.
-        if (dy > 0) return;
-      }
       if (seek(dy, Math.max(1440, innerHeight * 2.7))) {
         if (event.cancelable) event.preventDefault();
         start = next;
@@ -660,13 +604,13 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
     const touchEnd = (event: TouchEvent) => {
       const first = start;
       start = undefined;
-      if (!first || busy || current > 4 || event.touches.length) return;
+      if (!first || busy || event.touches.length) return;
       const last = event.changedTouches[0];
       const dy = first.clientY - last.clientY;
-      if (!reduce.matches && current !== 4) return;
+      if (!reduce.matches) return;
       if (scrollPanes(event.target).some(pane => canScroll(pane, dy))) return;
-      if (Math.abs(dy) >= Math.max(current === 4 ? 38 : 55, Math.abs(first.clientX - last.clientX) * 1.4)) {
-        if (!stepTrain(Math.sign(dy))) go(current + Math.sign(dy));
+      if (Math.abs(dy) >= Math.max(55, Math.abs(first.clientX - last.clientX) * 1.4)) {
+        go(current + Math.sign(dy));
       }
     };
     const keyboard = (event: KeyboardEvent) => {
@@ -680,7 +624,7 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       if (scrub !== undefined) return go(boundaryStart + (direction > 0 ? 1 : 0), true);
       const pane = scrollPanes(event.target).find(candidate => canScroll(candidate, direction));
       if (pane) { pane.scrollTop += direction * pane.clientHeight * .8; queueCue(); }
-      else if (!stepTrain(direction) && (!compact.matches || current === 4)) go(current + direction, true);
+      else if (current < firstFolio || direction < 0) go(current + direction, true);
     };
     const configure = () => {
       root.dataset.enhanced = "true";
@@ -689,7 +633,7 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       updateCue();
     };
     const resizeEye = () => {
-      railway.invalidate();
+      if (!busy && current === firstFolio) return;
       if (!eye) { update(); return; }
       eye = measureEye();
       update();
@@ -718,7 +662,7 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
     window.addEventListener("popstate", followHash);
     return () => {
       resetPortrait();
-      train.dispose();
+      folio.dispose();
       animation?.stop(); unsubscribe(); cancelAnimationFrame(initial); cancelAnimationFrame(cueFrame);
       document.removeEventListener("click", anchor, true);
       root.removeEventListener("touchstart", touchStart);
@@ -737,26 +681,29 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       window.removeEventListener("popstate", followHash);
       delete document.documentElement.dataset.journey;
       chrome.forEach(element => {
+        delete element.dataset.folio;
+        element.style.removeProperty("--passage-light");
+        element.removeAttribute("data-obscured");
         delete element.dataset.transitioning;
         for (const name of names) element.style.removeProperty(name);
       });
     };
   }, [camera]);
 
+  const scenes = Children.toArray(children);
+  const panels = [...scenes.slice(0, firstFolio), scenes.slice(firstFolio)];
   return (
     <div ref={rootRef} className="journey" data-active="top" data-target="top" data-direction="forward" data-motion-paused="false">
       <div className="journey-frame">
-        {Children.toArray(children).map((child, index) => (
+        {panels.map((child, index) => (
           <div key={chapters[index].id} className="journey-panel" data-scene={chapters[index].id}>
             {index === 1 && <CloudPass />}
             {index === 2 && <OliveLeaves />}
-            {index === 2 ? <div className="provence" aria-hidden="true"><Swallows /></div> : index === 3 ? (
-              <Studio />
-            ) : index !== 0 && index !== 4 && <SceneAtmosphere chapter={chapters[index].id} />}
-            <div className="scene-body" tabIndex={0} role="region" aria-label={chapters[index].label}>{child}</div>
+            {index === 2 ? <div className="provence" aria-hidden="true"><Swallows /></div> : index === 1 && <SceneAtmosphere chapter={chapters[index].id} />}
+            <div className="scene-body" tabIndex={0} role="region" aria-label={index === firstFolio ? "Projek sampai kontak" : chapters[index].label}>{child}</div>
+            {index === firstFolio && <Passages />}
           </div>
         ))}
-        <div className="rail-shot" aria-hidden="true" hidden><RailPainting /></div>
         <div className="atelier-wind" aria-hidden="true" hidden>
           {Array.from({ length: 36 }, (_, i) => <i key={i} />)}
           <div className="atelier-leaf" />

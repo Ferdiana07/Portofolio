@@ -159,6 +159,10 @@ for (let step = 0; step <= 100; step++) {
   const t = step / 100;
   const layer = atelier(t);
   if (layer.wall > 0) assert.equal(layer.exit, 1);
+  if (layer.light > 0) assert.equal(layer.wall, 1);
   if (layer.gallery > 0) assert.equal(layer.wall, 1);
+  assert.ok(layer.gallery <= layer.light);
+  assert.ok(layer.prints <= layer.gallery);
+  assert.ok(layer.underline <= layer.gallery);
   assert.ok(Object.values(layer).every(value => value >= 0 && value <= 1));
 }
