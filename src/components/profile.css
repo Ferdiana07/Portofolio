@@ -1,0 +1,230 @@
+/* Vincent van Gogh, Wheat Field with Cypresses (1889), The Met, public domain.
+   https://www.metmuseum.org/art/collection/search/436535 */
+.journey .journey-panel[data-scene=about] {
+  background: transparent;
+  --foreground: #102f38;
+  --accent: #215451;
+  --surface-strong: #f8efce;
+  color: var(--foreground);
+}
+.journey[data-transitioning=true][data-transition=descent] .journey-panel .scene-body {
+  animation: none;
+}
+.provence {
+  position: absolute;
+  inset: -40% 0 0;
+  background: var(--chapter-ground) var(--canvas-weave) center / 70px;
+  pointer-events: none;
+}
+.provence::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 100svh;
+  background:
+    var(--canvas-weave) center / 74px,
+    linear-gradient(#c5d6cb 1%, #c5d6cbba 8%, transparent 22%, transparent 78%, #c5d6cb 99%),
+    linear-gradient(98deg, #c5d6cbf5 2%, #c5d6cbd9 var(--wash, 32%), #c5d6cb00 var(--edge, 68%)),
+    url(/images/provence.webp) center / 100% 100% no-repeat;
+}
+.journey .profile-canvas {
+  width: min(86%, 1390px);
+  margin: auto;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(18px, 3.2svh, 46px);
+  padding-block: 20px;
+}
+.profile-intro h2 {
+  font: 800 min(7.4vw, 11svh, 134px)/.98 var(--font-display), serif;
+  letter-spacing: -.055em;
+  text-shadow: 0 .018em #f9e8b5, 0 .04em .05em #173f4138;
+}
+.profile-intro p {
+  max-width: min(46vw, 530px);
+  margin-top: 1.4em;
+  font-size: clamp(15px, 1.16vw, 19px);
+  font-weight: 600;
+  line-height: 1.55;
+}
+.profile-study { width: min(100%, 590px); }
+.profile-switch {
+  display: flex;
+  width: fit-content;
+  padding: 6px;
+  background: var(--canvas-weave) center / 70px, #b9cbbc;
+  border-radius: 50px;
+  box-shadow: var(--neu-inset-sm), 0 1px 1px #ffffebaa;
+}
+.profile-switch button {
+  font-weight: 750;
+  font-size: clamp(13px, 1vw, 16px);
+  padding: 12px clamp(15px, 2vw, 30px);
+  border-radius: inherit;
+  color: inherit;
+}
+.profile-switch button[aria-pressed=true] {
+  background: var(--canvas-weave) center / 62px, linear-gradient(145deg,#fff2c7,#eac273);
+  box-shadow: 2px 4px 6px #183e425e, inset 1px 2px 2px #fff9e9, inset -1px -2px 3px #ae773c70;
+}
+.profile-switch button[aria-pressed=false]:hover { box-shadow: var(--neu-flat-sm); }
+.profile-page {
+  margin-top: 20px;
+  min-height: 150px;
+  display: grid;
+  gap: 16px;
+}
+.profile-page article { display: flex; align-items: center; gap: 18px; }
+.profile-page article > svg {
+  width: 52px;
+  height: 52px;
+  padding: 13px;
+  border-radius: 50%;
+  background: var(--canvas-weave) center / 70px, linear-gradient(140deg,#d9e3cf,#adc0b4);
+  box-shadow: var(--neu-flat-sm), inset 1px 1px 1px #fff9da;
+}
+.profile-page h3 { font-size: clamp(17px, 1.4vw, 22px); font-weight: 800; }
+.profile-page p, .profile-page small, .profile-page ul { font-size: 14px; line-height: 1.55; font-weight: 600; }
+.profile-page small { font-size: 12px; }
+.profile-page ul { list-style: disc; padding-left: 1.3em; line-height: 2; }
+.profile-tools h3 { font-size: 14px; margin-bottom: 8px; }
+.profile-tools .tech-logo { background: var(--chapter-ground); color: inherit; box-shadow: var(--neu-flat-sm); }
+.profile-tools .tech-logo:first-child::after { left: 0; transform: none; }
+@media (max-width: 850px) {
+  .provence::before {
+    --wash: 61%;
+    --edge: 92%;
+    background-size: 74px, auto, auto, auto 100%;
+    background-position: center, center, center, 84% center;
+  }
+  .profile-intro h2 { font-size: min(11vw, 9svh); }
+  .profile-intro p { max-width: 80%; }
+  .profile-page { padding: 16px; background: var(--canvas-weave) center / 74px, #cfddcedf; border-radius: 22px; box-shadow: var(--neu-flat-sm); }
+  .profile-page article { gap: 12px; }
+  .profile-page article > svg { width: 40px; height: 40px; padding: 9px; flex-shrink: 0; }
+  .profile-switch { width: 100%; }
+  .profile-switch button { flex: 1; padding-inline: 0; font-size: clamp(11px,3vw,14px); }
+}
+
+.cloud-pass, .cloud-bank, .cloud-dust {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.cloud-pass, .swallows { display: none; }
+.journey[data-transitioning=true][data-transition=descent] .cloud-pass { display: block; }
+.cloud-bank { transform: translateY(104%); }
+.cloud-bank i {
+  position: absolute;
+  width: max(45vw, 44svh);
+  aspect-ratio: 600 / 210;
+  background: var(--canvas-weave) center / 60px, url(/images/cumulus.svg) center / contain no-repeat;
+  background-blend-mode: multiply;
+  mask: url(/images/cumulus.svg) center / contain no-repeat;
+}
+.cloud-bank i:first-child { left: -9%; top: 6%; opacity: .84; }
+.cloud-bank i:nth-child(2) { right: -12%; top: 30%; scale: -1.28 1.28; opacity: .9; }
+.cloud-bank i:last-child { left: 19%; top: 65%; scale: .65; opacity: .68; }
+.cloud-dust { inset: -50% 0; opacity: 0; }
+.cloud-dust i { position: absolute; border-radius: 50%; aspect-ratio: 1; background: #fff4ce; }
+.cloud-dust i:nth-child(4n) { box-shadow: 0 0 7px #ffdb90; background: #ffdc8c; }
+@media (max-width: 700px) {
+  .cloud-bank i:first-child { left: -36%; }
+  .cloud-bank i:nth-child(2) { right: -48%; top: 34%; }
+  .cloud-bank i:last-child { left: -19%; }
+}
+@media (min-width: 1025px) {
+  .swallows {
+    display: block;
+    position: absolute;
+    left: 56%;
+    width: 27%;
+    bottom: 55svh;
+    height: 28svh;
+    fill: #102f38;
+  }
+  .swallows svg { position: absolute; overflow: visible; }
+}
+@media (min-width: 1025px) and (prefers-reduced-motion: no-preference) {
+  .journey[data-active=about][data-motion-paused=false]:not([data-hidden=true]) .swallows {
+    animation: flock-glide 15s ease-in-out infinite alternate;
+    & svg { animation: swallow-drift ease-in-out infinite alternate; }
+    & g { transform-origin: 50px 35px; animation: swallow-beat ease-in-out infinite; }
+  }
+}
+@keyframes flock-glide {
+  from { transform: translate3d(-6%, 5%, 0); }
+  to { transform: translate3d(6%, -6%, 0); }
+}
+@keyframes swallow-drift {
+  from { transform: translate3d(-10%, -25%, 0) rotate(-7deg); }
+  to { transform: translate3d(12%, 32%, 0) rotate(8deg); }
+}
+@keyframes swallow-beat {
+  0%, 28%, 100% { transform: scaleY(.88); }
+  7%, 21% { transform: scaleY(-.48); }
+  14% { transform: scaleY(1); }
+  62% { transform: scaleY(.55); }
+}
+
+/* Keep the pigments lighter over the copy and clear of the navigation. */
+.olive-leaves {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  font-size: clamp(21px, 1.83vw, 31px);
+  mask-image: linear-gradient(transparent 5%, black 17% 80%, transparent 95%),
+    linear-gradient(90deg, black, #000a 10% 43%, black 62%);
+  mask-composite: intersect;
+}
+.olive-leaves i {
+  position: absolute;
+  top: -4svh;
+  aspect-ratio: 2.15;
+  color: #69752a;
+  opacity: .89;
+  animation: olive-fall linear infinite paused;
+}
+/* Turn only the blade so its angle never rotates the direction of gravity. */
+.olive-leaves span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  clip-path: polygon(0 55%, 15% 41%, 33% 12%, 48% 8%, 45% 13%, 63% 4%, 86% 15%, 100% 8%, 83% 55%, 64% 85%, 49% 89%, 53% 83%, 36% 95%, 14% 61%);
+  background: linear-gradient(166deg, #ffe7a94d 34%, transparent 44%),
+    linear-gradient(173deg, transparent 45%, #fff1b9ad 48%, #112f2d52 54%, transparent 95%), currentColor;
+}
+.olive-leaves i:nth-child(3n) { color: #be6820; aspect-ratio: 1.65; }
+.olive-leaves i:nth-child(4n) { color: #27584a; aspect-ratio: 2.6; }
+.olive-leaves i:nth-child(5n) { color: #e9ae3b; }
+.olive-leaves i:nth-child(even) { animation-name: olive-swirl; }
+@media (max-width: 850px) {
+  .olive-leaves {
+    font-size: 18px;
+    mask-image: linear-gradient(transparent 6%, black 15% 81%, transparent 93%),
+      linear-gradient(90deg, black, #0009 12% 75%, black 94%);
+  }
+  .olive-leaves i:nth-child(n+53) { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .journey[data-active=about][data-motion-paused=false]:not([data-hidden=true]) .olive-leaves i {
+    animation-play-state: running;
+  }
+}
+@keyframes olive-fall {
+  0% { transform: translate3d(0,0,0); }
+  25% { transform: translate3d(-9vw,27svh,0) rotate(130deg) scaleY(.48); }
+  50% { transform: translate3d(-7vw,54svh,0) rotate(63deg); }
+  75% { transform: translate3d(-19vw,81svh,0) rotate(245deg) scaleY(.62); }
+  100% { transform: translate3d(-22vw,108svh,0) rotate(324deg); }
+}
+@keyframes olive-swirl {
+  0% { transform: translate3d(0,0,0); }
+  30% { transform: translate3d(-3vw,32svh,0) rotate(-85deg); }
+  56% { transform: translate3d(-15vw,60svh,0) rotate(-234deg) scaleY(.41); }
+  78% { transform: translate3d(-12vw,84svh,0) rotate(-162deg); }
+  100% { transform: translate3d(-21vw,108svh,0) rotate(-300deg); }
+}

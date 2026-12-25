@@ -1,83 +1,63 @@
-import { BookOpen, CheckCircle, GraduationCap } from "lucide-react";
-import Reveal from "./Reveal";
+"use client";
+
+import { useState } from "react";
+import { BookOpen, GraduationCap } from "lucide-react";
 import TechLogoList from "./TechLogoList";
 import { profile, skillCategories } from "@/data/portfolio";
+import "./profile.css";
+
+const topics = ["Pendidikan", "Teknologi", "Di luar kode"];
 
 export default function About() {
+  const [topic, setTopic] = useState(0);
   return (
-    <section id="about" className="section section-about">
-      <div className="site-shell">
-        <Reveal className="about-statement">
-          <h2>Belajar, bikin, ulangi.</h2>
-          <p>
-            Teori di kelas jadi lebih masuk akal setelah dicoba langsung. Dari situ saya terus belajar cybersecurity, cloud, dan AI.
-          </p>
-        </Reveal>
-
-        <div className="about-grid">
-          {/* Education & Bio Column */}
-          <div className="about-left-col">
-            <Reveal className="education-panel">
-              <div className="panel-icon-wrap">
-                <GraduationCap size={24} className="panel-icon" />
-              </div>
-              <div className="panel-details">
-                <span className="panel-label">Pendidikan Tinggi</span>
-                <h3>{profile.university}</h3>
-                <p className="panel-sub">{profile.faculty}</p>
-                <div className="education-badges">
-                  <span className="edu-tag">Agustus 2024 - Sekarang</span>
-                  <span className="edu-tag edu-highlight">IPK Sementara: {profile.gpa}</span>
+    <section id="about" className="profile-canvas" aria-labelledby="profile-title">
+      <div className="profile-intro">
+        <h2 id="profile-title">Belajar, bikin,<br />ulangi.</h2>
+        <p>Teori di kelas jadi lebih masuk akal setelah saya coba langsung. Begitulah saya belajar cybersecurity, cloud, dan AI.</p>
+      </div>
+      <div className="profile-study">
+        <div className="profile-switch" role="group" aria-label="Bagian profil">
+          {topics.map((name, i) => (
+            <button key={name} aria-pressed={i === topic} onClick={() => setTopic(i)}>{name}</button>
+          ))}
+        </div>
+        <div className="profile-page" aria-live="polite">
+          {topic === 0 && (
+            <>
+              <article>
+                <GraduationCap aria-hidden="true" />
+                <div>
+                  <h3>{profile.university}</h3>
+                  <p>{profile.faculty}{profile.gpa !== "N/A" && ` · IPK ${profile.gpa}`}</p>
+                  <small>Agustus 2024 – sekarang</small>
                 </div>
-              </div>
-            </Reveal>
-
-            <Reveal className="education-panel panel-secondary" delay={0.06}>
-              <div className="panel-icon-wrap">
-                <BookOpen size={22} className="panel-icon" />
-              </div>
-              <div className="panel-details">
-                <span className="panel-label">Pendidikan Menengah</span>
-                <h3>SMA N 3 Kota Tegal</h3>
-                <p className="panel-sub">Jurusan Ilmu Pengetahuan Alam (IPA)</p>
-                <div className="education-badges">
-                  <span className="edu-tag">Juli 2021 - Mei 2024</span>
+              </article>
+              <article>
+                <BookOpen aria-hidden="true" />
+                <div>
+                  <h3>SMA N 3 Kota Tegal</h3>
+                  <p>Ilmu Pengetahuan Alam (IPA)</p>
+                  <small>Juli 2021 – Mei 2024</small>
                 </div>
-              </div>
-            </Reveal>
-
-            <Reveal className="soft-skills-card" delay={0.12}>
-              <h4>Di luar kode</h4>
-              <ul className="soft-skills-list">
-                <li><CheckCircle size={15} /> Terbiasa kerja bareng tim lintas divisi</li>
-                <li><CheckCircle size={15} /> Suka diskusi dan berbagi yang saya pelajari</li>
-                <li><CheckCircle size={15} /> Cari solusi, lalu tuntaskan pekerjaannya</li>
-                <li><CheckCircle size={15} /> Selalu tertarik mencoba stack baru</li>
-                <li><CheckCircle size={15} /> Juga aktif di UKM Bulutangkis</li>
-              </ul>
-            </Reveal>
-          </div>
-
-          {/* Technical Skills Column */}
-          <div className="skills-container">
-            <Reveal>
-              <h3 className="skills-main-title">Yang biasa saya pakai</h3>
-            </Reveal>
-
-            {skillCategories.map((group, index) => (
-              <Reveal className="skill-card-row" key={group.category} delay={index * 0.06}>
-                <div className="skill-row-header">
-                  <span className="skill-category-name">{group.category}</span>
-                </div>
-                <TechLogoList
-                  technologies={group.skills}
-                  label={`Teknologi ${group.category}`}
-                  large
-                />
-              </Reveal>
-            ))}
-
-          </div>
+              </article>
+            </>
+          )}
+          {topic === 1 && skillCategories.map(group => (
+            <div className="profile-tools" key={group.category}>
+              <h3>{group.category}</h3>
+              <TechLogoList technologies={group.skills} label={group.category} />
+            </div>
+          ))}
+          {topic === 2 && (
+            <ul>
+              <li>Saya terbiasa bekerja bareng tim lintas divisi.</li>
+              <li>Saya suka berdiskusi dan berbagi hal yang baru saya pelajari.</li>
+              <li>Saya mencari solusi dan mengawal pekerjaan sampai selesai.</li>
+              <li>Saya senang mencoba teknologi baru.</li>
+              <li>Di kampus, saya juga aktif di UKM Bulutangkis.</li>
+            </ul>
+          )}
         </div>
       </div>
     </section>

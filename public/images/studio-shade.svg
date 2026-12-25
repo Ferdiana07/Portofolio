@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 750">
+  <defs>
+    <path id="blade" d="M0 0 Q10 -58 88 -60 Q62 -7 0 0"/>
+    <g id="sprig">
+      <path d="M0 0 Q95 -22 197 -122" fill="none" stroke="currentColor" stroke-width="5"/>
+      <use href="#blade" transform="translate(30 -10) rotate(-37)"/>
+      <use href="#blade" transform="translate(39 -13) rotate(51) scale(1 .83)"/>
+      <use href="#blade" transform="translate(83 -33) rotate(-29) scale(1.15 1)"/>
+      <use href="#blade" transform="translate(103 -49) rotate(38)"/>
+      <use href="#blade" transform="translate(146 -76) rotate(-45) scale(.85)"/>
+      <use href="#blade" transform="translate(170 -95) rotate(18) scale(1.22)"/>
+    </g>
+  </defs>
+  <path d="M516 52Q468 271 168 435Q405 300 525 113" />
+  <use href="#sprig" transform="translate(458 192) rotate(185) scale(1.35)"/>
+  <use href="#sprig" transform="translate(406 247) rotate(239) scale(1.23)"/>
+  <use href="#sprig" transform="translate(342 305) rotate(155)"/>
+  <use href="#sprig" transform="translate(311 326) rotate(208) scale(.84)"/>
+  <use href="#sprig" transform="translate(513 360) rotate(135) scale(1.6)"/>
+  <use href="#sprig" transform="translate(513 541) rotate(171) scale(1.1)"/>
+</svg>

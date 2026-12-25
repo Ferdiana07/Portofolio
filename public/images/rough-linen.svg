@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144">
+  <defs>
+    <filter id="fibres" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".28 .48" numOctaves="3" stitchTiles="stitch" result="grain"/>
+      <feDisplacementMap in="SourceGraphic" in2="grain" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+      <feBlend in2="grain" mode="multiply"/>
+    </filter>
+    <pattern id="linen" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect width="8" height="8" fill="#a39783"/>
+      <path stroke="#514233" d="M0 0H8M0 4H8M0 0V8M4 0V8"/>
+      <path stroke="#fff6df" stroke-width="1.6" d="M1 1H4M5 5H8M1 5V8M5 1V4"/>
+    </pattern>
+  </defs>
+  <rect width="144" height="144" fill="url(#linen)" filter="url(#fibres)" opacity=".65"/>
+</svg>

@@ -1,4 +1,4 @@
-export const transitionKinds = ["iris", "curtain", "arch", "fold", "aperture", "sweep"] as const;
+export const transitionKinds = ["iris", "descent", "atelier", "fold", "aperture", "sweep"] as const;
 
 /** A pose depends only on position, never on the last scroll direction. */
 export function sceneTransition(position: number, count: number) {
@@ -15,28 +15,11 @@ export function sceneTransition(position: number, count: number) {
   let transform = "none";
   let baseTransform = "none";
   let origin = "50% 50%";
-  if (kind === "iris") {
+  if (kind === "iris" || kind === "descent" || kind === "atelier") {
     // The portrait canvas and individual text layers own this transition.
     return { progress, from, to, mix, kind, clip, transform, baseTransform, origin };
   }
-  if (kind === "curtain") {
-    const lead = Math.min(100, mix * 110);
-    const trail = Math.min(100, mix * 102);
-    clip = alternate > 0
-      ? `polygon(0 0,${lead.toFixed(4)}% 0,${trail.toFixed(4)}% 100%,0 100%)`
-      : `polygon(${(100 - lead).toFixed(4)}% 0,100% 0,100% 100%,${(100 - trail).toFixed(4)}% 100%)`;
-    transform = `translate3d(${(alternate * remaining * 2.2).toFixed(4)}%,0,0) scale(${(.986 + mix * .014).toFixed(5)})`;
-    baseTransform = `translate3d(${(-alternate * mix * .7).toFixed(4)}%,0,0) scale(${(1 - mix * .009).toFixed(5)})`;
-    origin = alternate > 0 ? "0% 50%" : "100% 50%";
-  } else if (kind === "arch") {
-    const radius = remaining * 46;
-    clip = alternate > 0
-      ? `inset(${(remaining * 100).toFixed(4)}% 0 0 0 round ${radius.toFixed(4)}% ${radius.toFixed(4)}% 0 0)`
-      : `inset(0 0 ${(remaining * 100).toFixed(4)}% 0 round 0 0 ${radius.toFixed(4)}% ${radius.toFixed(4)}%)`;
-    transform = `translate3d(0,${(alternate * remaining * 2.7).toFixed(4)}%,0) scale(${(.984 + mix * .016).toFixed(5)})`;
-    baseTransform = `translate3d(0,${(-alternate * mix * .72).toFixed(4)}%,0) scale(${(1 - mix * .01).toFixed(5)})`;
-    origin = alternate > 0 ? "50% 100%" : "50% 0%";
-  } else if (kind === "fold") {
+  if (kind === "fold") {
     const edge = mix * 100;
     const tip = Math.min(100, edge + Math.sin(Math.PI * mix) * 11);
     clip = alternate > 0
@@ -114,7 +97,7 @@ export function eyeReveal(mix: number, wrapped = false) {
 
 // Blend the controls as the tunnel turns blue, even if the user pauses there.
 export function chapterBlend(from: number, mix: number) {
-  return from === 0 ? ramp(mix, .19, .49) : ramp(mix, .05, .95);
+  return from === 0 ? ramp(mix, .19, .49) : from === 1 ? ramp(mix, .52, .59) : ramp(mix, .05, .95);
 }
 
 export const eyeTravel = 4000;
@@ -128,4 +111,30 @@ export function eyeTarget(position: number, delta: number, travel: number) {
   if (next < .00001) return 0;
   if (next > .99999) return 1;
   return next;
+}
+
+
+// Only the paint blends. Both sets of foreground elements travel at full opacity.
+export function descent(mix: number) {
+  return {
+    exit: Math.min(1, mix / .46),
+    dust: ramp(mix, .12, .34) * (1 - ramp(mix, .54, .71)),
+    pigment: ramp(mix, .42, .71),
+    landscape: 1 - ramp(mix, .28, 1),
+    title: 1 - ramp(mix, .44, .91),
+    study: 1 - ramp(mix, .56, 1),
+  };
+}
+
+
+// The same path runs in reverse when leaving the studio.
+export function atelier(mix: number) {
+  const near = ramp(mix, .12, .48) * (1 - ramp(mix, .48, .75));
+  return {
+    exit: ramp(mix, 0, .31),
+    wall: ramp(mix, .45, .51),
+    gallery: ramp(mix, .56, 1),
+    near,
+    flight: ramp(mix, 0, .8),
+  };
 }

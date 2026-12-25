@@ -185,7 +185,7 @@
 
 .portrait-hero-actions { gap: 10px; margin-top: 22px; }
 
-.portrait-hero-actions a {
+:is(.portrait-hero-actions a, .chapter-secondary) {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
@@ -197,7 +197,7 @@
   font-weight: 650;
 }
 
-.portrait-hero-actions > a {
+:is(.portrait-hero-actions > a, .chapter-secondary) {
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -206,11 +206,7 @@
   transition: color 180ms ease-out, background-color 180ms ease-out, border-color 180ms ease-out;
 }
 
-.portrait-hero-actions > a:not(.portrait-hero-primary) {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  font-weight: 650;
+.chapter-secondary {
   border: 1px solid color-mix(in srgb, currentColor 39%, transparent);
   background: color-mix(in srgb, var(--chapter-ground, #211c19) 25%, transparent);
 }
@@ -222,7 +218,7 @@
 }
 
 .portrait-hero-actions .portrait-hero-primary:is(:focus-visible, :active) { background: #ffebcb; }
-.portrait-hero-actions > a:not(.portrait-hero-primary):is(:focus-visible, :active) {
+.chapter-secondary:is(:focus-visible, :active) {
   background: var(--chapter-ink, #f5e9d4);
   color: var(--chapter-ground, #211c19);
 }
@@ -236,8 +232,8 @@
 .portrait-hero-socials a { width: 44px; border-radius: 50%; }
 .portrait-hero-socials a:hover { color: var(--hero-gold); }
 
-.portrait-hero-actions a:focus-visible {
-  outline: 2px solid var(--hero-gold);
+:is(.portrait-hero-actions a, .chapter-secondary):focus-visible {
+  outline: 2px solid var(--hero-gold, currentColor);
   outline-offset: 4px;
 }
 
@@ -249,17 +245,17 @@ body:has(.journey:not([data-enhanced=true]) [data-scene=top]) .site-nav[data-sur
 
 @media (hover: hover) and (pointer: fine) {
   .portrait-hero-actions .portrait-hero-primary:hover { background: #ffebcb; }
-  .portrait-hero-actions > a:not(.portrait-hero-primary):hover {
+  .chapter-secondary:hover {
     background: var(--chapter-ink, #f5e9d4);
     color: var(--chapter-ground, #211c19);
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .journey[data-motion-paused=false] .portrait-hero-actions > a {
+  .journey[data-motion-paused=false] :is(.portrait-hero-actions > a, .chapter-secondary) {
     transition: transform 220ms var(--ease), box-shadow 240ms ease-out, color 180ms ease-out, background-color 180ms ease-out;
   }
-  .journey[data-motion-paused=false] .portrait-hero-actions > a::after {
+  .journey[data-motion-paused=false] :is(.portrait-hero-actions > a, .chapter-secondary)::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -267,8 +263,8 @@ body:has(.journey:not([data-enhanced=true]) [data-scene=top]) .site-nav[data-sur
     background: linear-gradient(110deg, transparent 30%, #fff9db99, transparent 70%);
     transform: translateX(-110%);
   }
-  .journey[data-motion-paused=false] .portrait-hero-actions > a:active { transform: scale(.96); }
-  .journey[data-motion-paused=false] .portrait-hero-actions > a:focus-visible::after {
+  .journey[data-motion-paused=false] :is(.portrait-hero-actions > a, .chapter-secondary):active { transform: scale(.96); }
+  .journey[data-motion-paused=false] :is(.portrait-hero-actions > a, .chapter-secondary):focus-visible::after {
     animation: portrait-sheen 600ms ease-out;
   }
 
@@ -318,14 +314,14 @@ body:has(.journey:not([data-enhanced=true]) [data-scene=top]) .site-nav[data-sur
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .journey[data-motion-paused=false] .portrait-hero-actions > a:hover {
+  .journey[data-motion-paused=false] :is(.portrait-hero-actions > a, .chapter-secondary):hover {
     transform: translateY(-3px);
     box-shadow: 0 7px 14px #10090470, inset 0 1px 1px #fff6db;
   }
-  .journey[data-motion-paused=false] .portrait-hero-actions > a:hover::after {
+  .journey[data-motion-paused=false] :is(.portrait-hero-actions > a, .chapter-secondary):hover::after {
     animation: portrait-sheen 600ms ease-out;
   }
-  .journey[data-motion-paused=false] .portrait-hero-actions > a:hover svg {
+  .journey[data-motion-paused=false] :is(.portrait-hero-actions > a, .chapter-secondary):hover svg {
     animation: portrait-arrow 430ms cubic-bezier(.2,.75,.3,1);
   }
   .portrait-hero-primary { --arrow-x: 0px; --arrow-y: 16px; }
@@ -396,14 +392,14 @@ body:has(.journey:not([data-enhanced=true]) [data-scene=top]) .site-nav[data-sur
   .portrait-hero-name span { font-size: .48em; }
   .portrait-hero-interests { margin-block: 17px 8px; }
   .portrait-hero-actions { gap: 8px; margin-top: 15px; }
-  .portrait-hero-actions > a { padding-inline: 12px; }
+  :is(.portrait-hero-actions > a, .chapter-secondary) { padding-inline: 12px; }
   .portrait-hero-socials { margin-left: 0; padding-left: 1px; }
 }
 
 @media (max-width: 370px) {
   .portrait-hero-actions { display: grid; grid-template-columns: minmax(0, 1.24fr) minmax(0, 1fr) auto; gap: 4px; }
-  .portrait-hero-actions > a { gap: 4px; padding-inline: 5px; font-size: .76rem; }
-  .portrait-hero-actions > a svg { width: 14px; height: 14px; }
+  :is(.portrait-hero-actions > a, .chapter-secondary) { gap: 4px; padding-inline: 5px; font-size: .76rem; }
+  :is(.portrait-hero-actions > a, .chapter-secondary) svg { width: 14px; height: 14px; }
   .portrait-hero-socials { padding-left: 0; border-left: 0; }
 }
 

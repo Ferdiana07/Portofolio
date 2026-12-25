@@ -18,7 +18,7 @@ export default function Hero() {
         </p>
         <div className="portrait-hero-actions">
           <a href="#projects" className="portrait-hero-primary">Lihat projek <ArrowDown size={17} aria-hidden="true" /></a>
-          <a href={profile.resume} target="_blank" rel="noreferrer">Buka CV <ArrowUpRight size={16} aria-hidden="true" /></a>
+          <a className="chapter-secondary" href={profile.resume} target="_blank" rel="noreferrer">Buka CV <ArrowUpRight size={16} aria-hidden="true" /></a>
           <div className="portrait-hero-socials">
             <a href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub Caesar"><GithubIcon size={18} /></a>
             <a href={profile.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn Caesar"><LinkedinIcon size={18} /></a>

@@ -40,14 +40,10 @@ html[data-journey=on] .footer { display: none; }
   .journey[data-transitioning=true] .scene-atmosphere * { animation-play-state: paused !important; }
   .journey[data-transitioning=true] .journey-panel[data-transition-role=incoming] .scene-body { --scene-enter-x: 0px; --scene-enter-y: 0px; --scene-enter-scale: .992; --scene-enter-rotate: 0deg; animation: scene-content-arrive .64s cubic-bezier(.22,.78,.22,1) both; }
   .journey[data-transitioning=true][data-transition=iris] .journey-panel[data-transition-role=incoming] .scene-body { --scene-enter-y: 12px; --scene-enter-scale: .988; }
-  .journey[data-transitioning=true][data-transition=curtain][data-direction=forward] .journey-panel[data-transition-role=incoming] .scene-body,
   .journey[data-transitioning=true][data-transition=fold][data-direction=forward] .journey-panel[data-transition-role=incoming] .scene-body { --scene-enter-x: 16px; }
-  .journey[data-transitioning=true][data-transition=curtain][data-direction=backward] .journey-panel[data-transition-role=incoming] .scene-body,
   .journey[data-transitioning=true][data-transition=fold][data-direction=backward] .journey-panel[data-transition-role=incoming] .scene-body { --scene-enter-x: -16px; }
   .journey[data-transitioning=true][data-transition=fold] .journey-panel[data-transition-role=incoming] .scene-body { --scene-enter-rotate: .18deg; }
-  .journey[data-transitioning=true][data-transition=arch][data-direction=forward] .journey-panel[data-transition-role=incoming] .scene-body,
   .journey[data-transitioning=true][data-transition=sweep][data-direction=forward] .journey-panel[data-transition-role=incoming] .scene-body { --scene-enter-y: 18px; }
-  .journey[data-transitioning=true][data-transition=arch][data-direction=backward] .journey-panel[data-transition-role=incoming] .scene-body,
   .journey[data-transitioning=true][data-transition=sweep][data-direction=backward] .journey-panel[data-transition-role=incoming] .scene-body { --scene-enter-y: -18px; }
   .journey[data-transitioning=true][data-transition=aperture] .journey-panel[data-transition-role=incoming] .scene-body { --scene-enter-scale: .982; }
   .atmosphere-top .scene-ornament { animation: paper-glide 14s ease-in-out infinite alternate paused; }

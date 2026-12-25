@@ -4,15 +4,67 @@ import { Children, useEffect, useId, useRef, useState, type ReactNode } from "re
 import { animate, useMotionValue } from "framer-motion";
 import { ArrowDown, ArrowLeft, ArrowRight } from "lucide-react";
 import { chapters } from "@/data/journey";
+import { CloudPass, OliveLeaves, Swallows } from "./ProfileSky";
 import SceneAtmosphere from "./SceneAtmosphere";
-import { chapterBlend, eyeReveal, eyeScale, eyeTarget, eyeTravel, portraitSlice, sceneTransition, transitionKinds } from "@/lib/scene-transition";
+import "./atelier.css";
+import StudioProps from "./StudioProps";
+import { atelier, descent, chapterBlend, eyeReveal, eyeScale, eyeTarget, eyeTravel, portraitSlice, sceneTransition, transitionKinds } from "@/lib/scene-transition";
 
 const rulerTicks = Array.from({ length: 61 }, (_, i) => `M${i * 1000 / 60} ${i % 5 === 0 ? 1 : 8}V${i % 5 === 0 ? 23 : 19}`).join(" ");
+
+function Studio() {
+  const [lit, setLit] = useState(false);
+  return (
+    <>
+      <div className="atelier-wall" aria-hidden="true">
+        <div className="window-light" />
+        <div className="branch-shadow" />
+        <div className="lamp-glow" />
+        {Array.from({ length: 32 }, (_, i) => <i key={i} style={{ left: `${(i * 37) % 67}%`, top: `${(i * 53) % 98}%`, animationDelay: `-${i * .71}s` }} />)}
+      </div>
+      <StudioProps />
+      <div className="studio-butterflies" aria-hidden="true">
+        {[0, 1, 2].map(i => (
+          <span key={i}>
+            <svg viewBox="0 0 48 40">
+              {["left", "right"].map(side => (
+                <g key={side} transform={side === "right" ? "translate(48 0) scale(-1 1)" : undefined}>
+                  <g className="butterfly-wing">
+                    <path fill="currentColor" stroke="#402414" strokeWidth="2" d="M23 21C19 7 3 1 2 5S4 21 12 22C1 35 20 41 23 23Z" />
+                    <path fill="none" stroke="#4b261a" d="M23 22 5 8M23 22 4 14M23 22 10 22M23 22 12 32" />
+                    <path fill="#fff3be" d="M4 7h3v3H4zM6 14h2v2H6zM11 27h3v3h-3z" />
+                  </g>
+                </g>
+              ))}
+              <path stroke="#312116" fill="none" d="M24 18q0-6-5-10M24 18q0-6 5-10" />
+              <ellipse cx="24" cy="22" rx="1.8" ry="9" fill="#372419" />
+            </svg>
+          </span>
+        ))}
+      </div>
+      <button
+        type="button"
+        className="studio-lamp"
+        aria-label="Lampu studio"
+        aria-pressed={lit}
+        title={lit ? "Matikan lampu studio" : "Nyalakan lampu studio"}
+        onClick={() => setLit(value => !value)}
+      >
+        <span className="lamp-fixture">
+          <span className="lamp-cap" />
+          <span className="lamp-shade" />
+          <span className="lamp-bulb" />
+          <span className="lamp-chain" />
+        </span>
+      </button>
+    </>
+  );
+}
 
 /** Scroll content first. Desktop wheel advances at an edge; touch layouts also support swiping through the opening. */
 export default function SceneJourney({ children }: { children: ReactNode }) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const [scrubbing, setScrubbing] = useState(false);
+  const [scrubStart, setScrubStart] = useState<number>();
   const [active, setActive] = useState(0);
   const rulerId = useId().replaceAll(":", "");
   const navigateRef = useRef<(index: number, focus?: boolean) => void>(() => {});
@@ -88,8 +140,10 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       if (!cue) return;
       const panes = scrollPanes(null);
       const remaining = panes.some(pane => canScroll(pane, 1));
-      const compactCue = current < 2 && !panes.length ? "Usap atau pakai panah" : "Pindah pakai panah";
-      const text = compact.matches ? compactCue : remaining ? "Scroll isi terlebih dulu" : panes.length ? "Ujung isi · scroll untuk pindah" : "Scroll atau panah untuk pindah";
+      const compactCue = current <= 2 && !panes.length ? "Usap atau pakai panah" : "Pindah pakai panah";
+      const text = scrub !== undefined && boundaryStart === 2
+        ? compact.matches ? "Usap lagi untuk lanjut" : "Scroll lagi untuk lanjut"
+        : compact.matches ? compactCue : remaining ? "Scroll isi terlebih dulu" : panes.length ? "Ujung isi · scroll untuk pindah" : "Scroll atau panah untuk pindah";
       if (cue.textContent !== text) cue.textContent = text;
       root.dataset.scrollState = remaining ? "content" : "edge";
     };
@@ -260,8 +314,71 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       story.style.opacity = String(reveal.story);
       story.style.transform = `translateY(${(1 - reveal.story) * 12}px)`;
     };
+    const clouds = root.querySelector<HTMLElement>(".cloud-bank")!;
+    const dust = root.querySelector<HTMLElement>(".cloud-dust")!;
+    const leaves = root.querySelector<HTMLElement>(".olive-leaves")!;
+    const landscape = root.querySelector<HTMLElement>(".provence")!;
+    const title = root.querySelector<HTMLElement>(".profile-intro")!;
+    const study = root.querySelector<HTMLElement>(".profile-study")!;
+    let descending = false;
+    const paintDescent = (mix: number) => {
+      if (!mix && !descending) return;
+      descending = mix > 0;
+      const layer = descent(mix);
+      bodies[1].style.transform = mix ? `translate3d(0,${-102 * layer.exit}%,0)` : "";
+      clouds.style.transform = mix ? `translate3d(0,${104 - mix * 248}%,0)` : "";
+      dust.style.transform = mix ? `translate3d(0,${36 - mix * 90}%,0)` : "";
+      dust.style.opacity = mix ? String(layer.dust) : "";
+      leaves.style.opacity = mix ? String(1 - layer.title) : "";
+      landscape.style.opacity = mix ? String(layer.pigment) : "";
+      landscape.style.transform = mix ? `translate3d(0,${layer.landscape * 28}%,0)` : "";
+      title.style.transform = mix ? `translate3d(0,${layer.title * 100}svh,0)` : "";
+      study.style.transform = mix ? `translate3d(0,${layer.study * 100}svh,0)` : "";
+    };
+    const wind = root.querySelector<HTMLElement>(".atelier-wind")!;
+    const leaf = wind.querySelector<HTMLElement>(".atelier-leaf")!;
+    const gust = [...wind.querySelectorAll("i")].map((node, i) => ({
+      node, phase: i * 2.4, delay: (i * 13 % 31) / 98,
+      height: (i * 47 % 100), depth: .35 + (i * 73 % 100) / 100,
+    }));
+    const wall = root.querySelector<HTMLElement>(".atelier-wall")!;
+    const prints = [...wall.parentElement!.querySelectorAll<HTMLElement>(".art-frame")];
+    let flying = false;
+    const paintAtelier = (mix: number) => {
+      if (!mix && !flying) return;
+      flying = mix > 0;
+      const { exit, near, flight, gallery } = atelier(mix);
+      bodies[2].style.opacity = mix ? String(1 - exit) : "";
+      bodies[2].style.translate = mix ? `0 ${-exit * 10}vh` : "";
+      leaves.style.opacity = mix ? String(1 - exit) : "";
+      // Each blade banks and flutters independently around a shared gust.
+      wind.hidden = !mix || flight === 1;
+      if (!wind.hidden) {
+        for (const { node, phase, delay, height, depth } of gust) {
+          const t = (mix - delay) * (1.6 + depth * .55);
+          const arc = Math.sin(t * Math.PI);
+          const x = 113 - 134 * t + arc * Math.sin(phase + t * 6) * 8;
+          const y = height + arc * (Math.sin(phase + t * 5) * 14 - 17) + t * 14;
+          const roll = phase + t * (7 + depth * 6);
+          node.style.transform = `translate3d(${x}vw,${y}vh,0) rotate(${roll * 38}deg) scale(${depth},${depth * Math.cos(roll)})`;
+        }
+        const turn = Math.sin(flight * Math.PI * 2) * (1 - near ** 5);
+        const scale = .09 + .55 * near + 4.3 * near ** 9;
+        leaf.style.transform = `translate(-50%,-50%) translate3d(${(.55 - flight) * 154}vw,${-turn * 15}vh,0) rotate(${flight * 150 - 106}deg) scale(${scale},${scale * (1 - .6 * turn ** 2)})`;
+      }
+      wall.style.transform = mix ? `scale(${1 + (1 - flight) * .45})` : "";
+      bodies[3].style.opacity = mix ? String(gallery) : "";
+      prints.forEach((print, i) => {
+        const lift = 1 - stagger(gallery, i, prints.length);
+        print.style.setProperty("--float-x", mix ? `${lift * (i % 2 ? -12 : 12)}vw` : "0px");
+        print.style.setProperty("--float-y", mix ? `${lift * (20 + i * 3)}vh` : "0px");
+        print.style.opacity = mix ? String(1 - lift) : "";
+      });
+    };
     const update = () => {
       const pose = sceneTransition(camera.get(), chapters.length);
+      paintDescent(pose.from === 1 ? pose.mix : 0);
+      paintAtelier(pose.from === 2 ? pose.mix : 0);
       paintControls(pose.from, pose.to, pose.mix);
       const reveal = eye && pose.from === 0 ? eyeReveal(pose.mix, eye.wrapped) : null;
       if (eye) {
@@ -281,7 +398,7 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
         const overlay = index === pose.to && pose.mix > 0;
         const visibility = base || overlay ? "visible" : "hidden";
         const opacity = base || overlay
-          ? String(reveal ? (base ? reveal.portrait : reveal.canvas) : 1) : "0";
+          ? String(overlay && pose.from === 2 ? atelier(pose.mix).wall : reveal ? (base ? reveal.portrait : reveal.canvas) : 1) : "0";
         if (panel.style.visibility !== visibility) panel.style.visibility = visibility;
         if (panel.style.opacity !== opacity) panel.style.opacity = opacity;
         if (base || overlay) {
@@ -305,7 +422,7 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
     const go = (index: number, focus = false, instant = false, reset = false, manual = false) => {
       const target = Math.max(0, Math.min(chapters.length - 1, index));
       if (busy && !instant && scrub === undefined) return;
-      setScrubbing(manual);
+      setScrubStart(manual ? Math.min(current, target) : undefined);
       cancelAnimationFrame(scrubFrame);
       scrubFrame = 0;
       scrub = undefined;
@@ -321,7 +438,7 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
         else if (index === outgoing) panel.dataset.transitionRole = "outgoing";
         else delete panel.dataset.transitionRole;
       });
-      if (reset) {
+      if (reset || (current === 1 && target === 2)) {
         bodies[target].scrollTop = 0;
         bodies[target].querySelector<HTMLElement>(".certificate-cards-grid")?.scrollTo({ top: 0, behavior: "instant" });
       }
@@ -334,8 +451,11 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       if (busy && boundary === 0 && pupil) {
         eye = measureEye();
       }
-      if (manual && eye) {
+      if (manual && (eye || boundary === 1 || boundary === 2)) {
+        boundaryStart = boundary;
+        gestureOrigin = undefined;
         scrub = origin;
+        queueCue();
         return;
       }
       const complete = () => {
@@ -366,7 +486,7 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       if (!busy) complete();
       else {
         const distance = Math.min(1, Math.abs(target - origin));
-        const duration = eye ? Math.max(.32, 3.65 * distance) : (compact.matches ? .84 : .98) * (.72 + .28 * Math.sqrt(distance));
+        const duration = boundary === 2 ? Math.max(.45, 2.5 * distance) : boundary === 1 ? Math.max(.4, 1.85 * distance) : eye ? Math.max(.32, 3.65 * distance) : (compact.matches ? .84 : .98) * (.72 + .28 * Math.sqrt(distance));
         animation = animate(camera, target, { duration, ease: eye ? "linear" : [.55, 0, .24, 1], onComplete: complete });
       }
     };
@@ -389,6 +509,7 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
     };
     // A short, frame-rate independent tail follows the requested position.
     // Once settled, leave the camera exactly there until the next input.
+    let boundaryStart = 0;
     let lastTick = 0;
     const tick = (time: number) => {
       scrubFrame = 0;
@@ -396,9 +517,9 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       const delta = scrub - camera.get();
       const dt = Math.min(64, Math.max(1, time - lastTick));
       lastTick = time;
-      if (Math.abs(delta) < .0004) {
+      if (Math.abs(delta) < (boundaryStart >= 1 ? .003 : .0004)) {
         camera.set(scrub);
-        if (scrub === 0 || scrub === 1) {
+        if (Number.isInteger(scrub)) {
           consumedGesture = true;
           go(scrub, false, true);
         }
@@ -407,14 +528,23 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       camera.set(camera.get() + delta * (1 - Math.exp(-dt / 115)));
       scrubFrame = requestAnimationFrame(tick);
     };
+    let gestureOrigin: number | undefined;
     const seek = (delta: number, travel: number) => {
-      if (reduce.matches || !pupil || !delta) return false;
+      if (reduce.matches || !delta) return false;
       if (scrub === undefined) {
-        if (busy || !(current === 0 && delta > 0 || current === 1 && delta < 0)) return false;
-        go(1 - current, false, false, false, true);
+        const next = current + Math.sign(delta);
+        if (busy || next < 0 || next > 3 || current > 3 || (!pupil && Math.min(current, next) === 0)) return false;
+        go(next, false, false, false, true);
       }
       if (scrub === undefined) return false;
-      scrub = eyeTarget(scrub, delta, travel);
+      const distance = boundaryStart === 2 ? travel * .65 : boundaryStart === 1 ? travel * .58 : travel;
+      // Limit momentum from a single trackpad flick or swipe.
+      const startPosition = scrub;
+      scrub = boundaryStart + eyeTarget(scrub - boundaryStart, delta, distance);
+      if (boundaryStart === 2) {
+        gestureOrigin ??= startPosition;
+        scrub = Math.max(gestureOrigin - .36, Math.min(gestureOrigin + .36, scrub));
+      }
       goal = Math.round(scrub);
       if (!scrubFrame) {
         lastTick = performance.now();
@@ -423,10 +553,11 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       return true;
     };
     const wheel = (event: WheelEvent) => {
-      if ((compact.matches && current > 1) || event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY) || root.closest("[inert]") || document.documentElement.dataset.intro === "playing") return;
+      if (root.querySelector("dialog[open]")) return;
+      if ((compact.matches && scrub === undefined && (current > 3 || (current === 3 && event.deltaY > 0))) || event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY) || root.closest("[inert]") || document.documentElement.dataset.intro === "playing") return;
       event.preventDefault();
       const now = performance.now();
-      if (now - lastWheel > 180) { consumedGesture = false; wheelAmount = 0; }
+      if (now - lastWheel > 180) { gestureOrigin = undefined; consumedGesture = false; wheelAmount = 0; }
       lastWheel = now;
       if (scrub === undefined && (busy || consumedGesture)) return;
       const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
@@ -452,7 +583,9 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
     };
     let start: Touch | undefined;
     const touchStart = (event: TouchEvent) => {
-      start = (!busy || scrub !== undefined) && current < 2 && event.touches.length === 1
+      gestureOrigin = undefined;
+      if (event.target instanceof Element && event.target.closest(".art-frame") && !mobilePortrait.matches) { start = undefined; return; }
+      start = !root.querySelector("dialog[open]") && (!busy || scrub !== undefined) && current <= 3 && event.touches.length === 1
         ? event.touches[0] : undefined;
     };
     const touchMove = (event: TouchEvent) => {
@@ -464,29 +597,32 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
         start = undefined;
         return;
       }
-      if (seek(dy, Math.max(1440, innerHeight * 2.7))) start = next;
+      if (seek(dy, Math.max(1440, innerHeight * 2.7))) {
+        if (event.cancelable) event.preventDefault();
+        start = next;
+      }
     };
     const touchEnd = (event: TouchEvent) => {
       const first = start;
       start = undefined;
-      if (!first || busy || current > 1 || event.touches.length) return;
+      if (!first || busy || current > 3 || event.touches.length) return;
       const last = event.changedTouches[0];
       const dy = first.clientY - last.clientY;
-      if (!reduce.matches && (current === 0 || dy < 0)) return;
+      if (!reduce.matches || (current === 3 && dy > 0)) return;
       if (scrollPanes(event.target).some(pane => canScroll(pane, dy))) return;
       if (Math.abs(dy) > Math.max(55, Math.abs(first.clientX - last.clientX) * 1.4)) {
         go(current + Math.sign(dy));
       }
     };
     const keyboard = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || root.closest("[inert]") || document.documentElement.dataset.intro === "playing") return;
+      if (root.querySelector("dialog[open]") || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || root.closest("[inert]") || document.documentElement.dataset.intro === "playing") return;
       const target = event.target instanceof HTMLElement ? event.target : null;
       if (target?.closest("input,textarea,select,button,a,[contenteditable=true],[role=tab]")) return;
       if (!["PageDown", "PageUp", " "].includes(event.key)) return;
       event.preventDefault();
       if (busy && scrub === undefined) return;
       const direction = event.key === "PageUp" || event.shiftKey ? -1 : 1;
-      if (scrub !== undefined) return go(direction > 0 ? 1 : 0, true);
+      if (scrub !== undefined) return go(boundaryStart + (direction > 0 ? 1 : 0), true);
       const pane = scrollPanes(event.target).find(candidate => canScroll(candidate, direction));
       if (pane) { pane.scrollTop += direction * pane.clientHeight * .8; updateCue(); }
       else if (!compact.matches) go(current + direction, true);
@@ -510,12 +646,14 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
     const unsubscribe = camera.on("change", update);
     document.addEventListener("click", anchor, true);
     root.addEventListener("touchstart", touchStart, { passive: true });
-    root.addEventListener("touchmove", touchMove, { passive: true });
+    root.addEventListener("touchmove", touchMove, { passive: false });
     root.addEventListener("touchend", touchEnd, { passive: true });
     document.addEventListener("wheel", wheel, { passive: false });
     document.addEventListener("keydown", keyboard);
     document.addEventListener("visibilitychange", visibility);
     root.addEventListener("scroll", updateCue, { passive: true, capture: true });
+    const profileResize = new ResizeObserver(queueCue);
+    profileResize.observe(study);
     compact.addEventListener("change", configure);
     const reducedChange = () => { if (reduce.matches) go(goal, false, true); };
     reduce.addEventListener("change", reducedChange);
@@ -534,6 +672,7 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       document.removeEventListener("keydown", keyboard);
       document.removeEventListener("visibilitychange", visibility);
       root.removeEventListener("scroll", updateCue, true);
+      profileResize.disconnect();
       compact.removeEventListener("change", configure);
       reduce.removeEventListener("change", reducedChange);
       window.removeEventListener("resize", resizeEye);
@@ -552,10 +691,18 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       <div className="journey-frame">
         {Children.toArray(children).map((child, index) => (
           <div key={chapters[index].id} className="journey-panel" data-scene={chapters[index].id}>
-            {index !== 0 && <SceneAtmosphere chapter={chapters[index].id} />}
+            {index === 1 && <CloudPass />}
+            {index === 2 && <OliveLeaves />}
+            {index === 2 ? <div className="provence" aria-hidden="true"><Swallows /></div> : index === 3 ? (
+              <Studio />
+            ) : index !== 0 && <SceneAtmosphere chapter={chapters[index].id} />}
             <div className="scene-body" tabIndex={0} role="region" aria-label={chapters[index].label}>{child}</div>
           </div>
         ))}
+        <div className="atelier-wind" aria-hidden="true" hidden>
+          {Array.from({ length: 36 }, (_, i) => <i key={i} />)}
+          <div className="atelier-leaf" />
+        </div>
         <div className="eye-tunnel" aria-hidden="true">
           {Array.from({ length: 13 }, (_, i) => (
             <i key={i} style={{ width: `${(11 * 1.31 ** i).toFixed(3)}%` }} />
@@ -568,8 +715,8 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
           </div>
           <div className="journey-controls">
             <div className="chapter-arrows">
-              <button type="button" onClick={() => navigateRef.current(scrubbing ? 0 : active - 1, true)} disabled={!scrubbing && active === 0} aria-label="Bab sebelumnya"><ArrowLeft size={17} /></button>
-              <button type="button" onClick={() => navigateRef.current(scrubbing ? 1 : active + 1, true)} disabled={active === chapters.length - 1} aria-label="Bab berikutnya"><ArrowRight size={17} /></button>
+              <button type="button" onClick={() => navigateRef.current(scrubStart ?? active - 1, true)} disabled={scrubStart === undefined && active === 0} aria-label="Bab sebelumnya"><ArrowLeft size={17} /></button>
+              <button type="button" onClick={() => navigateRef.current((scrubStart ?? active) + 1, true)} disabled={active === chapters.length - 1} aria-label="Bab berikutnya"><ArrowRight size={17} /></button>
             </div>
           </div>
           <span className="journey-rail" role="progressbar" aria-label="Progres portofolio" aria-valuemin={0} aria-valuemax={100} aria-valuenow={0}>

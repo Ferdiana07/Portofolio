@@ -24,13 +24,13 @@ export const chapters = [
   {
     id: "about",
     label: "Profil",
-    background: "#d3c8e2", // Muted lilac / wisteria canvas
-    ink: "#30283d",        // Deep violet ink
-    accent: "#5b3f7a",
-    glow: "rgba(91, 63, 122, 0.14)",
-    surface: "rgba(211, 200, 226, 0.78)",
-    neuLight: "rgba(255, 250, 255, 0.32)",
-    neuDark: "rgba(48, 40, 61, 0.1)",
+    background: "#c5d6cb",
+    ink: "#102f38",
+    accent: "#215451",
+    glow: "rgba(250, 210, 124, .2)",
+    surface: "#c5d6cb",
+    neuLight: "rgba(255, 255, 232, .54)",
+    neuDark: "rgba(17, 50, 55, .25)",
   },
   {
     id: "projects",

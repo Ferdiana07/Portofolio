@@ -15,7 +15,7 @@ function loadSource(path) {
   return moduleRecord.exports;
 }
 
-const { chapterBlend, eyeReveal, eyeScale, eyeTarget, eyeTravel, portraitSlice, sceneTransition, transitionKinds } = loadSource("../src/lib/scene-transition.ts");
+const { atelier, descent, chapterBlend, eyeReveal, eyeScale, eyeTarget, eyeTravel, portraitSlice, sceneTransition, transitionKinds } = loadSource("../src/lib/scene-transition.ts");
 const count = 7;
 const pose = raw => sceneTransition(raw, count);
 const samples = Array.from({ length: 1201 }, (_, index) => index / 200);
@@ -46,6 +46,11 @@ for (let boundary = 0; boundary < transitionKinds.length; boundary++) {
 }
 for (let n = 0; n <= 200; n++) {
   const mix = n / 200;
+  const layers = descent(mix);
+  assert.ok(Object.values(layers).every(value => value >= 0 && value <= 1));
+  assert.ok(!layers.pigment || layers.exit >= .9);
+  assert.ok(layers.title <= layers.study);
+  if (mix < 1) assert.equal(pose(1 + mix).clip, "none");
   const reveal = eyeReveal(mix);
   assert.ok(eyeScale(mix) >= 1 && eyeScale(mix) <= 60);
   if (mix >= .08) assert.equal(reveal.copy, 0);
@@ -111,3 +116,14 @@ for (const [width, height] of [[360, 640], [390, 844], [430, 932]]) {
   }
 }
 console.log("Motion checks passed: forward/reverse parity, boundaries, zoom and staged reveals.");
+
+assert.equal(atelier(0).exit, 0);
+assert.equal(atelier(1).gallery, 1);
+assert.equal(atelier(.48).near, 1);
+for (let step = 0; step <= 100; step++) {
+  const t = step / 100;
+  const layer = atelier(t);
+  if (layer.wall > 0) assert.equal(layer.exit, 1);
+  if (layer.gallery > 0) assert.equal(layer.wall, 1);
+  assert.ok(Object.values(layer).every(value => value >= 0 && value <= 1));
+}
