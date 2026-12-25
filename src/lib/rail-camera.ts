@@ -66,10 +66,14 @@ export function railCamera(root: HTMLElement) {
     shot.style.setProperty("--sweep", `${light * 62 - 31}%`);
     // A phone-sized paper can grow to over 20×. Keep the studio layer
     // bounded and carry the last part of the zoom on the painting alone.
-    const studioLimit = w <= 760 ? 2.5 : 3;
     const magnification = scale / start;
-    const zoom = Math.min(studioLimit, magnification);
-    shot.classList.toggle("rail-paper", magnification > studioLimit);
+    const mobile = w <= 760;
+    const handoff = Math.min(1, Math.max(0, magnification - 2));
+    const zoom = mobile
+      ? Math.min(magnification, 3) - .5 * handoff ** 2
+      : Math.min(3, magnification);
+    const paper = mobile ? handoff * (2 - handoff) : Number(magnification > 3);
+    shot.style.setProperty("--paper", String(paper));
     if (approach === 1) return "none";
     const tx = x + offsetX - (rect.left + rect.width/2 - w/2) * zoom;
     const ty = y + offsetY - (rect.top + rect.height/2 - h/2) * zoom;

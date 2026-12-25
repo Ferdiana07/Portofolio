@@ -22,7 +22,8 @@
   z-index:1;
   pointer-events:none;
 }
-.rail-shot.rail-paper::before {
+.rail-shot::before {
+  opacity:var(--paper,0);
   content:"";
   position:absolute;
   inset:-6% -4% -9%;

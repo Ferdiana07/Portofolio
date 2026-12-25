@@ -530,13 +530,18 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
     // Once settled, leave the camera exactly there until the next input.
     let boundaryStart = 0;
     let lastTick = 0;
+    let touchRail = false;
+    let filteredTarget = 0;
     const tick = (time: number) => {
       scrubFrame = 0;
       if (scrub === undefined) return;
       const delta = scrub - camera.get();
       const dt = Math.min(64, Math.max(1, time - lastTick));
       lastTick = time;
-      if (Math.abs(delta) < (boundaryStart >= 1 ? .003 : .0004)) {
+      // Two low-pass stages soften fast finger movements during the paper zoom.
+      if (touchRail) filteredTarget += (scrub - filteredTarget) * (1 - Math.exp(-dt / 58));
+      if (Math.abs(delta) < (touchRail || boundaryStart === 0 ? .0004 : .003)
+        && (!touchRail || Math.abs(filteredTarget - scrub) < .0004)) {
         camera.set(scrub);
         if (Number.isInteger(scrub)) {
           consumedGesture = true;
@@ -546,8 +551,8 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
         }
         return;
       }
-      const response = boundaryStart === 3 && compact.matches ? 82 : 115;
-      camera.set(camera.get() + delta * (1 - Math.exp(-dt / response)));
+      const remaining = touchRail ? filteredTarget - camera.get() : delta;
+      camera.set(camera.get() + remaining * (1 - Math.exp(-dt / (touchRail ? 74 : 115))));
       scrubFrame = requestAnimationFrame(tick);
     };
     let gestureOrigin: number | undefined;
@@ -559,6 +564,8 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
         go(next, false, false, false, true);
       }
       if (scrub === undefined) return false;
+      touchRail = boundaryStart === 3 && travel !== eyeTravel;
+      if (!scrubFrame) filteredTarget = camera.get();
       const distance = boundaryStart === 3 ? travel * .64 : boundaryStart === 2 ? travel * .65 : boundaryStart === 1 ? travel * .58 : travel;
       // Limit momentum from a single trackpad flick or swipe.
       // Sustained wheel input can keep advancing the train. Cap individual
@@ -626,10 +633,16 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
         start = undefined;
         return;
       }
-      if (current === 4 && scrub === undefined && train.travel(dy, Math.max(700, innerHeight * 1.2))) {
+      if (current === 4 && scrub === undefined) {
+        // Consume the gesture once, even if the finger keeps moving after arrival.
         if (event.cancelable) event.preventDefault();
-        start = next;
-        return;
+        if (Math.abs(dy) < 38) return;
+        if (stepTrain(Math.sign(dy))) {
+          start = undefined;
+          return;
+        }
+        // Swipe back from the first stop still scrubs the gallery transition.
+        if (dy > 0) return;
       }
       if (seek(dy, Math.max(1440, innerHeight * 2.7))) {
         if (event.cancelable) event.preventDefault();
@@ -642,9 +655,9 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       if (!first || busy || current > 4 || event.touches.length) return;
       const last = event.changedTouches[0];
       const dy = first.clientY - last.clientY;
-      if (!reduce.matches && !(current === 4 && dy > 0)) return;
+      if (!reduce.matches && current !== 4) return;
       if (scrollPanes(event.target).some(pane => canScroll(pane, dy))) return;
-      if (Math.abs(dy) > Math.max(55, Math.abs(first.clientX - last.clientX) * 1.4)) {
+      if (Math.abs(dy) >= Math.max(current === 4 ? 38 : 55, Math.abs(first.clientX - last.clientX) * 1.4)) {
         if (!stepTrain(Math.sign(dy))) go(current + Math.sign(dy));
       }
     };

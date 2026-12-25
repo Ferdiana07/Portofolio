@@ -57,7 +57,8 @@ export function railTravel(root: HTMLElement, reduced: MediaQueryList) {
   return {
     reset() { move(0, true); edgeUntil = 0; },
     step(direction: number) {
-      const next = clamp(active + direction);
+      // A second quick swipe starts from the requested stop, even mid-animation.
+      const next = clamp(Math.round(destination) + direction);
       if (next === destination) return false;
       move(next);
       return true;
