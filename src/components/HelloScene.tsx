@@ -7,17 +7,17 @@ const topics = [
   {
     name: "Cloud",
     Icon: Cloud,
-    story: "Aku pakai Vercel buat merilis SINAUWU. Di UlasJujur, aku juga belajar pakai Docker supaya layanan analisisnya lebih gampang dijalankan di komputer lain.",
+    story: "Setelah merilis SINAUWU di Vercel, aku pengin lebih paham cara kerja cloud. Sekarang aku lagi belajar lewat AWS Training.",
   },
   {
     name: "AI",
     Icon: BrainCircuit,
-    story: "Pernah lihat ulasan bintang lima yang isinya malah komplain? Di UlasJujur, aku melatih ulang IndoBERT pakai ulasan berbahasa Indonesia buat mengenali kasus kayak gitu.",
+    story: "Aku suka banget ngulik AI. Salah satu eksperimenku di SINAUWU adalah mengubah materi kuliah dalam bentuk PDF jadi kuis latihan.",
   },
   {
     name: "Cyber",
     Icon: ShieldCheck,
-    story: "Aku lagi belajar soal hak akses. Waktu bikin SEAPEDIA, aku harus memilah data pesanan mana yang boleh dilihat pembeli, penjual, kurir, dan admin.",
+    story: "Aku lagi belajar keamanan siber di TryHackMe. Lewat latihan langsung, aku bisa lebih paham apa yang bikin sebuah sistem rentan dan cara melindunginya.",
   },
 ];
 
@@ -83,8 +83,8 @@ export default function HelloScene() {
         <div className="hello-stars" aria-hidden="true"><i /><i /><i /><i /></div>
       </div>
       <div className="hello-details">
-        <p>Aku Caesar, asal Tegal. Sekarang aku kuliah Informatika di Universitas Diponegoro. Kalau lagi belajar hal baru, aku paling suka langsung nyoba bikin sesuatu.</p>
-        <p>SINAUWU, misalnya. Awalnya aku pengin bisa latihan soal dari PDF kuliah. Akhirnya aku bikin aplikasi yang bisa nyusun kuis, kartu belajar, dan rangkuman dari materi itu.</p>
+        <p>Aku developer sekaligus mahasiswa Informatika di Universitas Diponegoro. Tiga bidang yang paling bikin aku penasaran adalah keamanan siber, cloud, dan AI.</p>
+        <p>Kalau lagi belajar hal baru, aku paling suka langsung nyoba bikin sesuatu yang menurutku menarik. Teknologi terus berkembang, jadi selalu ada yang pengin aku ulik.</p>
         <fieldset className="hello-topics">
           <legend className="sr-only">Pilih bidang yang ingin kamu baca</legend>
           {topics.map(({ name, Icon }, index) => (
