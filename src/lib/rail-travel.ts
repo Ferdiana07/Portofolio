@@ -1,0 +1,72 @@
+export function railTarget(position: number, delta: number, length: number, last: number) {
+  const next = position + Math.max(-.19, Math.min(.19, delta / length));
+  return next < .00001 ? 0 : next > last - .00001 ? last : next;
+}
+
+export function railTravel(root: HTMLElement, reduced: MediaQueryList) {
+  const cabin = root.querySelector<HTMLElement>(".carriage")!;
+  const last = Number(cabin.dataset.stops) - 1;
+  let position = 0, destination = 0, active = 0;
+  let frame = 0, previous = 0;
+  let edgeUntil = 0;
+  const clamp = (value: number) => Math.min(last, Math.max(0, value));
+
+  function render() {
+    cabin.style.setProperty("--distance", String(position));
+    cabin.style.setProperty("--trip", String(position / Math.max(last, 1)));
+    const index = Math.round(position);
+    if (index !== active) {
+      active = index;
+      cabin.dispatchEvent(new CustomEvent("rail:stop", { detail: index }));
+    }
+  }
+
+  function tick(now: number) {
+    if (cabin.querySelector("dialog[open]")) destination = position;
+    const dt = Math.max(0, Math.min(64, now - previous));
+    previous = now;
+    position += (destination - position) * (1 - Math.exp(-dt / 145));
+    if (Math.abs(position - destination) < .001 || reduced.matches) position = destination;
+    render();
+    frame = position === destination ? 0 : requestAnimationFrame(tick);
+  }
+
+  function move(to: number, instant = false) {
+    destination = clamp(to);
+    if (instant || reduced.matches) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      position = destination;
+      render();
+    } else if (!frame) {
+      previous = performance.now();
+      frame = requestAnimationFrame(tick);
+    }
+  }
+
+  return {
+    reset() { move(0, true); edgeUntil = 0; },
+    step(direction: number) {
+      const next = clamp(active + direction);
+      if (next === destination) return false;
+      move(next);
+      return true;
+    },
+    travel(delta: number, length: number) {
+      const now = performance.now();
+      const next = railTarget(destination, delta, length, last);
+      if (destination === next) {
+        // Keep residual momentum at the terminus until the gesture ends.
+        const settling = frame !== 0 || now < edgeUntil;
+        if (settling) edgeUntil = now + 180;
+        return settling;
+      }
+      move(next);
+      edgeUntil = now + 180;
+      return true;
+    },
+    dispose() {
+      cancelAnimationFrame(frame);
+    },
+  };
+}

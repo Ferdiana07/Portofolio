@@ -156,37 +156,30 @@ export const projects: ProjectItem[] = [
   },
 ];
 
-export const internships = [
-  {
-    company: "Dinas Komunikasi dan Informatika - Kota Tegal",
-    role: "E-Government Intern",
-    period: "Januari 2026 - Februari 2026",
-    location: "Kota Tegal",
-    summary:
-      "Membantu pengembangan sistem informasi website untuk kebutuhan kecamatan di Kota Tegal, serta bertugas sebagai operator event Seminar Literasi Digital dan Focus Group Discussion dengan tema 'Penerapan AI di Pemerintahan: Solusi atau Gimmick?'.",
-    highlights: [
-      "Pengembangan sistem informasi website kecamatan se-Kota Tegal",
-      "Operator teknis Seminar Literasi Digital & FGD Implementasi AI",
-      "Kolaborasi lintas divisi dalam digitalisasi layanan publik",
-    ],
-  },
-  {
-    company: "Badan Pertanahan Nasional - Kabupaten Tegal",
-    role: "Data Entry & Validation Intern",
-    period: "Juli 2025 - Agustus 2025",
-    location: "Kabupaten Tegal",
-    summary:
-      "Membantu proses validasi data dari dokumen dan surat fisik pertanahan, melakukan entri data ke sistem digital terpadu, serta mendukung percepatan program digitalisasi arsip administrasi pertanahan.",
-    highlights: [
-      "Validasi dan verifikasi dokumen legalitas fisik ke sistem database",
-      "Entri data akurat dan efisien untuk kebutuhan administrasi pertanahan",
-      "Mendukung transisi arsip fisik menuju sistem digitalisasi data BPN",
-    ],
-  },
-];
+export type ExperienceEntry = {
+  id: string;
+  category: string;
+  name: string;
+  role: string;
+  period: string;
+  location?: string;
+  division?: string;
+  description: string;
+  highlights?: string[];
+  skills?: string[];
+  photos?: { src: string; alt: string }[];
+  documents?: { label: string; href: string }[];
+  videos?: { title: string; src: string }[];
+  archiveOnly?: boolean;
+};
 
-export const organizations = [
+// Append in travel order. Use archiveOnly for entries outside the train route.
+// Photos go in public/experience/<id>/, with src like "/experience/<id>/01.webp".
+export const experiences: ExperienceEntry[] = [
   {
+    id: "young-on-top",
+    category: "Organisasi",
+    location: "Semarang",
     name: "Young on Top - Semarang",
     division: "Divisi Marketing and Communication (Marcomm)",
     role: "Staff Marcomm & Technology",
@@ -195,6 +188,9 @@ export const organizations = [
       "Membantu pembuatan konten, penyusunan strategi promosi event/program organisasi, meningkatkan engagement media sosial, serta terlibat aktif dalam kegiatan sosial seperti kunjungan panti dan green action.",
   },
   {
+    id: "senat-undip",
+    category: "Organisasi",
+    location: "Semarang",
     name: "Senat Mahasiswa Universitas Diponegoro",
     division: "Badan Kerja Sama Antar Parlemen (BKSAP)",
     role: "Public Relations / Humas",
@@ -203,12 +199,56 @@ export const organizations = [
       "Menjalankan fungsi kehumasan untuk komunikasi dan koordinasi eksternal, menjalin kerja sama antar lembaga internal maupun eksternal kampus, dan mempublikasikan informasi serta agenda BKSAP.",
   },
   {
+    id: "bulutangkis-undip",
+    category: "Organisasi",
+    location: "Semarang",
     name: "UKM Bulutangkis Universitas Diponegoro",
     division: "Divisi Kepelatihan",
     role: "Staff Kepelatihan & Operasional",
     period: "Januari 2025 - Desember 2025",
     description:
       "Mendukung kegiatan pelatihan dan pembinaan atlet anggota UKM, mengoordinasikan jadwal latihan serta kebutuhan teknis lapangan, dan berkontribusi dalam penyelenggaraan turnamen tingkat nasional/universitas.",
+  },
+  {
+    id: "bpn-tegal",
+    category: "Magang",
+    name: "Badan Pertanahan Nasional - Kabupaten Tegal",
+    role: "Data Entry & Validation Intern",
+    period: "Juli 2025 - Agustus 2025",
+    location: "Kabupaten Tegal",
+    description:
+      "Membantu proses validasi data dari dokumen dan surat fisik pertanahan, melakukan entri data ke sistem digital terpadu, serta mendukung percepatan program digitalisasi arsip administrasi pertanahan.",
+    highlights: [
+      "Validasi dan verifikasi dokumen legalitas fisik ke sistem database",
+      "Entri data akurat dan efisien untuk kebutuhan administrasi pertanahan",
+      "Mendukung transisi arsip fisik menuju sistem digitalisasi data BPN",
+    ],
+  },
+  {
+    id: "diskominfo-tegal",
+    category: "Magang",
+    name: "Dinas Komunikasi dan Informatika - Kota Tegal",
+    role: "E-Government Intern",
+    period: "Januari 2026 - Februari 2026",
+    location: "Kota Tegal",
+    description:
+      "Membantu pengembangan sistem informasi website untuk kebutuhan kecamatan di Kota Tegal, serta bertugas sebagai operator event Seminar Literasi Digital dan Focus Group Discussion dengan tema 'Penerapan AI di Pemerintahan: Solusi atau Gimmick?'.",
+    highlights: [
+      "Pengembangan sistem informasi website kecamatan se-Kota Tegal",
+      "Operator teknis Seminar Literasi Digital & FGD Implementasi AI",
+      "Kolaborasi lintas divisi dalam digitalisasi layanan publik",
+    ],
+  },
+  {
+    id: "smartbridge-indonesia",
+    category: "Magang",
+    name: "SmartBridge Indonesia",
+    role: "MERN Stack Developer Intern",
+    period: "September 2026 - November 2026",
+    description:
+      "Saya mengikuti program magang intensif pengembangan web full-stack dengan MERN Stack. Setiap hari, saya mengikuti pelatihan teknis yang mencakup pengembangan frontend, backend, dan pengelolaan basis data. Di akhir program, saya menyelesaikan proyek capstone untuk menerapkan keterampilan pengembangan aplikasi web yang saya pelajari.",
+    skills: ["MongoDB", "Express.js", "React.js", "Node.js"],
+    photos: [],
   },
 ];
 

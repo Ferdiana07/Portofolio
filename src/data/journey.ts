@@ -46,11 +46,11 @@ export const chapters = [
   {
     id: "experience",
     label: "Jejak",
-    background: "#233c33", // Deep forest emerald canvas
+    background: "#271611",
     ink: "#f0eddf",        // Cream parchment ink
-    accent: "#c5d6b7",
-    glow: "rgba(197, 214, 183, 0.18)",
-    surface: "rgba(35, 60, 51, 0.85)",
+    accent: "#ffd28c",
+    glow: "rgba(255, 210, 140, 0.18)",
+    surface: "rgba(53, 29, 19, 0.85)",
     neuLight: "rgba(255, 255, 255, 0.08)",
     neuDark: "rgba(0, 0, 0, 0.32)",
   },

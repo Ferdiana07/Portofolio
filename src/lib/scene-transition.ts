@@ -1,4 +1,4 @@
-export const transitionKinds = ["iris", "descent", "atelier", "fold", "aperture", "sweep"] as const;
+export const transitionKinds = ["iris", "descent", "atelier", "rail", "aperture", "sweep"] as const;
 
 /** A pose depends only on position, never on the last scroll direction. */
 export function sceneTransition(position: number, count: number) {
@@ -15,20 +15,11 @@ export function sceneTransition(position: number, count: number) {
   let transform = "none";
   let baseTransform = "none";
   let origin = "50% 50%";
-  if (kind === "iris" || kind === "descent" || kind === "atelier") {
+  if (kind === "iris" || kind === "descent" || kind === "atelier" || kind === "rail") {
     // The portrait canvas and individual text layers own this transition.
     return { progress, from, to, mix, kind, clip, transform, baseTransform, origin };
   }
-  if (kind === "fold") {
-    const edge = mix * 100;
-    const tip = Math.min(100, edge + Math.sin(Math.PI * mix) * 11);
-    clip = alternate > 0
-      ? `polygon(0 0,${edge.toFixed(4)}% 0,${tip.toFixed(4)}% 50%,${edge.toFixed(4)}% 100%,0 100%)`
-      : `polygon(${(100 - edge).toFixed(4)}% 0,100% 0,100% 100%,${(100 - edge).toFixed(4)}% 100%,${(100 - tip).toFixed(4)}% 50%)`;
-    transform = `translate3d(${(alternate * remaining * 1.7).toFixed(4)}%,0,0) scale(${(.989 + mix * .011).toFixed(5)}) rotateY(${(alternate * remaining * .7).toFixed(4)}deg)`;
-    baseTransform = `translate3d(${(-alternate * mix * .55).toFixed(4)}%,0,0) scale(${(1 - mix * .008).toFixed(5)})`;
-    origin = alternate > 0 ? "0% 50%" : "100% 50%";
-  } else if (kind === "aperture") {
+  if (kind === "aperture") {
     const inset = remaining * 50;
     const radius = 12 + remaining * 24;
     clip = `inset(${inset.toFixed(4)}% ${inset.toFixed(4)}% round ${radius.toFixed(4)}px)`;
@@ -136,5 +127,17 @@ export function atelier(mix: number) {
     gallery: ramp(mix, .56, 1),
     near,
     flight: ramp(mix, 0, .8),
+  };
+}
+
+export function railPose(t: number) {
+  return {
+    approach: ramp(t, 0, .44),
+    run: ramp(t, .44, .65),
+    glass: ramp(t, .44, .78),
+    light: ramp(t, .615, .78),
+    arrival: ramp(t, .685, .79),
+    settle: ramp(t, .75, .965),
+    notes: ramp(t, .94, 1),
   };
 }

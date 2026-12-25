@@ -41,8 +41,8 @@ export default function Navbar() {
   const reduceMotion = useReducedMotion();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const headerRef = useRef<HTMLElement>(null);
-  const linkHref = (href: string) => isHome ? href : href === "#projects" ? "/projects" : `/${href}`;
-  const isActive = (href: string) => isHome ? activeSection === href.slice(1) : href === "#projects";
+  const linkHref = (href: string) => isHome ? href : href === "#projects" || href === "#experience" ? href.replace("#", "/") : `/${href}`;
+  const isActive = (href: string) => isHome ? activeSection === href.slice(1) : pathname === href.replace("#", "/");
 
   useEffect(() => {
     if (!isOpen) return;

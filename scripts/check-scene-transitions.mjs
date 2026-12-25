@@ -15,7 +15,14 @@ function loadSource(path) {
   return moduleRecord.exports;
 }
 
-const { atelier, descent, chapterBlend, eyeReveal, eyeScale, eyeTarget, eyeTravel, portraitSlice, sceneTransition, transitionKinds } = loadSource("../src/lib/scene-transition.ts");
+const { atelier, descent, chapterBlend, eyeReveal, eyeScale, eyeTarget, eyeTravel, portraitSlice, railPose, sceneTransition, transitionKinds } = loadSource("../src/lib/scene-transition.ts");
+const { railTarget } = loadSource("../src/lib/rail-travel.ts");
+let distance = 0;
+assert.ok(railTarget(0, 3000, 900, 4) < .2);
+for (let i = 0; i < 30; i++) distance = railTarget(distance, 120, 900, 4);
+assert.equal(distance, 4);
+for (let i = 0; i < 30; i++) distance = railTarget(distance, -120, 900, 4);
+assert.equal(distance, 0);
 const count = 7;
 const pose = raw => sceneTransition(raw, count);
 const samples = Array.from({ length: 1201 }, (_, index) => index / 200);
@@ -38,6 +45,19 @@ for (let index = 0; index < count; index++) {
     assert.equal(state.mix, 0, "Floating-point residue must not expose a neighbouring scene");
   }
 }
+for (let i = 1; i <= 200; i++) {
+  const current = railPose(i / 200);
+  const previous = railPose((i - 1) / 200);
+  for (const [key, value] of Object.entries(current)) {
+    assert.ok(value >= previous[key] && value <= 1);
+  }
+  assert.ok(!current.glass || current.approach === 1);
+  assert.ok(!current.arrival || current.run === 1);
+  assert.ok(!current.settle || current.arrival > .5);
+  assert.ok(!current.notes || current.settle > .94);
+}
+assert.ok(Object.values(railPose(0)).every(value => value === 0));
+assert.ok(Object.values(railPose(1)).every(value => value === 1));
 assert.equal(sceneTransition(-10, count).from, 0);
 assert.equal(sceneTransition(100, count).from, count - 1);
 assert.equal(new Set(transitionKinds).size, 6);

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Code2, X } from "lucide-react";
 import { projects } from "@/data/portfolio";
 import { Doodles } from "./StudioProps";
+import RailPainting from "./RailPainting";
 import ProjectArtwork from "./ProjectArtwork";
 
 export default function ProjectPreview() {
@@ -97,7 +98,7 @@ export default function ProjectPreview() {
       <p>Pilih karya untuk melihat detail<span>, atau seret untuk menukar posisi</span>.</p>
       <div className="atelier-stage" role="group" aria-label="Galeri projek">
         <span className="future-print">Coming Soon</span>
-        <span className="future-print">Coming Soon</span>
+        <div className="future-print rail-mount"><RailPainting /></div>
         {projects.map((project, index) => (
           <button
             key={project.id}
