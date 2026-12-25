@@ -425,16 +425,14 @@ body:has(.journey:not([data-enhanced=true]) [data-scene=top]) .site-nav[data-sur
 }
 
 /* Raised switches share the chapter's surface and sink when pressed. */
-.music-control .sound-toggle[aria-pressed],
-button.motion-pause[aria-pressed] {
+.music-control .sound-toggle[aria-pressed] {
   border-radius: 999px;
   background: linear-gradient(145deg, #ffffff0d, #00000012), var(--neu-surface);
   box-shadow: -4px -4px 9px var(--neu-light), 5px 6px 12px var(--neu-dark),
     inset 1px 1px 2px #fff3, inset -2px -2px 4px #0003;
   transition: box-shadow 180ms ease-out;
 }
-button.motion-pause { padding-inline: 12px; }
-:is(.music-control .sound-toggle, .motion-pause):is(:active, [aria-pressed=true]) {
+.music-control .sound-toggle:is(:active, [aria-pressed=true]) {
   box-shadow: inset 3px 4px 8px var(--neu-dark), inset -3px -3px 7px var(--neu-light),
     0 1px 1px #ffffff24;
 }

@@ -17,10 +17,6 @@
 html { scrollbar-color: #7b9481 #e9e7de; }
 body { background: #bdd0b6; }
 .ambient-scene { display: none; }
-.intro-screen { background: #bdd0b6 var(--canvas-weave); color: #19372d; }
-.intro-rule { background: rgba(25,55,45,.2); }
-.intro-period,.brand-dot { color: inherit; }
-.intro-skip { color: #19372d; }
 .button { letter-spacing: -.015em; }
 .button-primary,.button-demo { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); box-shadow: var(--neu-flat-sm); }
 .button-primary:hover,.button-demo:hover { background: #365e4b; color: #fffdf4; border-color: #365e4b; }
@@ -202,7 +198,7 @@ body:has(.catalogue-page) { background: #e9e7de; }
 .modal-close-btn { background: var(--surface-strong); }
 .footer { background: #e9e7de var(--canvas-weave); color: #28352e; --muted: #506157; --line: rgba(40,53,46,.16); border-color: var(--line); }
 .footer .brand-dot { color: inherit; }
-.journey-panel,.journey-frame,.catalogue-page,.footer,.intro-screen { background-size: 64px 64px; }
+.journey-panel,.journey-frame,.catalogue-page,.footer { background-size: 64px 64px; }
 .journey[data-enhanced=true] .journey-dock,.site-nav[data-surface=catalogue] { background-size: 64px 64px; }
 @media (max-width: 1100px) {
   .desktop-nav { gap: 16px; }

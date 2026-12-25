@@ -16,7 +16,6 @@
 .journey-status { display: flex; align-items: center; gap: 22px; }
 .journey-current { font-size: .75rem; font-weight: 600; }
 .journey-controls { display: flex; gap: 20px; align-items: center; }
-.motion-pause { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 8px 0; border: 0; background: transparent; color: inherit; font-size: .65rem; }
 .journey-scroll-cue { opacity: .8; }
 .chapter-arrows { margin: 0; }
 .journey-rail { height: 2px; }
@@ -79,8 +78,7 @@
   .journey[data-enhanced=true] .journey-dock { left: 24px; right: 24px; bottom: 16px; flex-wrap: nowrap; min-height: 56px; }
   .journey-controls { gap: 12px; }
   .journey-current { font-size: .68rem; }
-  .journey-scroll-cue,.motion-pause > span { display: none; }
-  .motion-pause { width: 44px; justify-content: center; }
+  .journey-scroll-cue { display: none; }
   .journey[data-enhanced=true] .scene-body { inset-block: 85px 90px; }
   .hello-bio { margin-block: 18px; font-size: .8rem; }
   .hello-typed { margin: -2px 0 20px; font-size: .7rem; }
@@ -104,5 +102,4 @@
   .route-path { animation: none !important; }
   .hello-glyph { transform: none; transition: none; }
   .hello-typed i { display: none; }
-  .motion-pause { display: none; }
 }

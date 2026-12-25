@@ -50,19 +50,136 @@ h2 { max-width: 850px; margin-bottom: 22px; font-size: clamp(2.7rem,5.2vw,4.5rem
 .section-heading p, .about-statement > p, .experience-intro > p, .certification-copy > p { max-width: 570px; color: var(--muted); font-size: 1rem; line-height: 1.8; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 
-/* A slower, dismissible opening. CSS exits even without hydration. */
-.intro-screen { position: fixed; z-index: 100; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #bdd0b6; color: #19372d; perspective: 900px; animation: intro-exit .85s var(--ease) 4.2s forwards; }
+.intro-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: #faebd3;
+  outline: none;
+  animation: intro-hide 1ms 8s forwards;
+}
 .intro-screen[hidden] { display: none; }
-.intro-wordmark { display: flex; font-size: clamp(6rem,15vw,11rem); font-weight: 650; letter-spacing: -.1em; line-height: 1.2; padding-right: .12em; perspective: 700px; font-family: var(--font-display), Georgia, serif; }
-.intro-wordmark > span { display: block; transform-origin: center bottom; animation: intro-letter 1.25s var(--ease) both; }
-.intro-wordmark > .intro-period { color: #6b4939; animation-delay: .54s; }
-.intro-rule { width: 140px; height: 1px; background: rgba(25, 55, 45, 0.2); margin-top: 28px; overflow: hidden; }
-.intro-rule > span { display: block; height: 100%; background: #19372d; transform-origin: left; animation: intro-progress 4.05s cubic-bezier(.45,0,.15,1) both; }
-.intro-skip { position: absolute; z-index: 10; bottom: 34px; right: 40px; border: 0; background: transparent; color: #19372d; padding: 12px; font-size: .8rem; cursor: pointer; }
-
-@keyframes intro-letter { from { transform: translateY(50px) rotateX(85deg); opacity: 0; } to { transform: translateY(0) rotateX(0); opacity: 1; } }
-@keyframes intro-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes intro-exit { to { transform: translateY(-100%); visibility: hidden; pointer-events: none; } }
+html[data-intro=playing] .intro-screen { animation: none; }
+.intro-screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    url("/textures/grain.svg") repeat 0 0 / 150px 150px,
+    var(--canvas-weave) repeat 0 0 / 68px 68px,
+    #211c19;
+  background-blend-mode: soft-light, normal;
+  pointer-events: none;
+}
+.intro-title {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(74vmin, 720px);
+  aspect-ratio: 1;
+  font: 550 min(15vw, 16vh, 10rem)/1.4 var(--font-display), Georgia, serif;
+  letter-spacing: -.055em;
+  text-shadow: 0 1px #fff8e6, 0 3px #946745, 2px 5px 3px #100905, 6px 12px 20px #0f0907;
+}
+.intro-title::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: inset 3px 5px 9px #130b08a8, inset -2px -2px 4px #ffdeac38,
+    2px 3px 2px #fbd49940, -2px -2px 3px #120c0999;
+}
+.intro-title > span { grid-area: 1 / 1; white-space: nowrap; }
+.intro-greeting { display: flex; perspective: 900px; }
+.intro-greeting:lang(ja), .intro-greeting:lang(ko), .intro-greeting:lang(zh) {
+  font-family: "Yu Mincho", "Malgun Gothic", "SimSun", serif;
+  font-size: .78em;
+  letter-spacing: 0;
+}
+.intro-greeting > span {
+  opacity: 0;
+  backface-visibility: hidden;
+  transform: translateY(.55em) rotateX(-95deg);
+  transition: transform .24s cubic-bezier(.2,.72,.28,1), opacity .13s ease-out;
+}
+.intro-greeting.active > span {
+  opacity: 1;
+  transform: translateY(0) rotateX(0);
+}
+.intro-greeting.outgoing > span {
+  transform: translateY(-.55em) rotateX(95deg);
+  transition: transform .19s cubic-bezier(.42,0,.7,.42), opacity .16s ease-in;
+}
+.intro-greeting:last-child {
+  color: #f3c38c;
+  font-size: 1.27em;
+  font-weight: 650;
+  letter-spacing: -.08em;
+  padding-right: .08em;
+}
+.intro-meter {
+  position: absolute;
+  inset: auto 6vw max(6vh, 24px);
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  font: 500 clamp(1rem, 2vw, 1.6rem)/1 var(--font-geist-mono), monospace;
+}
+.intro-meter > span { min-width: 4ch; text-align: right; }
+.intro-rule {
+  flex: 1;
+  height: 9px;
+  border-radius: 8px;
+  padding: 2px;
+  background: #211813;
+  box-shadow: inset 2px 3px 4px #0c0806, 0 1px 1px #ffe7be55;
+}
+.intro-rule > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #934327, #dc8947, #ffda98);
+  transform-origin: left;
+  transform: scaleX(var(--progress, 0));
+}
+/* Prepare the two layers while the signature still covers the home page. */
+.intro-screen.signing:not([hidden]) ~ main .hero-studio,
+.intro-screen.signing:not([hidden]) ~ main .portrait-hero-content {
+  will-change: transform, opacity;
+}
+.intro-screen.signing::before { will-change: opacity; }
+.leaving .intro-title { animation: intro-dissolve .75s cubic-bezier(.4,0,.25,1) forwards; }
+.leaving .intro-meter { animation: intro-hide .35s forwards; }
+.intro-screen.leaving::before {
+  animation: intro-reveal var(--reveal-duration) cubic-bezier(.4,0,.38,1) forwards;
+}
+.intro-screen.leaving:not([hidden]) ~ main .hero-studio {
+  transform-origin: 64% 40%;
+  animation: intro-portrait var(--reveal-duration) cubic-bezier(.28,0,.16,1) both;
+}
+.intro-screen.leaving:not([hidden]) ~ main .portrait-hero-content {
+  transform-origin: left center;
+  animation: intro-copy var(--reveal-duration) cubic-bezier(.23,.65,.18,1) both;
+}
+@keyframes intro-portrait {
+  from { transform: scale(1.18); }
+  to { transform: scale(1); }
+}
+@keyframes intro-copy {
+  0%, 26% { opacity: 0; transform: translateY(24px) scale(1.045); }
+  90%, 100% { opacity: 1; transform: none; }
+}
+@keyframes intro-reveal {
+  0%, 8% { opacity: 1; }
+  88%, 100% { opacity: 0; }
+}
+@keyframes intro-hide { to { opacity: 0; visibility: hidden; } }
+@keyframes intro-dissolve {
+  to { transform: scale(1.22); opacity: 0; }
+}
 
 /* Static ambient shading, one compositor-only response to a fine pointer. */
 .ambient-scene { position: fixed; z-index: 0; inset: 0; overflow: hidden; pointer-events: none; background: radial-gradient(ellipse at 85% 5%,rgba(81,120,176,.16),transparent 48%),radial-gradient(ellipse at 5% 75%,rgba(179,133,91,.065),transparent 45%),var(--background); }
@@ -349,7 +466,7 @@ h2 { max-width: 850px; margin-bottom: 22px; font-size: clamp(2.7rem,5.2vw,4.5rem
 /* Material accents are restrained: mineral blue for actions, amber for warmth. */
 html { scrollbar-color: #3a4e67 var(--background); scrollbar-width: thin; }
 a { text-underline-offset: 4px; }
-.brand-dot, .intro-period { color: var(--warm); }
+.brand-dot { color: var(--warm); }
 .hero-name .name-letter:last-child { color: var(--warm); }
 .button-secondary { background: rgba(35,46,62,.34); }
 .social-icon-btn:active, .menu-button:active { box-shadow: var(--shadow-inset); }
@@ -491,7 +608,6 @@ a { text-underline-offset: 4px; }
   .footer-brand-col { max-width: 100%; width: 100%; }
   .footer-copy-col { width: 100%; }
   .footer-socials-col { gap: 14px; }
-  .intro-skip { bottom: 24px; right: 15px; }
 }
 @media (max-width: 380px) {
   .hero-actions { width: 100%; flex-direction: column; align-items: stretch; }

@@ -3,8 +3,33 @@
 import { useCallback, useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 
+const words = [
+  ["en", "Hello"], ["fr", "Bonjour"], ["ja", "今日は"],
+  ["it", "Ciao"], ["ko", "안녕하세요"], ["pt", "Olá"], ["zh", "你好"],
+  ["id", "Halo"], ["id", "CFS"],
+];
+const greetingDuration = 650;
+const signatureStart = (words.length - 1) * greetingDuration;
+const loadingDuration = signatureStart + 560;
+const exitStart = loadingDuration + 230;
+
+const totalDuration = 8000;
+
+// Shuffle after hydration so every visit gets a new order without changing server markup.
+function staggerLetters(title: HTMLElement) {
+  const letters = Array.from(title.children) as HTMLElement[];
+  for (let i = letters.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [letters[i], letters[j]] = [letters[j], letters[i]];
+  }
+  letters.forEach((letter, index) => {
+    letter.style.transitionDelay = `${index * 24}ms`;
+  });
+}
+
 export default function Intro() {
   const introRef = useRef<HTMLDivElement>(null);
+  const countRef = useRef<HTMLSpanElement>(null);
   const releaseRef = useRef<() => void>(() => {});
   const pathname = usePathname();
   const finish = useCallback(() => {
@@ -29,18 +54,95 @@ export default function Intro() {
       .map((element) => ({ element, wasInert: element.inert }));
     surfaces.forEach(({ element }) => { element.inert = true; });
     const release = () => surfaces.forEach(({ element, wasInert }) => { element.inert = wasInert; });
-    releaseRef.current = release;
-    introRef.current?.focus({ preventScroll: true });
-    const timer = window.setTimeout(finish, 3900);
-    return () => { window.clearTimeout(timer); release(); releaseRef.current = () => {}; };
+
+    const screen = introRef.current!;
+    const titles = screen.querySelectorAll<HTMLElement>(".intro-greeting");
+    titles.forEach(staggerLetters);
+    const fill = screen.querySelector<HTMLElement>(".intro-rule > span")!;
+    const count = countRef.current!;
+    screen.hidden = false;
+    screen.focus({ preventScroll: true });
+
+    let disposed = false;
+    let start: number | undefined;
+    let frame: number;
+    let current = -1;
+
+    function tick(now: number) {
+      start ??= now;
+      const elapsed = now - start;
+      const progress = Math.min(1, elapsed / loadingDuration);
+      const percent = String(Math.floor(progress * 100));
+      if (count.textContent !== percent) count.textContent = percent;
+      if (elapsed <= loadingDuration) fill.style.transform = `scaleX(${progress})`;
+
+      const index = Math.min(titles.length - 1, Math.floor(elapsed / greetingDuration));
+      if (index !== current) {
+        titles[current]?.classList.replace("active", "outgoing");
+        titles[index].classList.add("active");
+        current = index;
+        if (index === titles.length - 1) screen.classList.add("signing");
+      }
+
+      if (elapsed >= totalDuration) {
+        finish();
+        return;
+      }
+      if (elapsed >= exitStart) {
+        fill.style.transform = "scaleX(1)";
+        const duration = totalDuration - elapsed;
+        document.documentElement.style.setProperty("--reveal-duration", `${duration}ms`);
+        screen.classList.add("leaving");
+        return;
+      }
+      frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick);
+    const fallback = window.setTimeout(finish, totalDuration + 1500);
+    const cleanup = () => {
+      if (disposed) return;
+      disposed = true;
+      cancelAnimationFrame(frame);
+      window.clearTimeout(fallback);
+      document.documentElement.style.removeProperty("--reveal-duration");
+      release();
+    };
+    releaseRef.current = cleanup;
+    return () => {
+      cleanup();
+      screen.classList.remove("leaving", "signing");
+      titles.forEach((title) => title.classList.remove("active", "outgoing"));
+      releaseRef.current = () => {};
+    };
   }, [pathname, finish]);
 
   return (
-    <div ref={introRef} className="intro-screen" tabIndex={-1} aria-label="Membuka portofolio Caesar" hidden={pathname !== "/"}>
-      <div className="intro-wordmark" role="img" aria-label="CFS">
-        {"CFS".split("").map((letter, index) => <span key={letter} style={{ animationDelay: `${index * 180}ms` }}>{letter}</span>)}<span className="intro-period">.</span>
+    <div
+      ref={introRef}
+      className="intro-screen"
+      tabIndex={-1}
+      onAnimationEnd={(event) => {
+        if (event.animationName === "intro-reveal") finish();
+      }}
+      aria-label="Membuka portofolio Caesar"
+      hidden={pathname !== "/"}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") finish();
+      }}
+    >
+      <div className="intro-title" aria-hidden="true">
+        {words.map(([lang, word]) => (
+          <span className="intro-greeting" lang={lang} key={word}>
+            {Array.from(word, (letter, index) => (
+              <span key={index}>{letter}</span>
+            ))}
+          </span>
+        ))}
       </div>
-      <div className="intro-rule" aria-hidden="true"><span /></div>
+      <div className="intro-meter" aria-hidden="true">
+        <div className="intro-rule"><span /></div>
+        <span><span ref={countRef}>0</span>%</span>
+      </div>
     </div>
   );
 }

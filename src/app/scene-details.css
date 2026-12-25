@@ -11,8 +11,6 @@ html[data-journey=on] .footer { display: none; }
 .journey[data-navigation=arrows] .journey-scroll-cue > svg { display: none; }
 .journey[data-transitioning=true] .journey-panel { backface-visibility: hidden; transform-style: preserve-3d; }
 .site-nav[data-transitioning=true] { text-shadow: 0 1px 0 var(--chapter-ground),0 0 10px color-mix(in srgb,var(--chapter-ground) 88%,transparent); }
-.intro-screen { animation: intro-exit .65s var(--ease) 3.25s forwards; }
-.intro-rule > span { animation-duration: 3.15s; }
 .paper-action { z-index: 30; border: 0; color: #19372d; cursor: pointer; white-space: nowrap; }
 .paper-action:hover svg { transform: rotate(90deg); }
 .paper-action:focus-visible { outline: 2px solid #19372d; outline-offset: 4px; }

@@ -2,7 +2,7 @@
 
 import { Children, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { animate, useMotionValue } from "framer-motion";
-import { ArrowDown, ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight } from "lucide-react";
 import { chapters } from "@/data/journey";
 import SceneAtmosphere from "./SceneAtmosphere";
 import { sceneTransition, transitionKinds } from "@/lib/scene-transition";
@@ -13,7 +13,6 @@ const rulerTicks = Array.from({ length: 61 }, (_, i) => `M${i * 1000 / 60} ${i %
 export default function SceneJourney({ children }: { children: ReactNode }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
-  const [motionPaused, setMotionPaused] = useState(false);
   const rulerId = useId().replaceAll(":", "");
   const navigateRef = useRef<(index: number, focus?: boolean) => void>(() => {});
   const camera = useMotionValue(0);
@@ -273,7 +272,7 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
   }, [camera]);
 
   return (
-    <div ref={rootRef} className="journey" data-active="top" data-target="top" data-direction="forward" data-motion-paused={motionPaused}>
+    <div ref={rootRef} className="journey" data-active="top" data-target="top" data-direction="forward" data-motion-paused="false">
       <div className="journey-frame">
         {Children.toArray(children).map((child, index) => (
           <div key={chapters[index].id} className="journey-panel" data-scene={chapters[index].id}>
@@ -287,7 +286,6 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
             <span className="journey-scroll-cue"><ArrowDown size={13} /><span className="journey-cue-text">Scroll isi terlebih dulu</span></span>
           </div>
           <div className="journey-controls">
-            <button type="button" className="motion-pause" aria-pressed={motionPaused} aria-label={motionPaused ? "Lanjutkan animasi latar" : "Jeda animasi latar"} onClick={() => setMotionPaused(value => !value)}>{motionPaused ? <Play size={14} /> : <Pause size={14} />}<span>Gerak {motionPaused ? "off" : "on"}</span></button>
             <div className="chapter-arrows">
               <button type="button" onClick={() => navigateRef.current(active - 1, true)} disabled={active === 0} aria-label="Bab sebelumnya"><ArrowLeft size={17} /></button>
               <button type="button" onClick={() => navigateRef.current(active + 1, true)} disabled={active === chapters.length - 1} aria-label="Bab berikutnya"><ArrowRight size={17} /></button>
