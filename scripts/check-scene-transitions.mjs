@@ -58,6 +58,21 @@ for (let i = 1; i <= 200; i++) {
 }
 assert.ok(Object.values(railPose(0)).every(value => value === 0));
 assert.ok(Object.values(railPose(1)).every(value => value === 1));
+// The sharp painting must stay on its mount until it covers the viewport.
+const { railProjection } = loadSource("../src/lib/rail-camera.ts");
+for (const [w, h, width] of [[390, 844, 70], [1440, 900, 152], [1920, 1080, 184]]) {
+  const rect = { left: w * .97 - width, top: h * .44, width, height: width / 1.5 };
+  for (let step = 0; step <= 440; step++) {
+    const t = step / 1000;
+    const { left, top, zoom, scale, tx, ty } = railProjection(t, railPose(t), rect, w, h);
+    assert.ok(Math.abs(left - (w/2 + tx + (rect.left - w/2) * zoom)) < 1e-6);
+    assert.ok(Math.abs(top - (h/2 + ty + (rect.top - h/2) * zoom)) < 1e-6);
+    assert.ok(Math.abs(width * zoom - 1536 * scale) < 1e-6);
+    if (step === 440) {
+      assert.ok(left <= 0 && top <= 0 && left + 1536 * scale >= w && top + 1024 * scale >= h);
+    }
+  }
+}
 assert.equal(sceneTransition(-10, count).from, 0);
 assert.equal(sceneTransition(100, count).from, count - 1);
 assert.equal(new Set(transitionKinds).size, 6);

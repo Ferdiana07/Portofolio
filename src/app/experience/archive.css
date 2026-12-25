@@ -80,6 +80,9 @@
   box-shadow:0 2px 0 #c1aa81,0 5px 0 #fff5df,0 7px 0 #b7a387,0 15px 36px #4d331823,inset 16px 0 18px -20px #4d250f;
 }
 .archive-pages section {
+  /* Isolate each entry without estimating heights for deep links. */
+  contain:layout paint;
+  overflow-clip-margin:24px;
   scroll-margin-top:110px;
   margin-inline:clamp(32px,4.5vw,66px);
   padding:clamp(36px,4vw,60px) 0;

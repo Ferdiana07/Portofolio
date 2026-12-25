@@ -35,6 +35,9 @@
   aspect-ratio: 2.3;
   background: url(/images/laurel-small.webp) center / contain no-repeat;
 }
+@media (max-width:760px) {
+  .atelier-wind i:nth-child(even) { display:none; }
+}
 .atelier-wind i:nth-child(3n) { filter: hue-rotate(30deg) brightness(.79); }
 .atelier-wind i:nth-child(4n) { filter: hue-rotate(-23deg); }
 .atelier-leaf {
@@ -85,7 +88,6 @@
   color: #362318;
   box-shadow: 1px 2px 1px #603d26a6, 5px 10px 13px #4b1f1266;
   touch-action: none;
-  translate: var(--float-x, 0px) var(--float-y, 0px);
   transform: translate(-50%,-50%) rotate(var(--turn));
   transition: left .52s ease, top .52s ease, width .52s ease, transform .32s ease, translate .32s ease, box-shadow .3s;
 }
@@ -123,7 +125,13 @@
   box-shadow: 5px 18px 24px #36160180;
   z-index: 3;
 }
-.journey[data-transitioning=true][data-transition=atelier] .art-frame { transition: none; }
+.journey[data-transitioning=true][data-transition=atelier] .art-frame {
+  transition: none;
+  will-change: translate, opacity;
+}
+.journey[data-transitioning=true][data-transition=atelier] :is(.atelier-wall,.atelier-leaf) {
+  will-change: transform;
+}
 .art-frame[data-moving] { transition: none; z-index: 5; cursor: grabbing; }
 .art-caption,.art-detail a {
   display: flex;

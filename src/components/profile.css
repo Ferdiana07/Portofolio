@@ -113,6 +113,9 @@
   inset: 0;
   pointer-events: none;
 }
+.journey[data-transitioning=true] :is(.olive-leaves i,.swallows,.swallows svg,.swallows g) {
+  animation-play-state:paused!important;
+}
 .cloud-pass, .swallows { display: none; }
 .journey[data-transitioning=true][data-transition=descent] .cloud-pass { display: block; }
 .cloud-bank { transform: translateY(104%); }

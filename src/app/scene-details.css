@@ -9,7 +9,7 @@ html[data-journey=on] .footer { display: none; }
 .journey[data-navigation=arrows] .journey-status { flex-direction: column; align-items: flex-start; gap: 3px; }
 .journey[data-navigation=arrows] .journey-scroll-cue { display: flex; font-size: .57rem; }
 .journey[data-navigation=arrows] .journey-scroll-cue > svg { display: none; }
-.journey[data-transitioning=true] .journey-panel { backface-visibility: hidden; transform-style: preserve-3d; }
+.journey[data-transitioning=true] .journey-panel { backface-visibility: hidden; }
 .site-nav[data-transitioning=true] { text-shadow: 0 1px 0 var(--chapter-ground),0 0 10px color-mix(in srgb,var(--chapter-ground) 88%,transparent); }
 .paper-action { z-index: 30; border: 0; color: #19372d; cursor: pointer; white-space: nowrap; }
 .paper-action:hover svg { transform: rotate(90deg); }

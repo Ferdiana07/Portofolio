@@ -102,7 +102,7 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
     let lastBlend = -1;
     const paintControls = (from: number, to: number, mix: number) => {
       const blend = chapterBlend(from, mix);
-      const percent = from === 3 ? Math.round(blend * 40) * 2.5 : Math.round(blend * 1000) / 10;
+      const percent = Math.round(blend * 40) * 2.5;
       const position = from + percent / 100;
       if (lastBlend === position) return;
       lastBlend = position;
@@ -151,10 +151,11 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
         : current === 4 ? compact.matches ? "Usap untuk lanjut" : "Scroll untuk menyusuri rute"
         : compact.matches ? compactCue : remaining ? "Scroll isi terlebih dulu" : panes.length ? "Ujung isi · scroll untuk pindah" : "Scroll atau panah untuk pindah";
       if (cue.textContent !== text) cue.textContent = text;
-      root.dataset.scrollState = remaining ? "content" : "edge";
+      const state = remaining ? "content" : "edge";
+      if (root.dataset.scrollState !== state) root.dataset.scrollState = state;
     };
     const queueCue = () => {
-      cancelAnimationFrame(cueFrame);
+      if (cueFrame) return;
       cueFrame = requestAnimationFrame(() => { cueFrame = 0; updateCue(); });
     };
     const activate = (index: number, interactive = true) => {
@@ -350,17 +351,18 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
     const wall = root.querySelector<HTMLElement>(".atelier-wall")!;
     const prints = [...wall.parentElement!.querySelectorAll<HTMLElement>(".art-frame")];
     let flying = false;
-    const paintAtelier = (mix: number) => {
-      if (!mix && !flying) return;
+    const paintAtelier = (mix: number, layer: ReturnType<typeof atelier>) => {
       flying = mix > 0;
-      const { exit, near, flight, gallery } = atelier(mix);
+      const { exit, near, flight, gallery } = layer;
       bodies[2].style.opacity = mix ? String(1 - exit) : "";
       bodies[2].style.translate = mix ? `0 ${-exit * 10}vh` : "";
       leaves.style.opacity = mix ? String(1 - exit) : "";
       // Each blade banks and flutters independently around a shared gust.
       wind.hidden = !mix || flight === 1;
       if (!wind.hidden) {
-        for (const { node, phase, delay, height, depth } of gust) {
+        const stride = innerWidth <= 760 ? 2 : 1;
+        for (let i = 0; i < gust.length; i += stride) {
+          const { node, phase, delay, height, depth } = gust[i];
           const t = (mix - delay) * (1.6 + depth * .55);
           const arc = Math.sin(t * Math.PI);
           const x = 113 - 134 * t + arc * Math.sin(phase + t * 6) * 8;
@@ -376,8 +378,7 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       bodies[3].style.opacity = mix ? String(gallery) : "";
       prints.forEach((print, i) => {
         const lift = 1 - stagger(gallery, i, prints.length);
-        print.style.setProperty("--float-x", mix ? `${lift * (i % 2 ? -12 : 12)}vw` : "0px");
-        print.style.setProperty("--float-y", mix ? `${lift * (20 + i * 3)}vh` : "0px");
+        print.style.translate = mix ? `${lift * (i % 2 ? -12 : 12)}vw ${lift * (20 + i * 3)}vh` : "";
         print.style.opacity = mix ? String(1 - lift) : "";
       });
     };
@@ -387,10 +388,12 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
     const update = () => {
       const pose = sceneTransition(camera.get(), chapters.length);
       const railFrame = pose.from === 3 ? railPose(pose.mix) : null;
-      const view = railway.paint(pose.from === 3 ? pose.mix : 0);
+      const view = railway.paint(pose.mix, railFrame);
       if (pose.from === 3) pose.baseTransform = view;
       paintDescent(pose.from === 1 ? pose.mix : 0);
-      paintAtelier(pose.from === 2 ? pose.mix : 0);
+      const studioMix = pose.from === 2 ? pose.mix : 0;
+      const studioFrame = studioMix || flying ? atelier(studioMix) : null;
+      if (studioFrame) paintAtelier(studioMix, studioFrame);
       paintControls(pose.from, pose.to, pose.mix);
       const reveal = eye && pose.from === 0 ? eyeReveal(pose.mix, eye.wrapped) : null;
       if (eye) {
@@ -405,15 +408,16 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
         }
       }
       if (!busy) root.dataset.transition = pose.kind;
-      // Prepare the mobile gallery at native size behind the opaque painting
+      // Prepare the gallery at native size behind the opaque painting
       // before the reverse zoom reveals it at high magnification.
-      const prepareGallery = railFrame && innerWidth <= 760 && railFrame.glass < .5;
+      const prepareGallery = railFrame && railFrame.glass < .5;
       panels.forEach((panel, index) => {
         const base = index === pose.from && (railFrame?.approach !== 1 || prepareGallery);
         const overlay = index === pose.to && pose.mix > 0 && (!railFrame || railFrame.arrival > 0);
         const visibility = base || overlay ? "visible" : "hidden";
+        if (!base && !overlay && panel.style.visibility === "hidden") return;
         const opacity = base || overlay
-          ? String(overlay && railFrame ? railFrame.arrival : overlay && pose.from === 2 ? atelier(pose.mix).wall : reveal ? (base ? reveal.portrait : reveal.canvas) : 1) : "0";
+          ? String(overlay && railFrame ? railFrame.arrival : overlay && studioFrame && pose.from === 2 ? studioFrame.wall : reveal ? (base ? reveal.portrait : reveal.canvas) : 1) : "0";
         if (panel.style.visibility !== visibility) panel.style.visibility = visibility;
         if (panel.style.opacity !== opacity) panel.style.opacity = opacity;
         if (base || overlay) {
@@ -424,7 +428,7 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
           panel.style.clipPath = overlay ? pose.clip : "none";
           if (railFrame && pose.mix) panel.style.willChange = overlay ? "opacity" : "transform";
           else if (reveal) panel.style.willChange = "opacity";
-          else if (pose.mix > .001 && pose.mix < .999) panel.style.willChange = "transform, clip-path";
+          else if (pose.mix && pose.from >= 4) panel.style.willChange = overlay ? "transform, clip-path" : "transform";
           else panel.style.removeProperty("will-change");
         } else {
           panel.style.removeProperty("will-change");
@@ -438,7 +442,8 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
         rail.setAttribute("width", String(Math.max(0, tickCount - .5) * 1000 / 60));
         lastTickCount = tickCount;
       }
-      progressBar?.setAttribute("aria-valuenow", String(Math.round(progress * 100)));
+      const value = String(Math.round(progress * 100));
+      if (progressBar?.getAttribute("aria-valuenow") !== value) progressBar?.setAttribute("aria-valuenow", value);
     };
     const go = (index: number, focus = false, instant = false, reset = false, manual = false) => {
       const target = Math.max(0, Math.min(chapters.length - 1, index));
@@ -604,7 +609,7 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
         pane.scrollTop += delta;
         contentEdgeUntil = now + 140;
         wheelAmount = 0;
-        updateCue();
+        queueCue();
         return; // Never transfer a leftover delta into a transition.
       }
       if (now < contentEdgeUntil) return;
@@ -674,7 +679,7 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       const direction = event.key === "PageUp" || event.shiftKey ? -1 : 1;
       if (scrub !== undefined) return go(boundaryStart + (direction > 0 ? 1 : 0), true);
       const pane = scrollPanes(event.target).find(candidate => canScroll(candidate, direction));
-      if (pane) { pane.scrollTop += direction * pane.clientHeight * .8; updateCue(); }
+      if (pane) { pane.scrollTop += direction * pane.clientHeight * .8; queueCue(); }
       else if (!stepTrain(direction) && (!compact.matches || current === 4)) go(current + direction, true);
     };
     const configure = () => {
@@ -702,7 +707,7 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
     document.addEventListener("wheel", wheel, { passive: false });
     document.addEventListener("keydown", keyboard);
     document.addEventListener("visibilitychange", visibility);
-    root.addEventListener("scroll", updateCue, { passive: true, capture: true });
+    root.addEventListener("scroll", queueCue, { passive: true, capture: true });
     const profileResize = new ResizeObserver(queueCue);
     profileResize.observe(study);
     compact.addEventListener("change", configure);
@@ -723,7 +728,7 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       document.removeEventListener("wheel", wheel);
       document.removeEventListener("keydown", keyboard);
       document.removeEventListener("visibilitychange", visibility);
-      root.removeEventListener("scroll", updateCue, true);
+      root.removeEventListener("scroll", queueCue, true);
       profileResize.disconnect();
       compact.removeEventListener("change", configure);
       reduce.removeEventListener("change", reducedChange);

@@ -22,18 +22,10 @@
   z-index:1;
   pointer-events:none;
 }
-.rail-shot::before {
-  opacity:var(--paper,0);
-  content:"";
-  position:absolute;
-  inset:-6% -4% -9%;
-  background:#fff4dd;
-  z-index:-1;
-}
 .journey[data-transitioning=true][data-transition=rail] [data-scene=projects] * {
   animation-play-state:paused!important;
 }
-.journey[data-transitioning=true][data-transition=rail] .rail-shot {
+.journey[data-transitioning=true][data-transition=rail] :is(.rail-shot,.rail-cabin) {
   will-change:transform;
 }
 .rail-shot::after {

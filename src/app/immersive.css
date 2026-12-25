@@ -125,8 +125,8 @@ body { background: #bdd0b6; }
 .scene-body { position: relative; }
 .scene-body:focus-visible { outline: 1px solid currentColor; outline-offset: -5px; }
 .journey-geometry,.journey-dock { display: none; }
-.journey[data-enhanced=true] .journey-frame { position: sticky; top: 0; height: 100svh; width: 100%; overflow: hidden; isolation: isolate; }
-.journey[data-enhanced=true] .journey-panel { position: absolute; inset: 0; overflow: hidden; }
+.journey[data-enhanced=true] .journey-frame { position: sticky; top: 0; height: 100svh; width: 100%; overflow: clip; isolation: isolate; }
+.journey[data-enhanced=true] .journey-panel { position: absolute; inset: 0; overflow: clip; contain: layout paint; }
 .journey[data-enhanced=true] .scene-body { position: absolute; inset: 106px 0 90px; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: color-mix(in srgb,currentColor 30%,transparent) transparent; scroll-padding-block: 24px; }
 .journey[data-enhanced=true] .journey-panel[data-scene=top] .scene-body { inset: 0; overflow: hidden; }
 .journey .site-shell { width: min(calc(100% - 112px),1240px); }
