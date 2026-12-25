@@ -8,6 +8,34 @@
   box-shadow:1px 2px 1px #603d26a6,5px 10px 13px #4b1f1266;
 }
 .rail-mount::before { z-index:1; left:30%; }
+.trip-loop,.trip-note {
+  position:absolute;
+  fill:none;
+  stroke:#8b351d;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  pointer-events:none;
+}
+.trip-loop {
+  inset:-15% -13%;
+  width:126%;
+  height:130%;
+  stroke-width:1.9;
+}
+.trip-note {
+  width:68%;
+  left:20%;
+  bottom:110%;
+  stroke-width:2.8;
+}
+[data-scene=projects]:has(.studio-lamp[aria-pressed=true]) :is(.trip-loop,.trip-note) {
+  stroke:#ffe0a0;
+}
+@media (max-aspect-ratio:1/1) {
+  .trip-loop { stroke-width:2.8; }
+  .trip-note { width:92%; left:4%; top:110%; bottom:auto; stroke-width:3.5; }
+  .trip-arrow { transform:translateY(52px) scaleY(-1); }
+}
 .rail-print {
   width:100%;
   aspect-ratio:1.5;

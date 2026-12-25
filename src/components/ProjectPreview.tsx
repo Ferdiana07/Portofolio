@@ -108,7 +108,20 @@ export default function ProjectPreview() {
       <p>Pilih karya untuk melihat detail<span>, atau seret untuk menukar posisi</span>.</p>
       <div className="atelier-stage" role="group" aria-label="Galeri projek">
         <span className="future-print">Coming Soon</span>
-        <div className="future-print rail-mount"><RailPainting /></div>
+        <div className="future-print rail-mount">
+          <RailPainting />
+          <svg className="trip-loop" aria-hidden="true" viewBox="0 0 160 116" preserveAspectRatio="none">
+            <path d="M102 9C61-1 6 14 5 57S55 115 105 107C171 97 172 24 116 10Q89 2 63 8" />
+          </svg>
+          <svg className="trip-note" role="img" aria-label="Trip?" viewBox="0 0 100 52">
+            <path className="trip-arrow" d="M72 49Q98 43 94 24Q92 15 78 17M85 10L77 17L86 22" />
+            {/* Hand-lettered to keep the same pen strokes on phones and desktop. */}
+            <g transform="rotate(-8 36 24)">
+              <path d="M4 12Q15 8 30 10M19 11Q13 25 12 37M23 22L20 35Q26 19 32 22M37 22Q31 41 41 31M39 15L39.5 14" />
+              <path d="M46 21L39 46M44 28C56 10 62 29 49 34Q45 36 44 33M59 14C60 3 77 5 71 16C68 21 62 21 62 27M61 34L61 35" />
+            </g>
+          </svg>
+        </div>
         {projects.map((project, index) => (
           <button
             key={project.id}
