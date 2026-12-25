@@ -101,7 +101,8 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
     });
     let lastBlend = -1;
     const paintControls = (from: number, to: number, mix: number) => {
-      const percent = Math.round(chapterBlend(from, mix) * 1000) / 10;
+      const blend = chapterBlend(from, mix);
+      const percent = from === 3 ? Math.round(blend * 40) * 2.5 : Math.round(blend * 1000) / 10;
       const position = from + percent / 100;
       if (lastBlend === position) return;
       lastBlend = position;
@@ -382,6 +383,7 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
     };
     const railway = railCamera(root);
     const train = railTravel(root, reduce);
+    let lastTickCount = -1;
     const update = () => {
       const pose = sceneTransition(camera.get(), chapters.length);
       const railFrame = pose.from === 3 ? railPose(pose.mix) : null;
@@ -404,7 +406,7 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       }
       if (!busy) root.dataset.transition = pose.kind;
       panels.forEach((panel, index) => {
-        const base = index === pose.from;
+        const base = index === pose.from && railFrame?.approach !== 1;
         const overlay = index === pose.to && pose.mix > 0 && (!railFrame || railFrame.arrival > 0);
         const visibility = base || overlay ? "visible" : "hidden";
         const opacity = base || overlay
@@ -417,7 +419,8 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
           panel.style.transform = overlay ? pose.transform : pose.baseTransform;
           panel.style.transformOrigin = pose.origin;
           panel.style.clipPath = overlay ? pose.clip : "none";
-          if (reveal) panel.style.willChange = "opacity";
+          if (railFrame && pose.mix) panel.style.willChange = overlay ? "opacity" : "transform";
+          else if (reveal) panel.style.willChange = "opacity";
           else if (pose.mix > .001 && pose.mix < .999) panel.style.willChange = "transform, clip-path";
           else panel.style.removeProperty("will-change");
         } else {
@@ -426,7 +429,12 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
         }
       });
       const progress = pose.progress / (chapters.length - 1);
-      rail?.setAttribute("width", String(progress * 1000));
+      // The ruler has 61 discrete strokes. Only resize its clip as a tick passes.
+      const tickCount = progress === 1 ? 61 : Math.ceil(progress * 60);
+      if (rail && tickCount !== lastTickCount) {
+        rail.setAttribute("width", String(Math.max(0, tickCount - .5) * 1000 / 60));
+        lastTickCount = tickCount;
+      }
       progressBar?.setAttribute("aria-valuenow", String(Math.round(progress * 100)));
     };
     const go = (index: number, focus = false, instant = false, reset = false, manual = false) => {
@@ -532,6 +540,8 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
         camera.set(scrub);
         if (Number.isInteger(scrub)) {
           consumedGesture = true;
+          // A swipe can still emit touchmove after landing at the boundary.
+          start = undefined;
           go(scrub, false, true);
         }
         return;

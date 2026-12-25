@@ -29,13 +29,11 @@
   background:#fff4dd;
   z-index:-1;
 }
-@media (max-width:760px) {
-  .journey[data-transitioning=true][data-transition=rail] [data-scene=projects] * {
-    animation-play-state:paused!important;
-  }
-  .journey[data-transitioning=true][data-transition=rail] .rail-shot {
-    will-change:transform;
-  }
+.journey[data-transitioning=true][data-transition=rail] [data-scene=projects] * {
+  animation-play-state:paused!important;
+}
+.journey[data-transitioning=true][data-transition=rail] .rail-shot {
+  will-change:transform;
 }
 .rail-shot::after {
   content:"";
@@ -44,8 +42,8 @@
   top:31%;
   width:13.2%;
   height:25.4%;
-  clip-path:polygon(0 0,100% 10%,100% 100%,0 100%);
-  background:linear-gradient(112deg,transparent calc(var(--sweep) - 40%),#ffce8199 calc(var(--sweep) - 15%),#fff8db var(--sweep),#fff3db88 calc(var(--sweep) + 5%),transparent calc(var(--sweep) + 42%));
+  background:linear-gradient(112deg,transparent 14%,#ffce8199 36%,#fff8db 50%,#fff3db88 55%,transparent 86%);
+  transform:translateX(var(--sweep,0%));
   opacity:var(--glint,0);
 }
 .journey[data-transitioning=true][data-transition=rail] .atelier-stage {
@@ -72,7 +70,6 @@
   position:relative;
   isolation:isolate;
   overflow:hidden;
-  --distance:0;
   background:radial-gradient(ellipse at 50% 51%,#40251b,#1c100f 61%,#110c0d);
   width:100%;
   min-height:100%;
@@ -89,7 +86,6 @@
   flex:none;
   container-type:size;
   transform-origin:50% 45.3%;
-  mask-image:linear-gradient(#000 82%,transparent);
   margin-bottom:calc(-.235 * var(--cabin-height));
 }
 /* Preserve the 460px side pieces of the 1774 × 887 painting at native
@@ -98,6 +94,7 @@
   content:"";
   position:absolute;
   inset:0;
+  mask-image:linear-gradient(#000 82%,transparent);
   border-image:url(/images/compartment.webp) 0 460 fill / 0 51.86cqh stretch;
 }
 /* Keep the seats at their painted height. The blue weave replaces the
@@ -120,28 +117,36 @@
   inset:17.8% 28.45cqh 27.1% 28.1cqh;
   clip-path:polygon(2.7cqh 0,calc(100% - 2.7cqh) 0,100% 27%,100% 100%,0 100%,0 27%);
   overflow:hidden;
+  contain:paint;
 }
-.rail-view { position:absolute; inset:-5px -2px; }
+.rail-view { position:absolute; inset:-5px -2px; container-type:inline-size; }
 .rail-fields,.rail-sunset,.rail-poles,.rail-light,.rail-cabin::after,.rail-window::after {
   position:absolute;
   inset:0;
 }
 .rail-fields {
-  background:url(/images/pantura.webp) no-repeat;
-  background-size:max(166%,105svh,462px) auto;
-  background-position:calc(var(--trip,0)*100%) center;
+  width:max(166%,105svh,462px);
+  background:url(/images/pantura.webp) center / 100% auto no-repeat;
 }
 .rail-sunset {
-  background:linear-gradient(#d57081,#ffaf51 60%,#894554);
-  mix-blend-mode:hard-light;
-  opacity:calc(var(--trip,0)*.8);
+  background:linear-gradient(#ef775f6b,#ffab3280 58%,#992d3555);
+  opacity:0;
 }
 .rail-poles {
-  width:600%;
-  background:linear-gradient(90deg,transparent 93%,#302c24 93.1% 93.6%,transparent 93.7%) 0 0 / calc(100% / 6) 100%;
-  filter:blur(1px);
-  transform:translateX(calc(var(--trip,0)*-400%/6));
+  left:85.8cqw;
+  width:.55cqw;
+  background:#302c24dc;
+  box-shadow:0 0 3px #302c24a0;
 }
+.rail-poles::before,.rail-poles::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:inherit;
+  box-shadow:inherit;
+  transform:translateX(100cqw);
+}
+.rail-poles::after { transform:translateX(200cqw); }
 .rail-window::after {
   content:"";
   background:linear-gradient(115deg,transparent 21%,#fff2 21.2%,transparent 34%,#fff1 35%,transparent 38%);
@@ -149,15 +154,13 @@
 }
 .rail-light {
   background:linear-gradient(113deg,transparent 45%,#ffdc9152 49%,#fff2cf18 51%,transparent 58%);
-  width:240%;
-  opacity:.32;
-  bottom:0;
-  mix-blend-mode:screen;
-  transform:translateX(calc(-10% - var(--trip,0)*240%));
-  background-size:25% 100%;
+  opacity:.22;
+  background-size:60% 100%;
+  mask-image:linear-gradient(#000 72%,transparent);
 }
 .rail-cabin::after {
   content:"";
+  mask-image:linear-gradient(#000 82%,transparent);
   background:
     linear-gradient(#100b0bce,transparent 20%,transparent 72%,#170d09a1 82%,transparent),
     radial-gradient(ellipse 49% 24% at 50% 95%,#180d0bea,transparent);
@@ -179,11 +182,11 @@
   font:500 13px var(--font-geist-mono),monospace;
   color:#ffcf86;
 }
-.rail-route div { display:flex; justify-content:space-between; position:relative; width:min(33vw,400px); margin-inline:12px; }
+.rail-route div { display:flex; justify-content:space-between; container-type:inline-size; position:relative; width:min(33vw,400px); margin-inline:12px; }
 .rail-route div::before { content:""; position:absolute; inset:50% 0 auto; height:1px; background:#ecca8e88; }
 .rail-route i { width:0; height:42px; display:grid; place-items:center; position:relative; }
 .rail-route i::after { content:""; position:absolute; width:9px; height:9px; border-radius:50%; border:2px solid; background:#432514; }
-.rail-route svg { position:absolute; top:50%; transform:translate(-50%,-50%); background:#ffcf86; padding:5px; width:31px; height:31px; color:#123740; border-radius:50%; pointer-events:none; left:calc(var(--trip,0)*100%); }
+.rail-route svg { position:absolute; top:50%; transform:translate(-50%,-50%); background:#ffcf86; padding:5px; width:31px; height:31px; color:#123740; border-radius:50%; pointer-events:none; left:0; }
 .rail-log { width:94%; text-align:center; text-shadow:0 2px 6px #100702; }
 .rail-log article { width:min(76vw,940px); }
 .rail-route i.rail-terminus::after { border-radius:2px; transform:rotate(45deg); }
@@ -248,24 +251,21 @@
   inset:0;
   pointer-events:none;
 }
-.rail-dust { opacity:.52; }
+
 .rail-lamps {
   background:radial-gradient(circle 17cqh at 7.5cqh 25%,#ffe6a268,#ffa24220 46%,transparent),
              radial-gradient(circle 17cqh at calc(100% - 7.5cqh) 25%,#ffe6a268,#ffa24220 46%,transparent);
-  mix-blend-mode:screen;
 }
 .rail-sunbeam {
-  inset-inline:-35%;
-  mask-image:linear-gradient(90deg,transparent,#000 20% 80%,transparent);
-  background:linear-gradient(121deg,transparent 31%,#ffdf9120 38%,#fff5c01b 41%,transparent 42%,#ffd78614 45%,transparent 52%);
-  mix-blend-mode:screen;
+  inset-inline:20% 30%;
+  background:linear-gradient(121deg,transparent 28%,#ffdf9120 41%,#fff5c01b 45%,transparent 47%,#ffd78614 52%,transparent 69%);
 }
 .rail-dust i {
   position:absolute;
   width:3px;
   height:3px;
-  background:#fff9d2;
-  box-shadow:0 0 4px 1px #ffce6b;
+  background:#fff9d28a;
+  box-shadow:0 0 4px 1px #ffce6b85;
   border-radius:50%;
   opacity:0;
 }
@@ -296,6 +296,7 @@
 .rail-flock i::after { right:0; transform:rotate(-22deg); }
 @media (prefers-reduced-motion:no-preference) {
   .journey[data-active=experience][data-transitioning=false]:not([data-hidden=true]) {
+    .rail-fields { will-change:transform; }
     .rail-poles { animation:passing-post 8s linear infinite; }
     .rail-lamps { animation:lamp-pulse 3.1s ease-in-out infinite alternate; }
     .rail-sunbeam { animation:sun-drift 9s ease-in-out infinite alternate; }
@@ -308,8 +309,8 @@
 }
 /* One repeat of the foreground layer, independent of the route offset. */
 @keyframes passing-post {
-  0% { translate:1.2% 0; }
-  31%,100% { translate:calc(1.2% - 100% / 6) 0; }
+  0% { translate:7.2cqw 0; }
+  31%,100% { translate:-92.8cqw 0; }
 }
 @keyframes lamp-pulse { from {opacity:.38} to {opacity:.96} }
 @keyframes sun-drift {

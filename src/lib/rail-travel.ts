@@ -5,6 +5,10 @@ export function railTarget(position: number, delta: number, length: number, last
 
 export function railTravel(root: HTMLElement, reduced: MediaQueryList) {
   const cabin = root.querySelector<HTMLElement>(".carriage")!;
+  const fields = cabin.querySelector<HTMLElement>(".rail-fields")!;
+  const sunset = cabin.querySelector<HTMLElement>(".rail-sunset")!;
+  const poles = cabin.querySelector<HTMLElement>(".rail-poles")!;
+  const marker = cabin.querySelector<SVGSVGElement>(".rail-route svg")!;
   const last = Number(cabin.dataset.stops) - 1;
   let position = 0, destination = 0, active = 0;
   let frame = 0, previous = 0;
@@ -12,8 +16,14 @@ export function railTravel(root: HTMLElement, reduced: MediaQueryList) {
   const clamp = (value: number) => Math.min(last, Math.max(0, value));
 
   function render() {
-    cabin.style.setProperty("--distance", String(position));
-    cabin.style.setProperty("--trip", String(position / Math.max(last, 1)));
+    // Keep interpolation local to composited layers. The window and route
+    // are query containers, so the transforms also adapt to viewport changes.
+    const progress = position / Math.max(last, 1);
+    const percent = progress * 100;
+    fields.style.transform = `translate3d(calc(${percent}cqw - ${percent}%),0,0)`;
+    marker.style.transform = `translate3d(calc(${percent}cqw - 50%),-50%,0)`;
+    sunset.style.opacity = String(progress * .8);
+    poles.style.transform = `translate3d(${-(progress * 4 % 1) * 100}cqw,0,0)`;
     const index = Math.round(position);
     if (index !== active) {
       active = index;

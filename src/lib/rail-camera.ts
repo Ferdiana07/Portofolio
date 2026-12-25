@@ -60,16 +60,16 @@ export function railCamera(root: HTMLElement) {
     const focusY = Math.max(Math.min(512, h / (2 * scale)), 512 + (pane.y - 512) * tracking);
     const offsetX = (768 - focusX) * scale;
     const offsetY = (512 - focusY) * scale;
-    shot.hidden = false;
+    shot.hidden = arrival === 1;
     shot.style.transform = `translate3d(${w/2+x-focusX*scale}px,${h/2+y-focusY*scale}px,0) scale(${scale})`;
     shot.style.setProperty("--glint", String(Math.sin(light * Math.PI) * .84));
-    shot.style.setProperty("--sweep", `${light * 145 - 25}%`);
+    shot.style.setProperty("--sweep", `${light * 62 - 31}%`);
     // A phone-sized paper can grow to over 20×. Keep the studio layer
     // bounded and carry the last part of the zoom on the painting alone.
-    const mobile = w <= 760;
+    const studioLimit = w <= 760 ? 2.5 : 3;
     const magnification = scale / start;
-    const zoom = mobile ? Math.min(2.5, magnification) : magnification;
-    shot.classList.toggle("rail-paper", mobile && magnification > 2.5);
+    const zoom = Math.min(studioLimit, magnification);
+    shot.classList.toggle("rail-paper", magnification > studioLimit);
     if (approach === 1) return "none";
     const tx = x + offsetX - (rect.left + rect.width/2 - w/2) * zoom;
     const ty = y + offsetY - (rect.top + rect.height/2 - h/2) * zoom;
