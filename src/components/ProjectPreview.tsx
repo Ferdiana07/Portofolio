@@ -49,12 +49,11 @@ export default function ProjectPreview() {
     <section id="projects" className="folio works" aria-labelledby="works-heading" tabIndex={-1}>
       <div className="works-stage">
         <StudioLight />
-        <div className="woodline" aria-hidden="true"><i /><i /></div>
-        <div className="forest-pass" aria-hidden="true">
-          <div className="forest-sun" />
-          <div className="forest-distance" />
-          <div className="forest-ridge" />
+        <div className="woodline" aria-hidden="true">
+          <span className="forest-sun" />
+          <i /><i />
         </div>
+        <div className="forest-floor" aria-hidden="true" />
         <header className="works-intro">
           <h2 id="works-heading">
             Projek <br /><span>pilihan.<span className="works-stroke" aria-hidden="true" /></span>

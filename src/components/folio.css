@@ -6,8 +6,8 @@
   overflow-x: clip;
 }
 .journey-scroll-cue[hidden] { display: none !important; }
-.site-nav[data-folio]:not([data-folio="3"])::before,
-.journey-dock[data-folio]:not([data-folio="3"])::before {
+.site-nav[data-folio]::before,
+.journey-dock[data-folio]::before {
   content: "";
   position: absolute;
   inset: -42px auto -26px 50%;
@@ -18,9 +18,19 @@
   pointer-events: none;
   mask-image: linear-gradient(black 12%, #000e 65%, transparent);
 }
-.journey-dock[data-folio]:not([data-folio="3"])::before {
+.journey-dock[data-folio]::before {
   inset-block: -23px -40px;
   mask-image: linear-gradient(transparent, black 19%, black);
+}
+.site-nav[data-folio="3"]::before { opacity: .68; }
+.journey-dock[data-folio="3"]::before { opacity: .3; }
+@media (prefers-reduced-motion: no-preference) {
+  :is(.site-nav, .journey-dock):is([data-folio="3"], [data-folio="4"])::before {
+    transition: background-color 380ms ease, opacity 380ms ease;
+  }
+  :is(.site-nav, .journey-dock):is([data-folio="3"], [data-folio="4"]) {
+    transition: color 320ms ease;
+  }
 }
 .works { --linen: url(/images/linen-clay.webp); }
 .trail { --linen: url(/images/linen-pine.webp); }
@@ -363,7 +373,9 @@
 @media (max-height: 630px) and (min-width: 640px) {
   .site-nav[data-folio] { top: 6px; height: 46px; }
   .journey[data-enhanced=true] .journey-dock[data-folio] { bottom: 6px; padding-top: 0; }
-  .journey-dock[data-folio] .journey-rail { display: none; }
+  .journey-dock[data-folio]:not([data-folio="3"], [data-folio="4"]) .journey-rail { display: none; }
+  .journey-dock[data-folio] .journey-rail { top: -10px; height: 12px; }
+  .journey-dock[data-folio] .journey-rail svg { height: 12px; }
 }
 @media (max-height: 630px) and (min-width: 640px), (min-width: 640px) and (max-width: 960px) and (max-height: 890px) {
   .works-stage { --print: 86vw; flex-direction: column; justify-content: center; align-items: start; gap: 3svh; }

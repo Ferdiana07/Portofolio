@@ -71,9 +71,13 @@ export function folioScroll(
     const pass = inPassage ? passages.paint(segment, y, ends[segment], next, dt) : null;
     if (!pass) passages.clear(segment === 1 && distance > 0 && !reduce.matches);
     const i = pass?.chapter ?? sectionAt(y + height * .45);
+    // During the zoom the rail reaches dark linen well before the navbar.
+    const forestPass = segment === 0 && pass;
+    const top = forestPass ? sectionAt(y + height * .5) : pass?.chapter ?? sectionAt(y + 52);
+    const bottom = forestPass ? Number(y > ends[0] + (next - ends[0] - height) * .62)
+      : pass?.chapter ?? sectionAt(y + height - 50);
     onChapter(firstFolio + i, firstFolio + segment + progress,
-      firstFolio + (pass?.chapter ?? sectionAt(y + 52)),
-      firstFolio + (pass?.chapter ?? sectionAt(y + height - 50)), pass?.light ?? 1);
+      firstFolio + top, firstFolio + bottom, pass?.light ?? 1);
     if (reduce.matches) return;
 
     let moving = pass?.moving;

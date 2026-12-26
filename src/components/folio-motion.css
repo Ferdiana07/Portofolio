@@ -520,7 +520,7 @@
       inset: -18svh -12vw -8svh;
       z-index: -1;
       background: var(--chapter-ground) var(--linen) center / 216px;
-      mask-image: linear-gradient(#000 calc(100% - 5svh), transparent);
+      mask-image: linear-gradient(transparent, #000 5svh, #000 calc(100% - 5svh), transparent);
     }
     .journey .trail h2 { font-size: min(11vw, 7svh); }
     .trail > header p { margin-top: .5em; font-size: clamp(.94rem, 4.2vw, 1.3rem); }
@@ -543,7 +543,7 @@
 :is(.site-nav, .journey-dock)[data-folio]:has(:focus-visible) { opacity: 1; }
 /* Keep the zoom inside the sticky gallery. Once the runway ends the
    forest and journal share the same native scroll, including touch inertia. */
-.forest-run, .forest-pass { display: none; }
+.forest-run, .forest-floor { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   .works[data-forest] .forest-run {
     display: block;
@@ -551,70 +551,43 @@
     margin-top: var(--run, 0px);
     pointer-events: none;
   }
-  .woodline, .forest-pass { transform-origin: 55% bottom; }
-  .works[data-forest] .forest-pass {
-    display: block;
-    position: absolute;
-    inset: auto 0 0;
-    height: 62svh;
-    translate: 0 44%;
-    opacity: 0;
-    z-index: 2;
-    pointer-events: none;
-    overflow: clip;
-    background: linear-gradient(transparent 8%, #dba77c40 45%, #765d42aa 75%, #233c33);
-  }
-  /* Feather the last strip of enlarged weave into the journal at native scale. */
-  .works[data-forest] + .trail::before {
-    content: "";
-    position: absolute;
-    inset: -7svh 0 auto;
-    height: 10svh;
-    pointer-events: none;
-    background: var(--chapter-ground) var(--linen) center / 216px;
-    mask-image: linear-gradient(transparent, black 65%, transparent);
-  }
+  /* Hills, sun and pines share one fixed focal point and one scale. */
+  .woodline { transform-origin: 55% bottom; }
   .forest-sun {
     position: absolute;
     left: 55%;
-    top: 32%;
-    transform: translate(-50%, -50%);
-    width: clamp(62px, 10vmin, 124px);
+    top: 26%;
+    translate: -50% -50%;
+    width: min(3svh, 5vw);
     aspect-ratio: 1;
     border-radius: 50%;
-    box-shadow: 0 0 28px 12px #ffe5a982, 0 0 12vmin 6vmin #ffcb804a;
-    background: #ffe5a982;
+    opacity: 0;
+    background: linear-gradient(#fff5ce, #ffcb89);
+    box-shadow: 0 0 1svh .4svh #ffe5a982, 0 0 3svh 1svh #ffcb804a;
   }
-  .forest-sun::before {
-    content: "";
+  /* Continue the journal's unscaled weave across the native scroll boundary. */
+  .works[data-forest] .forest-floor {
+    display: block;
     position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: var(--canvas-weave) center / 72px, linear-gradient(#fff5ce,#ffcb89);
-    opacity: var(--sun-disc, 0);
-  }
-  .forest-distance, .forest-ridge {
-    position: absolute;
-    inset: 0;
-    background: #233c33 url(/images/linen-pine.webp) center / 216px;
-    mask: url(/images/pines.webp) center bottom / max(175vw, 350svh) 100% repeat-x;
-  }
-  .forest-distance {
-    background: linear-gradient(#b98255, #786a4d 44%, #33483b);
-    mask-size: max(115vw, 240svh) 100%;
-    mask-position: 25% bottom;
-    opacity: .68;
-  }
-  .forest-ridge {
-    inset-block-start: 11%;
-    mask-position: 68% bottom;
-  }
-  .forest-pass::after {
-    content: "";
-    position: absolute;
-    inset: 83% 0 0;
+    inset: auto 0 0;
+    height: 36svh;
+    opacity: 0;
+    z-index: 2;
+    pointer-events: none;
     background: #233c33 url(/images/linen-pine.webp) center bottom / 216px;
-    mask-image: linear-gradient(transparent, black 87%);
+    mask-image: linear-gradient(transparent, #0002 16%, #000a 53%, black 87%);
+  }
+  .journey .works[data-forest] + .trail { background-position: center top; }
+  /* Bridge fractional pixels at the sticky edge, including fractional DPR. */
+  .works[data-forest]::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -12px;
+    height: 24px;
+    z-index: 1;
+    pointer-events: none;
+    background: #233c33 url(/images/linen-pine.webp) center bottom 12px / 216px;
+    mask-image: linear-gradient(transparent, black 35% 65%, transparent);
   }
 }
 .night-ground {

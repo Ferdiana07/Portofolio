@@ -11,9 +11,8 @@ export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
   const title = stage.querySelector<HTMLElement>(".works-intro")!;
   const prints = stage.querySelector<HTMLElement>(".works-track")!;
   const woods = stage.querySelector<HTMLElement>(".woodline")!;
-  const panorama = stage.querySelector<HTMLElement>(".forest-pass")!;
-  const sun = panorama.querySelector<HTMLElement>(".forest-sun")!;
-  const distantTrees = stage.querySelector<HTMLElement>(".forest-distance")!;
+  const floor = stage.querySelector<HTMLElement>(".forest-floor")!;
+  const sun = woods.querySelector<HTMLElement>(".forest-sun")!;
   const journal = sections[1];
   const header = journal.querySelector("header")!;
   const compass = header.querySelector<HTMLElement>(".compass")!;
@@ -36,6 +35,7 @@ export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
   let skySize = 0;
   let active = -1;
   let zoomEnd = 1;
+  let magnification = 1;
   let forestParked = false;
   let position = 0;
 
@@ -58,8 +58,7 @@ export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
     // can reveal its bottom edge before the next animation frame runs.
     if (parkForest && !forestParked) forest(1);
     if (!parkForest && (forestParked || active === 0)) {
-      sun.style.removeProperty("--sun-disc");
-      for (const element of [title, prints, woods, panorama, distantTrees, sun]) {
+      for (const element of [title, prints, woods, floor, sun]) {
         element.style.removeProperty("translate");
         element.style.removeProperty("opacity");
         element.style.removeProperty("scale");
@@ -103,18 +102,13 @@ export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
     prints.style.translate = `0 ${-85 * ease(t, 0, .86)}svh`;
     prints.style.opacity = String(1 - ease(t, .17, .72));
 
+    // Only magnify the existing gallery scenery. Its vertical offset and
+    // the horizontal phase of both tiles stay fixed throughout the approach.
     const zoom = ease(t, 0, 1);
-    woods.style.scale = String(1 + 1.85 * zoom);
-    // Crossfade across the whole zoom, with less vertical travel at depth.
-    woods.style.opacity = String(.78 * (1 - ease(t, .1, 1)));
-    panorama.style.opacity = String(zoom);
-    panorama.style.translate = `0 ${44 * (1 - zoom)}%`;
-    panorama.style.scale = String(1 + .2 * zoom);
-    distantTrees.style.translate = `0 ${6 + 13 * zoom}%`;
-    // The halo shows through the haze before the disc becomes distinct.
-    sun.style.translate = `0 ${-9 * (1 - zoom)}svh`;
-    sun.style.opacity = String(.88 * ease(t, .07, .88));
-    sun.style.setProperty("--sun-disc", String(ease(t, .31, 1)));
+    woods.style.scale = String(1 + (magnification - 1) * zoom);
+    woods.style.opacity = String(.78 + .22 * zoom);
+    sun.style.opacity = String(.86 * ease(t, .08, .88));
+    floor.style.opacity = String(ease(t, .32, .98));
   }
 
   function eclipse(t: number, next: HTMLElement) {
@@ -188,6 +182,7 @@ export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
     clear,
     measure(width: number, height: number) {
       const travel = sections[0].querySelector<HTMLElement>(".forest-run")!.offsetHeight;
+      magnification = Math.max(1, height * .84 / Math.max(1, woods.offsetHeight));
       zoomEnd = travel ? travel / (travel + height) : 1;
       aspect = width / height;
       // Read geometry only on resize, never in the scroll loop. A sticky
@@ -236,8 +231,8 @@ export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
       draw[index](position, to);
       return {
         moving: position !== target,
-        chapter: index + (position >= .5 ? 1 : 0),
-        light: 1 - ease(position, .02, .22) * (1 - ease(position, .8, .98)),
+        chapter: index + (position >= (index === 0 ? zoomEnd : .5) ? 1 : 0),
+        light: index === 0 ? 1 : 1 - ease(position, .02, .22) * (1 - ease(position, .8, .98)),
       };
     },
   };
