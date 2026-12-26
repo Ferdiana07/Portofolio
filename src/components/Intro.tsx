@@ -32,12 +32,12 @@ export default function Intro() {
   const countRef = useRef<HTMLSpanElement>(null);
   const releaseRef = useRef<() => void>(() => {});
   const pathname = usePathname();
-  const finish = useCallback(() => {
+  const finish = useCallback((keyboard = false) => {
     const focusedIntro = introRef.current?.contains(document.activeElement);
     releaseRef.current();
     if (introRef.current) introRef.current.hidden = true;
     document.documentElement.dataset.intro = "done";
-    if (focusedIntro) document.querySelector<HTMLElement>(".brand")?.focus({ preventScroll: true });
+    if (keyboard && focusedIntro) document.querySelector<HTMLElement>(".brand")?.focus({ preventScroll: true });
     try { sessionStorage.setItem("cfs-intro", "seen"); } catch { /* Storage is optional. */ }
   }, []);
 
@@ -127,7 +127,7 @@ export default function Intro() {
       aria-label="Membuka portofolio Caesar"
       hidden={pathname !== "/"}
       onKeyDown={(event) => {
-        if (event.key === "Escape") finish();
+        if (event.key === "Escape") finish(true);
       }}
     >
       <div className="intro-title" aria-hidden="true">

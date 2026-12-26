@@ -569,9 +569,8 @@ a { text-underline-offset: 4px; }
   .project-list > div:first-child { grid-column: auto; }
   .section-heading { margin-bottom: 30px; }
   .section-heading p { font-size: .9rem; }
-  .project-filter-bar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 5px; margin-bottom: 22px; }
-  .project-filter-bar::-webkit-scrollbar { display: none; }
-  .filter-btn { white-space: nowrap; padding: 10px 14px; font-size: .7rem; flex-shrink: 0; }
+  .project-filter-bar { gap: clamp(4px, 1.6vw, 8px); margin-bottom: 24px; }
+  .filter-btn { white-space: nowrap; padding: 10px clamp(7px, 3vw - 2px, 14px); font-size: .7rem; flex-grow: 1; }
   .project-content { padding: 22px; }
   .project-title { font-size: 2rem; }
   .project-actions { padding-top: 22px; }

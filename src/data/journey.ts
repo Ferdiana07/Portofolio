@@ -67,7 +67,7 @@ export const chapters = [
   },
   {
     id: "contact",
-    label: "Ngobrol",
+    label: "Kontak",
     background: "#361623",
     ink: "#fff0db",
     accent: "#ffb88e",

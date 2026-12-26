@@ -48,7 +48,7 @@ export function drawCloseup(
     mask.addColorStop(1, eye.mobile ? "transparent" : fade);
     context.fillStyle = mask;
     context.fillRect(0, 0, width, height);
-    if (bounds.left > 0) {
+    if (!eye.mobile && bounds.left > 0) {
       const side = context.createLinearGradient(l, 0, l + w * .27, 0);
       side.addColorStop(0, fade);
       side.addColorStop(1, "black");
@@ -68,18 +68,35 @@ export function contactCamera(section: HTMLElement) {
   const tunnel = hero.querySelector<HTMLElement>(".eye-tunnel")!;
   const canvas = hero.querySelector<HTMLCanvasElement>(".portrait-closeup")!;
   const painting = studio.querySelector<HTMLImageElement>(".portrait-paint > img")!;
+  const portrait = studio.querySelector<HTMLElement>(".hero-portrait")!;
   const pupil = studio.querySelector<SVGEllipseElement>(".portrait-gaze ellipse")!;
   const context = canvas.getContext("2d");
   let eye: Eye;
   let last = -1;
+  let prepared = false;
+
+  // Cache the full painting, including its feathered edges, in source pixels.
+  // From the pupil to the jacket only the compositor moves this one bitmap.
+  function prepare() {
+    if (!context || !painting.naturalWidth) return;
+    const { art, bounds, left, top } = eye;
+    canvas.width = painting.naturalWidth;
+    canvas.height = painting.naturalHeight;
+    canvas.style.width = art.width + "px";
+    canvas.style.height = art.height + "px";
+    drawCloseup(context, painting, {
+      ...eye, width: art.width, height: art.height, left: 0, top: 0,
+      bounds: { ...bounds, left: bounds.left - left, top: bounds.top - top },
+    }, 0, eyeReveal(0));
+    prepared = true;
+  }
 
   return {
     measure() {
-      studio.style.removeProperty("transform");
-      const frame = canvas.getBoundingClientRect();
+      const frame = hero.getBoundingClientRect();
       const { width, height } = frame;
       const art = painting.getBoundingClientRect();
-      const rect = studio.querySelector(".hero-portrait")!.getBoundingClientRect();
+      const rect = portrait.getBoundingClientRect();
       const left = art.left - frame.left, top = art.top - frame.top;
       const x = left + art.width * pupil.cx.baseVal.value / Number(painting.getAttribute("width"));
       const y = top + art.height * pupil.cy.baseVal.value / Number(painting.getAttribute("height"));
@@ -88,46 +105,55 @@ export function contactCamera(section: HTMLElement) {
         mobile: matchMedia("(max-width: 700px)").matches,
         bounds: { left: rect.left - frame.left, top: rect.top - frame.top, width: rect.width, height: rect.height },
       };
+      prepared = false;
       last = -1;
     },
     clear() {
-      for (const element of [hero, studio, copy, tunnel, canvas]) element.removeAttribute("style");
+      for (const element of [hero, studio, portrait, copy, tunnel, canvas]) element.removeAttribute("style");
       hero.removeAttribute("data-zooming");
+      hero.removeAttribute("data-closeup");
+      prepared = false;
       last = -1;
     },
     paint(progress: number) {
       if (last === progress) return;
       last = progress;
+      // Prepare under the tunnel, well before the eye becomes visible.
+      if (!prepared && progress > .4 && progress < 1) prepare();
       const travel = (1 - progress) * .76;
       const finish = Math.min(1, travel / .115);
       const mix = travel * finish * (2 - finish);
       const reveal = eyeReveal(mix);
-      hero.toggleAttribute("data-zooming", mix > .001);
+      const zooming = mix > .001;
+      hero.toggleAttribute("data-zooming", zooming);
+      hero.toggleAttribute("data-closeup", progress > .53 && zooming);
       copy.style.pointerEvents = reveal.copy < .5 ? "none" : "";
       copy.style.opacity = String(reveal.copy);
       copy.style.translate = `0 ${(1 - reveal.copy) * 22}px`;
       tunnel.style.opacity = String(reveal.tunnel);
-      tunnel.style.transform = `scale(${.18 * Math.pow(16, reveal.depth)})`;
+      if (reveal.tunnel) tunnel.style.transform = `scale(${.18 * Math.pow(16, reveal.depth)})`;
 
-      // Match the live layer to the canvas until the last pixel of zoom,
-      // so the eyes never double during the crossfade.
-      const live = Math.max(0, 1 - mix / .065);
-      if (live > 0 && live < 1) {
-        studio.style.transformOrigin = `${eye.x}px ${eye.y}px`;
-        studio.style.transform = `translate3d(${eye.dx * reveal.center}px,${eye.dy * reveal.center}px,0) scale(${eyeScale(mix)})`;
-      } else {
-        studio.style.removeProperty("transform");
+      // Leave the masked, multi-layer studio at its native size. Bring the
+      // canvas to a stop before revealing the live eyes at the same position.
+      const backlight = Math.min(1, Math.max(0, (.125 - mix) / .092));
+      const live = Math.min(1, Math.max(0, (.033 - mix) / .013));
+      studio.style.opacity = String(prepared ? backlight : reveal.portrait);
+      portrait.style.opacity = String(prepared ? live : 1);
+      canvas.style.opacity = String(prepared ? reveal.portrait * Math.min(1, mix / .02) : 0);
+      if (!prepared || !reveal.portrait || !mix) {
+        canvas.style.removeProperty("transform");
+        return;
       }
-      studio.style.opacity = String(Math.min(1, live * 2));
-      canvas.style.opacity = String(reveal.portrait * Math.min(1, 2 - live * 2));
-      if (!context || !painting.naturalWidth || !reveal.portrait || live === 1) return;
-      const ratio = Math.min(devicePixelRatio, 1920 / Math.max(eye.width, eye.height));
-      const w = Math.round(eye.width * ratio), h = Math.round(eye.height * ratio);
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w;
-        canvas.height = h;
-      }
-      drawCloseup(context, painting, eye, mix, reveal);
+      // Cubic handoff: zero velocity at rest, matching the eye camera at .115.
+      const t = Math.max(0, (mix - .033) / .082);
+      const zoom = t >= 1 ? mix : t * t * (.115 * (3 - 2 * t) + .082 * (t - 1));
+      const scale = eyeScale(zoom);
+      const center = eyeReveal(zoom).center;
+      const tx = eye.dx * center;
+      const ty = eye.dy * center;
+      const x = (eye.left - eye.x) * scale + eye.x + tx;
+      const y = (eye.top - eye.y) * scale + eye.y + ty;
+      canvas.style.transform = `translate3d(${x}px,${y}px,0) scale(${scale})`;
     },
   };
 }

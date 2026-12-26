@@ -322,9 +322,16 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       if (progressBar?.getAttribute("aria-valuenow") !== value) progressBar?.setAttribute("aria-valuenow", value);
     };
     let lastTop = -1, lastBottom = -1, lastExposure = -1, lastShadow = -1;
+    // Keep the camera continuous without forcing inherited colour styles
+    // through every navbar descendant for sub-pixel differences in the mix.
+    const tone = (value: number) => Math.round(value * 80) / 80;
     const folio = folioScroll(folioPane, reduce, (index, progress, top, bottom, exposure, shadow) => {
       announce(index);
       paintProgress(progress);
+      top = tone(top);
+      bottom = tone(bottom);
+      exposure = tone(exposure);
+      shadow = tone(shadow);
       if (lastTop === top && lastBottom === bottom && lastExposure === exposure && lastShadow === shadow) return;
       lastTop = top;
       lastBottom = bottom;

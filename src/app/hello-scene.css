@@ -157,6 +157,9 @@
 
 /* Keep long text clear of the fixed navigation on short screens. */
 @media (max-height: 710px), (max-width: 767px) and (max-height: 815px) {
+  .journey[data-enhanced=true] :is([data-scene=hello], [data-scene=about]) .scene-body {
+    mask-image: linear-gradient(transparent, black 18px, black calc(100% - 18px), transparent);
+  }
   .journey[data-enhanced=true] .journey-panel[data-scene=hello] .scene-body {
     inset: 82px 0 94px;
   }

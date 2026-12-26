@@ -301,7 +301,7 @@
   .trail-entry h3.long-name { font-size: 7.4vw; }
   .journey .studies { display: block; padding-block: max(106px, 15svh) max(120px, 20svh); }
   .studies-intro { position: static; padding-top: 0; margin-bottom: 4svh; }
-  .journey .studies-intro h2 { font-size: min(10.4vw, 8svh); }
+  .journey .studies-intro h2 { font-size: min(9.2vw, 8svh); }
   .studies-intro br { display: none; }
   .studies-intro p { max-width: 45ch; margin-top: max(1.4em, 4.5vw); }
   .study-index article { padding: 3.5svh 0; }
@@ -356,6 +356,8 @@
   .works-end .print-stack { width: 24svh; }
 }
 @media (max-height: 630px) and (max-width: 639px), (max-height: 354px), (prefers-reduced-motion: reduce), (max-width: 339px) {
+  /* In the vertical gallery every card travels behind the controls. */
+  .site-nav[data-folio="3"]::before, .journey-dock[data-folio="3"]::before { opacity: 1; }
   .works { height: auto; }
   .works-stage, .works-track { position: static; display: grid; height: auto; width: 100%; justify-items: center; gap: 60px; }
   .works-stage { padding: 110px 0 140px; }

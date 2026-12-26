@@ -12,7 +12,7 @@ export default function Contact() {
         <HeroPortrait />
         <EyeTunnel />
         <div className="portrait-hero-content">
-          <h2 className="portrait-hero-name" id="post-heading">Mari <span>ngobrol.</span></h2>
+          <h2 className="portrait-hero-name" id="post-heading">Jangkau <span>saya</span></h2>
           <p className="portrait-hero-bio">
             Punya ide aplikasi, tawaran magang, atau ajakan kolaborasi? Ceritakan rencanamu lewat email atau LinkedIn.
           </p>
@@ -27,7 +27,6 @@ export default function Contact() {
               <a href={profile.instagram} target="_blank" rel="noreferrer" aria-label="Instagram Caesar"><InstagramIcon size={18} /></a>
             </div>
           </div>
-          <ContactCopy />
         </div>
       </div>
       <div className="contact-run" aria-hidden="true" />

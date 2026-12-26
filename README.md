@@ -1,19 +1,36 @@
-# Caesar Ferdiana Suwandi — Portfolio
+# Portofolio Caesar Ferdiana Suwandi
 
-Portofolio Caesar Ferdiana Suwandi dengan minat di cybersecurity, cloud, dan AI. Tampilan memakai panggung fullscreen, warna mineral, tekstur kanvas, dan kontrol taktil.
+Saya mahasiswa Informatika Universitas Diponegoro yang mendalami keamanan siber, cloud, dan AI. Di sini saya mengumpulkan projek yang saya bangun, pengalaman magang dan organisasi, serta catatan belajar saya.
 
-## Menjalankan
+Beranda mengikuti alur tujuh bab. Potret lukis di pembuka muncul kembali di bagian kontak. Di antaranya, galeri projek bergerak melewati hutan, jalur di peta kontur berakhir di bulan, lalu kamera kembali ke mata pada potret. Gerakan mengikuti guliran sehingga pengunjung bisa berhenti untuk membaca atau kembali ke bagian sebelumnya.
 
-Node.js 20.9 atau lebih baru:
+## Menjelajahi situs
 
-```bash
+| Tujuan | Isi |
+| --- | --- |
+| `/` | Perkenalan, CV, bidang minat, pendidikan, dan teknologi yang saya pakai |
+| `/#projects` | Galeri projek pilihan. Pilih sebuah projek untuk melihat pratinjau, fitur, dan teknologi yang digunakan |
+| `/projects` | Katalog SEAPEDIA, SINAUWU, DOCVIA, ULASJUJUR, dan HIMAOSE Web Portal, dengan filter kategori serta tautan demo dan kode jika tersedia |
+| `/#experience` dan `/experience` | Ringkasan pengalaman dan jurnal lengkap kegiatan magang serta organisasi |
+| `/#certifications` | Sertifikat dalam lima bidang, beserta penerbit dan tautan ke koleksi lengkap |
+| `/#contact` | Bagian **Jangkau saya** untuk membahas ide aplikasi, magang, atau kolaborasi lewat [email](mailto:ferdianacaesar@gmail.com) dan [LinkedIn](https://www.linkedin.com/in/caesarferdianasuwandi/) |
+
+Gulir dengan mouse atau usap layar untuk menjelajah. Gunakan menu untuk langsung menuju bab tertentu, atau panah di bawah untuk berpindah satu bab. Tombol **Esc** menutup pratinjau. Musik hanya dimuat setelah pengunjung menyalakannya. Situs mengikuti preferensi pengurangan gerakan pada perangkat.
+
+## Menjalankan secara lokal
+
+Gunakan Node.js 20.9 atau lebih baru dan npm. Dari direktori utama repositori, jalankan perintah berikut.
+
+```sh
 npm ci
 npm run dev
 ```
 
-Buka http://localhost:3000. Untuk pengujian produksi:
+Buka [localhost:3000](http://localhost:3000). Halaman kontak memakai tautan email langsung. Tombol salin alamat memerlukan akses papan klip melalui HTTPS atau localhost.
 
-```bash
+### Pemeriksaan dan build produksi
+
+```sh
 npm run lint
 npm run test:motion
 npm run test:puzzle
@@ -21,47 +38,24 @@ npm run build
 npm run start
 ```
 
-## Navigasi yang baru
+Uji gerak memeriksa batas transisi, arah guliran, dan perhitungan zoom. Saat memeriksa tampilan, coba juga gulir bolak-balik dari sertifikat ke kontak, buka pratinjau projek, lalu periksa menu pada layar kecil.
 
-- Desktop: scroll menghabiskan isi section terlebih dahulu. Gerakan berikutnya di ujung isi baru memindahkan satu section. Momentum trackpad tidak melompati beberapa section.
-- HP/tablet (lebar maksimal 1024px atau pointer utama coarse): scroll hanya untuk isi. Pindah section lewat panah kanan bawah atau menu.
-- Transisi iris, curtain dan arch berjalan 680ms, tanpa runway scroll panjang atau delay spring. Link menu yang melompati beberapa section langsung membuka tujuan.
-- Reduced motion: perpindahan instan dan dekorasi/ketikan diam. Tanpa JavaScript: semua isi tetap tersedia sebagai dokumen linear.
-- Menu pendek/landscape punya batas tinggi dan scroll sendiri. Fokus keyboard berpindah ke section setelah menu ditutup.
+## Struktur dan pembaruan konten
 
-## Konten dan visual
+Situs dibangun dengan Next.js App Router, React, dan TypeScript. Animasi menggunakan CSS, SVG, Canvas 2D, dan Framer Motion.
 
-- Data CV, profil, lima projek, skill, pengalaman dan sertifikasi: `src/data/portfolio.ts`.
-- Warna tiap bab: `src/data/journey.ts`.
-- Ikon tab browser: `src/app/icon.svg`, tulisan CFS krem di atas hijau tua, tanpa ketergantungan font. Fallback `favicon.ico` memuat ukuran 16/32/48/64px; ekspor ulang dengan `node scripts/generate-favicon.mjs` setelah mengedit SVG.
-- Pose transisi: `src/lib/scene-transition.ts`; regresinya: `scripts/check-scene-transitions.mjs`.
-- Hero menampilkan potret gouache dengan tatapan yang sudah menyatu dengan lukisannya. ImageGen memakai lukisan Caesar sebagai dasar dan foto studionya sebagai acuan mata. Hasilnya disimpan di `public/images/caesar-gouache-restored.webp`.
-- `HeroPortrait.tsx` memisahkan iris lukisan dari kelopak. Mata mengikuti kursor di desktop dan melirik ke kiri, kanan, lalu tengah secara berulang di layar sentuh. Kepala dan bahu bernapas saat diam. Partikel halus bergerak di sekitar potret. Gerak, perpindahan bab, visibilitas tab, dan reduced motion mengontrol animasi.
-- Tekstur panggung selain potret memakai SVG statis `public/images/canvas-weave.svg`.
-- Enam bab lainnya masing-masing punya enam objek dan tujuh partikel dengan bentuk/gerak berbeda: kawanan burung, orbit/node, prisma, waypoint, bintang dan pos/pesawat kertas. HP menampilkan empat objek + empat partikel. Hanya motif aktif yang berjalan; tombol Gerak, tab tersembunyi dan reduced motion menghentikannya. Tidak ada loop JavaScript untuk dekorasi.
-- Gerak objek/partikel dipercepat lagi sekitar 20% dari versi sebelumnya, tanpa menambah jumlah atau jarak lintasan. Kecepatan transisi antarbab tidak berubah.
-- `cursor-ink.css` memakai dua kursor SVG lokal bertema kain (`canvas-cursor.svg` dan `canvas-cursor-action.svg`) untuk pointer presisi di seluruh situs. Kursor teks dan kontrol asli tetap tersedia di formulir.
-- Header HP/tablet menempatkan musik dan hamburger dekat sisi kanan (12px atau safe-area perangkat), tetap bertarget sentuh 44px. Catalogue menyisakan inset tambahan untuk permukaan header.
-- About me memakai bahasa personal dan animasi ketik “Cybersecurity / Cloud / AI”. Teks lengkap tetap tersedia untuk pembaca layar.
-- Intro sekitar 3,9 detik, selesai otomatis tanpa tombol lewati, sekali per sesi. Anchor langsung, catalogue dan reduced motion melewatinya.
-- Preview projek memakai perspektif, tombol, keyboard dan swipe. Catalogue `/projects` dibuka di tab baru, dengan filter, detail, logo TechStack, status deployment sebenarnya, dan screenshot `object-fit:contain`.
-- Sertifikasi: pengantar tetap diam, daftar memiliki scroll tersendiri.
-- Stylesheet utama ada di `globals.css` dan `immersive.css`. Hero memakai `portrait-hero.css` dan About me memakai `hello-scene.css`.
-- Sistem visual: `DESIGN.md` + `.impeccable/design.json`.
+| Berkas | Fungsi |
+| --- | --- |
+| [src/app/page.tsx](src/app/page.tsx) | Urutan bab beranda |
+| [src/data/portfolio.ts](src/data/portfolio.ts) | Profil, tautan CV, projek, teknologi, pengalaman, dan sertifikat |
+| [src/data/journey.ts](src/data/journey.ts) | Nama dan palet warna setiap bab |
+| [src/components/SceneJourney.tsx](src/components/SceneJourney.tsx) | Navigasi, gerakan pembuka, dan indikator progres |
+| [src/lib/folio-scroll.ts](src/lib/folio-scroll.ts) dan [folio-passages.ts](src/lib/folio-passages.ts) | Pergerakan galeri serta transisi hutan, peta, dan bulan |
+| [src/lib/portrait-zoom.ts](src/lib/portrait-zoom.ts) | Titik fokus mata dan perpindahan dari terowongan ke potret |
+| [public/images/projects](public/images/projects) | Tangkapan layar dan logo projek |
 
-Tidak ada tambahan WebGL, video background, library scroll, atau dependency runtime baru.
+Untuk mengganti CV, simpan PDF di `public/` dan sesuaikan `profile.resume`. Untuk menambahkan gambar sertifikat, gunakan nama berkas yang sama dengan `id` sertifikat di `public/certificates/`, misalnya `google-ai.webp`. Format yang didukung ialah WebP, PNG, JPG, dan JPEG. Bangun ulang situs setelah mengubah aset.
 
-## Musik dan email
+## Kredit
 
-Musik lokal dari `public/music/3 Minute Timer with Relaxing Lofi Music.mp 3`: off saat awal, tanpa source/request sebelum opt-in, volume 18%, loop dan pause ketika tab tersembunyi. Tombol “Nyalakan musik” tetap ada; teks “Lofi untuk menemani” dihapus.
-
-FormSubmit mengirim ke ferdianacaesar@gmail.com setelah pemilik menyelesaikan aktivasi layanan. Tes memakai respons simulasi untuk sukses/gagal, tidak mengirim email sungguhan.
-
-## Audit dan referensi
-
-Audit terbaru: `.impeccable/audit-2026-10-21.md`. Rincian pengujian: `.impeccable/verification.md`.
-Observasi referensi: `.impeccable/motion-research.md`; referensi menjadi panduan, bukan sumber kode/aset yang disalin.
-
-Remotion, Framer External Agent, TasteSkill dan REA adalah alat pengembangan, bukan dependency website. Logo Devicon di `public/icons` mengikuti `LICENSE-devicon.txt`.
-
-Logo dekoratif memakai [React Icons](https://github.com/react-icons/react-icons) yang sudah terpasang: Simple Icons, Font Awesome 6 dan Remix Icon. SVG diimpor secara lokal, tanpa font ikon atau request CDN saat runtime; merek tetap milik pemiliknya dan tidak menyiratkan afiliasi.
+Latar profil memakai [*Wheat Field with Cypresses* karya Vincent van Gogh](https://www.metmuseum.org/art/collection/search/436535) dari koleksi The Metropolitan Museum of Art. Ikon teknologi memakai [React Icons](https://github.com/react-icons/react-icons) dan aset [Devicon](public/icons/LICENSE-devicon.txt). Merek dan logo tetap milik pemiliknya masing-masing.

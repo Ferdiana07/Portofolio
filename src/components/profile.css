@@ -96,7 +96,7 @@
   .provence::before {
     --wash: 61%;
     --edge: 92%;
-    background-size: 74px, auto, auto, auto 100%;
+    background-size: 74px, auto, auto, cover;
     background-position: center, center, center, 84% center;
   }
   .profile-intro h2 { font-size: min(11vw, 9svh); }

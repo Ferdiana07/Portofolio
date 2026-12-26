@@ -14,7 +14,7 @@
   }
   .journey[data-enhanced=true] :is(.trail, .studies, .postscript) { background: transparent; }
   .journey[data-enhanced=true] .trail { margin-bottom: 154svh; }
-  .journey[data-enhanced=true] .contact-hero { position: sticky; top: 0; }
+  .journey[data-enhanced=true] .contact-hero { position: sticky; top: 0; overflow: clip; }
   .journey[data-enhanced=true] .contact-run { height: 330svh; }
 }
 .landscape > * { position: absolute; }
@@ -65,8 +65,18 @@
 }
 .contact-hero .hero-dust { left: 2%; }
 .contact-hero .portrait-hero-content { width: 100%; }
-.contact-hero .portrait-hero-name { font-size: min(11.2vw, 17svh, 11rem); }
-.contact-hero .portrait-hero-name span { font-size: .55em; margin-top: .12em; }
+.contact-hero .portrait-hero-name {
+  font-size: min(6.25vw, 12svh, 6.8rem);
+  white-space: nowrap;
+  line-height: 1.1;
+}
+.contact-hero .portrait-hero-name span {
+  display: inline;
+  font-size: 1em;
+  line-height: inherit;
+}
+.contact-hero .portrait-closeup { transform-origin: 0 0; }
+.contact-hero[data-closeup] .portrait-closeup { will-change: transform; }
 .contact-hero .portrait-hero-bio {
   max-width: min(40ch, 36vw);
   margin-block: clamp(12px, 2.6svh, 30px) 4px;
@@ -109,27 +119,6 @@
   padding: 0;
 }
 .contact-hero button:is(:hover, :focus-visible) { color: var(--hero-cream); }
-.contact-stamp { position: absolute; right: 1%; bottom: 12%; }
-.contact-stamp button {
-  width: clamp(84px, 7.9vw, 123px);
-  background: #461b2966;
-  box-shadow: inset 0 1px 9px #2c0e1f77, 0 2px 10px #1e0a171f;
-}
-.stamp-ring {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: .9px;
-  rotate: 10deg;
-}
-.stamp-ring text {
-  font: 600 10px var(--font-geist), sans-serif;
-  letter-spacing: 1.7px;
-  stroke: none;
-  fill: currentColor;
-}
 .contact-hero [role=status]:not(:empty) {
   position: absolute;
   z-index: 1;
@@ -142,22 +131,21 @@
   white-space: nowrap;
   border-radius: 12px;
 }
-.contact-hero [role=status] a { text-decoration: underline; }
 @media (prefers-reduced-motion: no-preference) {
   .journey[data-active=contact][data-motion-paused=false] .contact-hero:not([data-zooming]) {
     & .hero-studio-light::before { animation: window-light 16s ease-in-out infinite alternate; }
-    & .stamp-ring { transition: rotate 620ms var(--ease); }
-    & .contact-stamp button:is(:hover, :focus-visible) .stamp-ring { rotate: -10deg; }
   }
   @keyframes window-light { to { transform: translateX(54%); } }
 }
+@media (min-width: 701px) and (max-aspect-ratio: 11/10) {
+  .contact-hero .hero-portrait { inset-inline-start: 24%; }
+  .contact-hero .portrait-hero-name { font-size: 5.6vw; }
+}
 @media (max-width: 700px) {
-  .dream-hero.contact-hero { padding-bottom: max(102px, 13svh); }
-  .contact-hero .portrait-hero-name { font-size: min(18.6vw, 9svh); }
+  .dream-hero.contact-hero { padding-bottom: max(108px, 15svh); }
+  .contact-hero .portrait-hero-name { font-size: min(14vw, 8svh); }
   .contact-hero .portrait-hero-bio { max-width: 42ch; margin-top: 12px; }
   .contact-hero .portrait-hero-actions { margin-top: 4px; }
-  .contact-stamp { top: 0; bottom: auto; }
-  .contact-stamp button { width: clamp(69px, 21vw, 92px); }
   .contact-hero .hero-portrait::after {
     background: linear-gradient(0deg, var(--hero-canvas), #361623cc 19%, transparent 44%),
       radial-gradient(ellipse 70% 63% at 50% 39%, transparent 33%, #60243a88 85%);
@@ -168,13 +156,11 @@
   .contact-hero .portrait-hero-actions { margin-top: 0; }
 }
 @media (max-height: 700px) and (max-width: 700px) {
-  .contact-hero .portrait-hero-name { font-size: min(14vw, 8svh); }
-  .contact-hero .hero-portrait { height: 48svh; }
+  .contact-hero .hero-portrait { height: 51svh; }
 }
 @media (max-height: 570px) and (min-width: 701px) {
   .dream-hero.contact-hero { padding-block: 65px 89px; }
-  .contact-hero .portrait-hero-name { font-size: 11svh; }
-  .contact-hero .portrait-hero-name span { display: inline; font-size: .85em; }
+  .contact-hero .portrait-hero-name { font-size: min(6.25vw, 10svh); }
   .contact-hero .portrait-hero-bio { max-width: 41vw; }
 }
 
@@ -295,7 +281,6 @@
   .firmament i:nth-child(odd) { display: none; }
   .firmament i:nth-child(6n) { width: 7px; height: 9px; }
   .firmament { mask-image: linear-gradient(90deg, #0007, #0003 45%, #000b); }
-  .journey .studies-intro h2 { font-size: min(9.5vw, 8svh); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .firmament i:nth-child(3n) {

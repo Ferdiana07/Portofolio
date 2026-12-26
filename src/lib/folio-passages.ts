@@ -159,7 +159,12 @@ export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
           map(read(1), ascent, ease(pos, offsets[1] - height * .76, offsets[1] + height * .08));
           night.style.opacity = String(nightMix(ascent));
         }
-        if (last < 0 || last > ends[1] || pos >= ends[1]) sky(ascent, read(2), returnTrip);
+        // Once nightfall covers the moon, leave all sky layers at rest.
+        // Including the previous position also handles jumps and reversals.
+        const nightEnd = ends[2] + (offsets[3] - ends[2]) * .56;
+        if (last < 0 || (Math.max(last, pos) >= ends[1] && Math.min(last, pos) <= nightEnd)) {
+          sky(ascent, read(2), returnTrip);
+        }
         contact.paint(returnTrip);
       }
       const moving = !snap;
