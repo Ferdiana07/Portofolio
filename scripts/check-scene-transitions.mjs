@@ -15,7 +15,7 @@ function loadSource(path) {
   return moduleRecord.exports;
 }
 
-const { atelier, descent, chapterBlend, eyeReveal, eyeScale, eyeTarget, eyeTravel, portraitSlice, railPose, sceneTransition, transitionKinds } = loadSource("../src/lib/scene-transition.ts");
+const { atelier, descent, chapterBlend, eyeReveal, eyeScale, eyeTarget, eyeTravel, portraitSlice, railPose, libraryPose, sceneTransition, transitionKinds } = loadSource("../src/lib/scene-transition.ts");
 const { railTarget } = loadSource("../src/lib/rail-travel.ts");
 let distance = 0;
 assert.ok(railTarget(0, 3000, 900, 4) < .2);
@@ -23,6 +23,17 @@ for (let i = 0; i < 30; i++) distance = railTarget(distance, 120, 900, 4);
 assert.equal(distance, 4);
 for (let i = 0; i < 30; i++) distance = railTarget(distance, -120, 900, 4);
 assert.equal(distance, 0);
+for (const value of Object.values(libraryPose(0))) assert.equal(value, 0);
+for (const value of Object.values(libraryPose(1))) assert.equal(value, 1);
+for (let i = 1; i <= 200; i++) {
+  const before = libraryPose((i - 1) / 200);
+  const after = libraryPose(i / 200);
+  for (const key of Object.keys(after)) {
+    assert.ok(after[key] >= before[key] && after[key] - before[key] < .04);
+  }
+  if (after.arrival > 0) assert.equal(after.twilight, 1);
+  if (after.text > 0) assert.equal(after.arrival, 1);
+}
 const count = 7;
 const pose = raw => sceneTransition(raw, count);
 const samples = Array.from({ length: 1201 }, (_, index) => index / 200);
@@ -153,16 +164,22 @@ for (const [width, height] of [[360, 640], [390, 844], [430, 932]]) {
 console.log("Motion checks passed: forward/reverse parity, boundaries, zoom and staged reveals.");
 
 assert.equal(atelier(0).exit, 0);
-assert.equal(atelier(1).gallery, 1);
+assert.ok(atelier(.79).flight < 1);
+assert.equal(atelier(.8).flight, 1);
 assert.equal(atelier(.48).near, 1);
+for (const key of ["title", "prints"]) {
+  assert.equal(atelier(.57)[key], 0);
+  assert.ok(atelier(.75)[key] > 0 && atelier(.75)[key] < 1);
+  assert.equal(atelier(1)[key], 1);
+}
 for (let step = 0; step <= 100; step++) {
   const t = step / 100;
   const layer = atelier(t);
   if (layer.wall > 0) assert.equal(layer.exit, 1);
   if (layer.light > 0) assert.equal(layer.wall, 1);
-  if (layer.gallery > 0) assert.equal(layer.wall, 1);
-  assert.ok(layer.gallery <= layer.light);
-  assert.ok(layer.prints <= layer.gallery);
-  assert.ok(layer.underline <= layer.gallery);
+  if (layer.flight === 1) {
+    assert.equal(layer.light, 1);
+    assert.equal(layer.near, 0);
+  }
   assert.ok(Object.values(layer).every(value => value >= 0 && value <= 1));
 }

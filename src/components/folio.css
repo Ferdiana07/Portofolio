@@ -55,7 +55,7 @@
 .folio a:not(.chapter-secondary):focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 
 /* Each new print enters from the right. */
-.works { height: calc(100svh + var(--run, 0px)); }
+.works { display: flow-root; }
 .works-stage {
   position: sticky;
   top: 0;
@@ -82,11 +82,39 @@
   position: absolute;
   left: 6%;
   width: 35%;
-  transform: translate3d(var(--shift,0px),-4%,0);
+  transform: translate3d(var(--shift,0px),-11%,0);
 }
-.works-laurel { width: clamp(80px, 8vw, 164px); display: block; aspect-ratio: 2.2; background: url(/images/laurel-small.webp) center / contain no-repeat; margin-bottom: 1.5svh; }
-.works-stroke { width: min(31vw, 48svh); margin: 1svh 0 -2svh; color: #a55135; }
-.journey .works-intro h2 { font-size: min(9vw, 14svh); line-height: 1.12; }
+.works-intro h2 > span { position: relative; display: inline-block; }
+.works-stroke {
+  position: absolute;
+  left: .6em;
+  right: .05em;
+  bottom: -.035em;
+  height: clamp(1px, .015em, 2px);
+  background: #904b34;
+  border-radius: 2px;
+  box-shadow: 0 1px #ffead493;
+}
+.works-stroke::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 0;
+  translate: 50% -50%;
+  width: clamp(4px, .055em, 7px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: inherit;
+}
+.journey .works-intro h2 {
+  font-size: min(9vw, 14svh);
+  line-height: 1.1;
+  font-weight: 850;
+  letter-spacing: -.058em;
+  color: #493027;
+  text-shadow: -.009em -.012em .005em #fff0d6, .009em .016em #91614e,
+    .022em .038em .035em #69372552, -.025em -.025em .055em #ffe4c8ac;
+}
 .works-intro p { max-width: min(28vw, 25em); margin: 4svh 0 0; }
 .works-track {
   position: absolute;
@@ -106,24 +134,26 @@
   font-size: clamp(.78rem, 1.08vw, 1.1rem);
   margin: 0 3px 11px;
 }
-.work-print h3 { font-weight: 850; font-size: 1.16em; letter-spacing: .005em; }
+.work-print h3 {
+  font-size: 1.14em;
+  font-weight: 850;
+  letter-spacing: .027em;
+  text-shadow: 0 1px #ffe1cb, 1px 2px 3px #75452e30;
+}
 .work-print header span { text-align: right; }
 .work-mount {
-  padding: clamp(7px, .8vw, 14px);
-  background: var(--chapter-ground) var(--canvas-weave) 0 0 / 74px;
-  border-radius: 20px;
-  box-shadow: 9px 12px 20px #622e1b38, -6px -6px 14px #fff1d77a, inset 1px 1px 1px #fff8ddc9;
-}
-.work-mount > div {
   position: relative;
   aspect-ratio: 5 / 3;
-  border-radius: 12px;
-  box-shadow: 0 0 0 1px #402a203b;
   overflow: hidden;
+  border-radius: clamp(7px, .75vw, 12px);
+  background: var(--chapter-ground);
+  border: 2px solid #fce1c7;
+  box-shadow: 0 0 0 1px #7548314d, -3px -3px 9px #fff2d874, 2px 3px 5px #512f202b, 0 14px 25px -12px #512f2066;
 }
 .work-print .work-caption {
   margin: 2.6svh 0 1.2svh;
-  font: 650 clamp(1.55rem, 2.4vw, 3rem)/1.06 var(--font-display), serif;
+  text-shadow: -1px -1px 1px #ffe6ca99, 1px 2px 2px #70412633;
+  font: 700 clamp(1.55rem, 2.4vw, 3rem)/1.09 var(--font-display), serif;
   letter-spacing: -.045em;
   text-wrap: balance;
 }
@@ -149,46 +179,46 @@
 .compass {
   width: min(23vw, 38svh, 380px);
   aspect-ratio: 1;
-  padding: 2%;
   margin: 5svh 0 0 3vw;
   border-radius: 50%;
-  background: var(--canvas-weave) center / 72px, linear-gradient(140deg,#315448,#1e352f);
-  box-shadow: -6px -7px 18px #baffe51c, 10px 14px 24px #0c201bb3, inset 2px 2px 2px #dbf2bf29;
-  color: var(--chapter-accent);
+  background: #6e4924 url(/images/journal-compass.webp) center / cover;
+  box-shadow: inset 0 0 0 1px #352414, 1px 3px #5a3922, 2px 6px 2px #241a10,
+    4px 9px 8px #05160ee6, 14px 24px 32px #041810ad, -7px -9px 25px #ecdcaa1c;
 }
-.compass svg {
-  width: 100%;
-  border-radius: inherit;
-  box-shadow: inset 4px 5px 12px #0b211dba,inset -3px -4px 8px #cbffee24;
-  font-family: var(--font-display), serif;
-}
-.compass-hand { filter: drop-shadow(2px 3px 2px #0a1914aa); }
+.compass svg { display: block; width: 100%; }
+.compass-hand { filter: drop-shadow(1.5px 2.5px 1.3px #210d00a8); }
 .trail-line {
+  --indent: clamp(34px, 4.2vw, 82px);
   position: relative;
-  padding: 3svh 0 3svh clamp(34px, 4.2vw, 82px);
+  padding: 3svh 0 3svh var(--indent);
 }
 .trail-line::before {
   content: "";
   position: absolute;
-  inset: 0 auto 0 -2px;
-  width: 4px;
-  background: #18322a;
-  box-shadow: 1px 1px 1px #bad2aa4f;
+  inset: 0 auto 0 -8px;
+  width: 16px;
+  background:
+    linear-gradient(90deg, transparent 6px, #071f19 7px 9px, #bdd2a958 10px, transparent 11px),
+    repeating-linear-gradient(#dcc28a88 0 1px, transparent 1px 40px) left / 100% 100%,
+    repeating-linear-gradient(#c5b78d55 0 1px, transparent 1px 8px) center / 8px 100% no-repeat;
   mask-image: linear-gradient(transparent, black 4%, black 92%, transparent);
 }
-.trail-line article { position: relative; margin-bottom: 16svh; max-width: 59ch; }
-.trail-period, .trail-line small { color: var(--chapter-accent); font-size: .9em; }
+.trail-line article { position: relative; margin-bottom: 14svh; max-width: 58ch; }
+.trail-period, .trail-line small { color: #e0c48b; font-size: .9em; }
 .trail-line small { display: block; margin-top: 1em; }
 .trail-line article::before {
   content: "";
   position: absolute;
-  top: .22em;
-  left: calc(-1 * clamp(34px, 4.2vw, 82px) - 9px);
-  width: 18px;
-  height: 18px;
+  top: .72em;
+  left: calc(-1 * var(--indent));
+  translate: -50% -50%;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
-  background: radial-gradient(at 38% 26%, #fff2c2, #dca866 66%, #845628);
-  box-shadow: 0 0 0 6px #213b32, 2px 3px 10px 6px #0c211b94;
+  background: radial-gradient(circle at 42% 36%, #fff1b4, #b68644 17%, #553417 26%, transparent 30%),
+    radial-gradient(circle, #142e27 48%, transparent 51%, transparent 59%, #231a0c 63%, transparent 69%),
+    conic-gradient(#bc8947, #ffe1a1, #6e5027, #c68f50, #ffecbd, #79562f, #bc8947);
+  box-shadow: 0 0 0 3px #213b32, -3px -3px 6px #b9d6a735, 3px 5px 7px #071912c7;
 }
 .trail-line h3, .studies h3 {
   font: 600 clamp(2.2rem, 3.6vw, 4.8rem)/1.08 var(--font-display), serif;
@@ -196,8 +226,25 @@
   letter-spacing: -.045em;
   margin: .32em 0;
 }
-.trail-line h4 { font-weight: 800; margin-bottom: 1em; }
-.trail-line h4 + p { color: #d6e1d4; }
+.journey .trail h2 {
+  font-weight: 550;
+  letter-spacing: -.045em;
+  text-shadow: 0 1px #655336, 1px 3px 3px #0d221ecc, -1px -1px #fff7d273;
+}
+.trail > header p, .trail-line small {
+  font: italic 1.15em/1.35 Georgia, "Times New Roman", serif;
+  color: #e6d2aa;
+}
+.trail-period { font-weight: 600; letter-spacing: .035em; }
+.trail-line h3 {
+  color: #f6ecd5;
+  font-weight: 500;
+  letter-spacing: -.028em;
+  line-height: 1.12;
+  text-shadow: 1px 2px 3px #081e18bf;
+}
+.trail-line h4 { font-weight: 700; margin-bottom: .9em; color: #eadab7; }
+.trail-line h4 + p { color: #d6e1d4; font-weight: 450; letter-spacing: .004em; line-height: 1.72; }
 
 /* The second blue canvas echoes the sky in the opening chapters. */
 .studies { padding: 16svh var(--gutter) 23svh; }
@@ -260,12 +307,10 @@
 @media (max-width: 960px), (max-aspect-ratio: 1/1) {
   .journey .folio { font-size: 1rem; }
   .works-stage { flex-direction: column; justify-content: center; align-items: start; gap: 2.7svh; padding-bottom: 3svh; }
-  .works-intro { position: relative; left: 0; width: 88vw; margin-inline: 6vw; transform: none; }
+  .works-intro { position: relative; left: 0; width: 88vw; margin-inline: 6vw; transform: translateY(-.8svh); }
   .journey .works-intro h2 { font-size: min(11.5vw, 8svh); white-space: nowrap; }
   .works-intro br { display: none; }
   .works-intro p { max-width: 40ch; margin-top: 1.8svh; font-size: clamp(.83rem, 1.85svh, 1rem); line-height: 1.42; }
-  .works-laurel { position: absolute; width: 12vw; top: 0; right: 2vw; margin: 0; transform: rotate(-14deg); }
-  .works-stroke { position: absolute; width: min(43vw, 28svh); left: min(35vw, 24svh); top: min(12vw, 8.3svh); margin: 0; }
   .works-stage { --print: min(86vw, 60svh); }
   .works-track { position: relative; left: calc((100vw - var(--print)) / 2); align-self: start; gap: 7vw; }
   .work-print, .works-end { width: var(--print); }
@@ -275,7 +320,7 @@
   .trail > header { position: relative; top: 0; margin-bottom: 8svh; }
   .trail > header p { font-size: .86em; }
   .journey .trail h2 { font-size: 11vw; }
-  .compass { position: absolute; margin: 0; top: -2svh; right: 0; width: 27vw; padding: 1.6vw; }
+  .compass { position: absolute; margin: 0; top: -2svh; right: 0; width: 27vw; }
   .trail-line article { margin-bottom: 10svh; }
   .trail-line h3 { font-size: clamp(1.8rem, 6.5vw, 3.2rem); }
   .trail-period, .trail-line small { font-size: .82em; }
@@ -300,7 +345,7 @@
 @media (max-height: 740px) and (max-width: 960px) {
   .works-stage { --print: min(86vw, 50svh); gap: 2.2svh; }
   .work-print p:last-child { font-size: .85rem; line-height: 1.42; }
-  .work-mount > div { aspect-ratio: 1.96; }
+  .work-mount { aspect-ratio: 1.96; }
   .work-mount .project-image { object-fit: cover; object-position: top; }
   .works-intro p { margin-top: 1.3svh; }
   .work-print .work-caption { font-size: 1.35rem; margin-block: 1.8svh 1svh; }
@@ -323,7 +368,7 @@
 @media (max-height: 630px) and (min-width: 640px), (min-width: 640px) and (max-width: 960px) and (max-height: 890px) {
   .works-stage { --print: 86vw; flex-direction: column; justify-content: center; align-items: start; gap: 3svh; }
   .works-intro { position: relative; left: 0; margin-inline: 7vw; transform: none; width: auto; }
-  .works-intro br, .works-laurel, .works-intro svg { display: none; }
+  .works-intro br { display: none; }
   .works-intro { display: flex; align-items: center; gap: 4vw; }
   .works-intro p { max-width: 39vw; margin: 0; font-size: clamp(.79rem, 2svh, 1rem); line-height: 1.35; }
   .journey .works-intro h2 { font-size: min(9svh, 5.3vw); }
@@ -349,7 +394,6 @@
   .works-stage, .works-track { position: static; display: grid; height: auto; width: 100%; justify-items: center; gap: 60px; }
   .works-stage { padding: 110px 0 140px; }
   .works-intro, .work-print, .works-end { position: static; transform: none; width: min(86vw, 680px); margin: 0; }
-  .works-laurel, .works-stroke { display: none; }
   .works-intro br { display: none; }
   .journey .works-intro h2 { font-size: min(11vw, 5rem); }
   .works-intro { display: block; }

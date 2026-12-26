@@ -1,4 +1,4 @@
-export const transitionKinds = ["iris", "descent", "atelier", "rail", "aperture", "sweep"] as const;
+export const transitionKinds = ["iris", "descent", "atelier", "rail", "library", "sweep"] as const;
 
 /** A pose depends only on position, never on the last scroll direction. */
 export function sceneTransition(position: number, count: number) {
@@ -19,13 +19,9 @@ export function sceneTransition(position: number, count: number) {
     // The portrait canvas and individual text layers own this transition.
     return { progress, from, to, mix, kind, clip, transform, baseTransform, origin };
   }
-  if (kind === "aperture") {
-    const inset = remaining * 50;
-    const radius = 12 + remaining * 24;
-    clip = `inset(${inset.toFixed(4)}% ${inset.toFixed(4)}% round ${radius.toFixed(4)}px)`;
-    transform = `scale(${(.95 + mix * .05).toFixed(5)}) rotate(${(alternate * remaining * .16).toFixed(4)}deg)`;
-    baseTransform = `scale(${(1 - mix * .016).toFixed(5)})`;
-    origin = `${alternate > 0 ? 47 : 53}% 50%`;
+  if (kind === "library") {
+    // The window and painted moon are measured by the scene camera.
+    origin = "0 0";
   } else {
     const edge = Math.min(100, mix * 108);
     const wave = Math.sin(Math.PI * mix) * 8;
@@ -42,6 +38,16 @@ export function sceneTransition(position: number, count: number) {
     origin = alternate > 0 ? "50% 100%" : "50% 0%";
   }
   return { progress, from, to, mix, kind, clip, transform, baseTransform: mix ? baseTransform : "none", origin };
+}
+
+export function libraryPose(progress: number) {
+  return {
+    approach: ramp(progress, 0, .52),
+    twilight: ramp(progress, .06, .39),
+    arrival: ramp(progress, .465, .665),
+    retreat: ramp(progress, .615, .98),
+    text: ramp(progress, .78, 1),
+  };
 }
 
 function ramp(value: number, start: number, end: number) {
@@ -125,9 +131,9 @@ export function atelier(mix: number) {
     exit: ramp(mix, 0, .31),
     wall: ramp(mix, .45, .51),
     light: ramp(mix, .52, .7),
-    gallery: ramp(mix, .59, .96),
-    underline: ramp(mix, .81, 1),
-    prints: ramp(mix, .65, 1),
+    title: ramp(mix, .57, .98),
+    prints: ramp(mix, .58, 1),
+    underline: ramp(mix, .76, 1),
     near,
     flight: ramp(mix, 0, .8),
   };

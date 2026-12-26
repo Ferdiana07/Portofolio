@@ -13,6 +13,7 @@ export function folioScroll(
   const [works, trail, studies] = sections;
   const passages = createPassages(pane, sections);
   const stage = works.querySelector<HTMLElement>(".works-stage")!;
+  const forest = works.querySelector<HTMLElement>(".forest-run")!;
   const track = works.querySelector<HTMLElement>(".works-track")!;
   const woods = [...stage.querySelectorAll<HTMLElement>(".woodline i")];
   let tiles: number[] = [];
@@ -68,7 +69,7 @@ export function folioScroll(
     const progress = next ? clamp((y - offsets[segment]) / (next - offsets[segment])) : 0;
     const inPassage = !reduce.matches && next && y > ends[segment];
     const pass = inPassage ? passages.paint(segment, y, ends[segment], next, dt) : null;
-    if (!pass) passages.clear();
+    if (!pass) passages.clear(segment === 1 && distance > 0 && !reduce.matches);
     const i = pass?.chapter ?? sectionAt(y + height * .45);
     onChapter(firstFolio + i, firstFolio + segment + progress,
       firstFolio + (pass?.chapter ?? sectionAt(y + 52)),
@@ -105,9 +106,9 @@ export function folioScroll(
     const turn = clamp((drift - offsets[1]) / Math.max(1, ends[1] - offsets[1]));
     if (turn !== lastTurn) {
       lastTurn = turn;
-      needle.style.transform = `rotate(${-37 + turn * 316}deg)`;
-      survey.style.transform = `rotate(${turn * 52}deg) scale(${1 + turn * .26})`;
-      thread.style.transform = `scaleY(${.06 + turn * .94})`;
+      needle.style.transform = `rotate(${-31 + turn * 106}deg)`;
+      survey.style.transform = `rotate(${turn * 14}deg) scale(${1 + turn * .1})`;
+      thread.style.transform = `translateY(${-94 * (1 - turn)}%)`;
     }
     const spin = clamp((drift - offsets[2]) / Math.max(1, ends[2] - offsets[2]));
     if (spin !== lastSpin) {
@@ -132,9 +133,11 @@ export function folioScroll(
     stops = centers.map(center => Math.max(0, Math.min(distance, Math.round(center - width / 2))));
     stops[0] = 0;
     stops[stops.length - 1] = distance;
-    works.style.setProperty("--run", distance ? distance + height * .32 + "px" : "0px");
+    works.toggleAttribute("data-forest", pinned);
+    works.style.setProperty("--run", distance ? distance + height * .14 + "px" : "0px");
     offsets = sections.map(section => section.offsetTop);
     ends = sections.map((section, i) => offsets[i] + section.offsetHeight - height);
+    ends[0] = pinned ? ends[0] - forest.offsetHeight : offsets[1];
     passages.measure(width, height);
     x = Math.min(distance, pane.scrollTop);
     if (distance) drawTrack();

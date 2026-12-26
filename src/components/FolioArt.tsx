@@ -72,9 +72,6 @@ const dial = Array.from({ length: 180 }, (_, i) => {
 export function Passages() {
   return (
     <div className="passages" aria-hidden="true">
-      <div className="oil-pass" hidden>
-        {Array.from({ length: 7 }, (_, i) => <i key={i} />)}
-      </div>
       <div className="eclipse-pass" hidden>
         <div className="night-ground" />
         <div className="sky-window">

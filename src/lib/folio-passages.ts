@@ -5,24 +5,27 @@ function ease(t: number, from: number, to: number) {
   return x * x * (3 - 2 * x);
 }
 
-// Both canvases are pinned to the same viewport across the intervening margin.
-// Their coordinates depend on actual scroll position, even while the paint
-// and the instrument ease towards it. No timeouts or wheel locks.
 export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
   const layers = [...pane.parentElement!.querySelectorAll<HTMLElement>(".passages > div")];
-  const brushes = [...layers[0].querySelectorAll("i")];
+  const stage = sections[0].querySelector<HTMLElement>(".works-stage")!;
+  const title = stage.querySelector<HTMLElement>(".works-intro")!;
+  const prints = stage.querySelector<HTMLElement>(".works-track")!;
+  const woods = stage.querySelector<HTMLElement>(".woodline")!;
+  const panorama = stage.querySelector<HTMLElement>(".forest-pass")!;
+  const sun = panorama.querySelector<HTMLElement>(".forest-sun")!;
+  const distantTrees = stage.querySelector<HTMLElement>(".forest-distance")!;
   const journal = sections[1];
   const header = journal.querySelector("header")!;
   const compass = header.querySelector<HTMLElement>(".compass")!;
   const backdrop = [...journal.querySelectorAll<HTMLElement>(".window-light, .trail-line, .journal-shade, header h2, header p")];
   const survey = header.querySelector<SVGElement>(".survey")!;
-  const night = layers[1].querySelector<HTMLElement>(".night-ground")!;
-  const sky = layers[1].querySelector<HTMLElement>(".sky-window")!;
+  const night = layers[0].querySelector<HTMLElement>(".night-ground")!;
+  const sky = layers[0].querySelector<HTMLElement>(".sky-window")!;
   const bezel = sky.querySelector<HTMLElement>(".brass-limb")!;
   const rings = sky.querySelector<HTMLElement>(".armillary")!;
-  const moon = layers[1].querySelector<HTMLElement>(".lunar-disk")!;
+  const moon = layers[0].querySelector<HTMLElement>(".lunar-disk")!;
   const destination = sections[2].querySelector<HTMLElement>(".study-sky .lunar-disk")!;
-  const fold = layers[2].querySelector<HTMLElement>("div")!;
+  const fold = layers[1].querySelector<HTMLElement>("div")!;
   const [signature, flourish] = sections[3].querySelectorAll<SVGPathElement>(".ink-signature path");
   const quill = sections[3].querySelector<HTMLElement>(".post-quill")!;
   const length = signature.getTotalLength();
@@ -32,25 +35,39 @@ export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
   let originX = 0, originY = 0, originScale = 1, pin = 0;
   let skySize = 0;
   let active = -1;
+  let zoomEnd = 1;
+  let forestParked = false;
   let position = 0;
 
   // Apply composited properties only to moving elements. Animated, inherited
   // variables on a section would invalidate every text node and SVG tick.
   const arrivals = [
-    [...journal.querySelectorAll<HTMLElement>(":scope > header, .trail-line")],
+    [],
     [...sections[2].querySelectorAll<HTMLElement>(":scope > :not(.observatory)")],
     [...sections[3].querySelectorAll<HTMLElement>(":scope > :not(.studio-daylight)")],
   ];
   function arrive(index: number, amount: number, rise: number) {
     for (const element of arrivals[index]) {
       element.style.translate = `0 ${rise}svh`;
-      if (index !== 0) element.style.opacity = String(amount);
+      element.style.opacity = String(amount);
     }
   }
 
-  function clear() {
+  function clear(parkForest = false) {
+    // Keep the last forest frame ready just above the journal. Touch scroll
+    // can reveal its bottom edge before the next animation frame runs.
+    if (parkForest && !forestParked) forest(1);
+    if (!parkForest && (forestParked || active === 0)) {
+      sun.style.removeProperty("--sun-disc");
+      for (const element of [title, prints, woods, panorama, distantTrees, sun]) {
+        element.style.removeProperty("translate");
+        element.style.removeProperty("opacity");
+        element.style.removeProperty("scale");
+      }
+    }
+    forestParked = parkForest;
     if (active < 0) return;
-    layers[active].hidden = true;
+    if (active > 0) layers[active - 1].hidden = true;
     for (const section of [sections[active], sections[active + 1]]) {
       for (const name of ["transform", "clip-path", "opacity", "pointer-events", "visibility"]) {
         section.style.removeProperty(name);
@@ -77,15 +94,27 @@ export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
     active = -1;
   }
 
-  function oil(t: number, next: HTMLElement) {
-    next.style.opacity = String(ease(t, .41, .54));
-    const landing = ease(t, .56, 1);
-    arrive(0, 1, (1 - landing) * 12);
-    brushes.forEach((brush, i) => {
-      const delay = i * .032;
-      const x = -112 * (1 - ease(t, delay, delay + .26)) + 112 * ease(t, .52 + delay, .80 + delay);
-      brush.style.transform = `translate3d(${x}%,0,0) scaleY(${i % 2 ? -1 : 1})`;
-    });
+  function forest(progress: number) {
+    // Finish the approach exactly when the sticky stage releases.
+    const t = clamp(progress / zoomEnd);
+    // Compose vertical travel with the gallery's horizontal transform.
+    title.style.translate = `0 ${-62 * ease(t, 0, .74)}svh`;
+    title.style.opacity = String(1 - ease(t, .09, .59));
+    prints.style.translate = `0 ${-85 * ease(t, 0, .86)}svh`;
+    prints.style.opacity = String(1 - ease(t, .17, .72));
+
+    const zoom = ease(t, 0, 1);
+    woods.style.scale = String(1 + 1.85 * zoom);
+    // Crossfade across the whole zoom, with less vertical travel at depth.
+    woods.style.opacity = String(.78 * (1 - ease(t, .1, 1)));
+    panorama.style.opacity = String(zoom);
+    panorama.style.translate = `0 ${44 * (1 - zoom)}%`;
+    panorama.style.scale = String(1 + .2 * zoom);
+    distantTrees.style.translate = `0 ${6 + 13 * zoom}%`;
+    // The halo shows through the haze before the disc becomes distinct.
+    sun.style.translate = `0 ${-9 * (1 - zoom)}svh`;
+    sun.style.opacity = String(.88 * ease(t, .07, .88));
+    sun.style.setProperty("--sun-disc", String(ease(t, .31, 1)));
   }
 
   function eclipse(t: number, next: HTMLElement) {
@@ -101,7 +130,7 @@ export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
     compass.style.opacity = String(1 - ease(t, .40, .48));
     const ink = 1 - ease(t, .01, .28);
     for (const element of backdrop) element.style.opacity = String(ink);
-    survey.style.opacity = String(.21 * ink);
+    survey.style.opacity = String(.15 * ink);
 
     // Both brass rims share the same centre and diameter through the handoff.
     sky.style.transform = `translate(-50%, -50%) translate3d(${dx - originX}px,${dy - originY}px,0) scale(${scale})`;
@@ -154,10 +183,12 @@ export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
     header.style.top = pin + "px";
   }
 
-  const draw = [oil, eclipse, paper];
+  const draw = [forest, eclipse, paper];
   return {
     clear,
     measure(width: number, height: number) {
+      const travel = sections[0].querySelector<HTMLElement>(".forest-run")!.offsetHeight;
+      zoomEnd = travel ? travel / (travel + height) : 1;
       aspect = width / height;
       // Read geometry only on resize, never in the scroll loop. A sticky
       // heading can already be clamped by the bottom padding on short screens.
@@ -187,15 +218,19 @@ export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
         clear();
         active = index;
         if (active === 1) pinJournal();
-        layers[index].hidden = false;
+        if (index > 0) layers[index - 1].hidden = false;
         position = target < .16 ? 0 : target > .84 ? 1 : target;
       }
       position += (target - position) * (1 - Math.exp(-dt / 88));
       if (Math.abs(target - position) < .0005) position = target;
       const from = sections[index];
       const to = sections[index + 1];
-      from.style.transform = `translate3d(0,${y - start}px,0)`;
-      to.style.transform = `translate3d(0,${y - end}px,0)`;
+      // The forest uses native sticky positioning. Only the two instrument
+      // passages need to hold both canvases still across a scroll gap.
+      if (index !== 0) {
+        from.style.transform = `translate3d(0,${y - start}px,0)`;
+        to.style.transform = `translate3d(0,${y - end}px,0)`;
+      }
       from.style.pointerEvents = position > .12 ? "none" : "";
       to.style.pointerEvents = position < .84 ? "none" : "";
       draw[index](position, to);

@@ -41,7 +41,7 @@ export function Swallows() {
 }
 
 // Stable phases keep the same gust in view when the user changes profile tabs.
-const leaves = Array.from({ length: 88 }, (_, i) => {
+const leaves = Array.from({ length: 74 }, (_, i) => {
   const duration = 16 + (i * 7) % 15;
   const phase = (i * .618034) % 1;
   return {

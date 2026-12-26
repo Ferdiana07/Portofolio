@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Maximize2, X } from "lucide-react";
+import { ArrowUpRight, X } from "lucide-react";
 import { projects, type ProjectItem } from "@/data/portfolio";
 import ProjectArtwork from "./ProjectArtwork";
 import { StudioLight } from "./FolioArt";
@@ -21,6 +21,7 @@ function PrintDetail({ project, dismiss }: { project: ProjectItem; dismiss: () =
           <X size={21} />
         </button>
         <div className="print-visual">
+          <span className="print-number">Projek {String(projects.indexOf(project) + 1).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}</span>
           <div><ProjectArtwork project={project} /></div>
           <p>{project.tagline}</p>
         </div>
@@ -33,9 +34,9 @@ function PrintDetail({ project, dismiss }: { project: ProjectItem; dismiss: () =
             {project.source && <a href={project.source} target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={16} /></a>}
           </div>
           <h4>Teknologi</h4>
-          <p>{project.stack.join(" · ")}</p>
+          <ul className="print-tech">{project.stack.map(tool => <li key={tool}>{tool}</li>)}</ul>
           <h4>Fitur utama</h4>
-          <ul>{project.features.map(feature => <li key={feature}>{feature}</li>)}</ul>
+          <ol>{project.features.map(feature => <li key={feature}>{feature}</li>)}</ol>
         </div>
       </div>
     </dialog>
@@ -49,13 +50,15 @@ export default function ProjectPreview() {
       <div className="works-stage">
         <StudioLight />
         <div className="woodline" aria-hidden="true"><i /><i /></div>
+        <div className="forest-pass" aria-hidden="true">
+          <div className="forest-sun" />
+          <div className="forest-distance" />
+          <div className="forest-ridge" />
+        </div>
         <header className="works-intro">
-          <span className="works-laurel" aria-hidden="true" />
-          <h2 id="works-heading">Projek <br/>pilihan.</h2>
-          <svg className="works-stroke" viewBox="0 0 404 27" preserveAspectRatio="none" aria-hidden="true">
-            <path fill="currentColor" d="M1 21Q177 -8 404 9L375 11L388 15Q233 9 37 23L61 19Z" />
-            <path stroke="currentColor" strokeWidth="1.5" fill="none" d="M12 24Q165 1 395 14M29 14Q193 -7 366 7" />
-          </svg>
+          <h2 id="works-heading">
+            Projek <br /><span>pilihan.<span className="works-stroke" aria-hidden="true" /></span>
+          </h2>
           <p>Dari pasar hasil laut sampai teman belajar. Ini cara saya mencoba ide lewat kode.</p>
         </header>
         <div className="works-track">
@@ -65,12 +68,15 @@ export default function ProjectPreview() {
                 <h3>
                   <button type="button" aria-haspopup="dialog" aria-label={`Lihat detail ${project.title}`}
                     onClick={() => select(project)}>
-                    {project.title} <Maximize2 size={15} aria-hidden="true" />
+                    {project.title}
                   </button>
                 </h3>
                 <span>{project.category}</span>
               </header>
-              <div className="work-mount"><div><ProjectArtwork project={project} /></div></div>
+              <div className="work-mount">
+                <ProjectArtwork project={project} />
+                <span className="work-invite" aria-hidden="true">Lihat detail <ArrowUpRight size={16} /></span>
+              </div>
               <p className="work-caption">{project.tagline}</p>
               <p>{project.description}</p>
             </article>
@@ -86,6 +92,7 @@ export default function ProjectPreview() {
           </div>
         </div>
       </div>
+      <div className="forest-run" aria-hidden="true" />
       {selected && <PrintDetail project={selected} dismiss={() => select(undefined)} />}
     </section>
   );

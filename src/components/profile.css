@@ -210,7 +210,7 @@
     mask-image: linear-gradient(transparent 6%, black 15% 81%, transparent 93%),
       linear-gradient(90deg, black, #0009 12% 75%, black 94%);
   }
-  .olive-leaves i:nth-child(n+53) { display: none; }
+  .olive-leaves i:nth-child(n+45) { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .journey[data-active=about][data-motion-paused=false]:not([data-hidden=true]) .olive-leaves i {

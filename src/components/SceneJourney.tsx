@@ -306,12 +306,12 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       height: (i * 47 % 100), depth: .35 + (i * 73 % 100) / 100,
     }));
     const galleryTitle = folioPane.querySelector<HTMLElement>(".works-intro")!;
-    const stroke = galleryTitle.querySelector<SVGElement>(".works-stroke")!;
-    const prints = [...folioPane.querySelectorAll<HTMLElement>(".work-print")];
+    const galleryTrack = folioPane.querySelector<HTMLElement>(".works-track")!;
+    const stroke = galleryTitle.querySelector<HTMLSpanElement>(".works-stroke")!;
     let flying = false;
     const paintAtelier = (mix: number, layer: ReturnType<typeof atelier>) => {
       flying = mix > 0;
-      const { exit, near, flight, gallery } = layer;
+      const { exit, near, flight } = layer;
       bodies[2].style.opacity = mix ? String(1 - exit) : "";
       bodies[2].style.translate = mix ? `0 ${-exit * 10}vh` : "";
       leaves.style.opacity = mix ? String(1 - exit) : "";
@@ -333,14 +333,12 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
         leaf.style.transform = `translate(-50%,-50%) translate3d(${(.55 - flight) * 154}vw,${-turn * 15}vh,0) rotate(${flight * 150 - 106}deg) scale(${scale},${scale * (1 - .6 * turn ** 2)})`;
       }
       folioPane.style.opacity = mix ? String(layer.light) : "";
-      // The ground settles before the galleryTitle slides in from beyond the left edge.
-      galleryTitle.style.translate = mix ? `calc(${-105 * (1 - gallery)}% - ${9 * (1 - gallery)}vw) 0` : "";
-      stroke.style.clipPath = mix ? `inset(0 ${100 * (1 - layer.underline)}% 0 0)` : "";
-      prints.forEach((print, i) => {
-        const lift = 1 - stagger(layer.prints, i, prints.length);
-        print.style.translate = mix ? `${lift * 10}vw ${lift * 5}vh` : "";
-        print.style.opacity = mix ? String(1 - lift) : "";
-      });
+      // Translate independently from the horizontal scroll transform. Both
+      // entrances follow the same reversible camera as the departing leaves.
+      const left = 1 - layer.title;
+      galleryTitle.style.translate = mix ? `calc(${-100 * left}% - ${9 * left}vw) 0` : "";
+      galleryTrack.style.translate = mix ? `0 ${88 * (1 - layer.prints)}svh` : "";
+      stroke.style.scale = mix ? `${layer.underline} 1` : "";
     };
     let lastTickCount = -1;
     const paintProgress = (position: number) => {
@@ -449,7 +447,7 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
         bodies[target].scrollTop = 0;
       }
       const direct = instant || reduce.matches || chapter > firstFolio || Math.abs(target - origin) > 1;
-      folioPane.toggleAttribute("data-arrival", direct && chapter === firstFolio && origin < 2.01);
+      folioPane.toggleAttribute("data-arrival", direct && chapter === firstFolio && origin <= 2);
       goal = target;
       busy = !direct && Math.abs(camera.get() - target) > .00001;
       root.dataset.transitioning = String(busy);
@@ -524,7 +522,7 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       const delta = scrub - camera.get();
       const dt = Math.min(64, Math.max(1, time - lastTick));
       lastTick = time;
-      if (Math.abs(delta) < (boundaryStart === 0 ? .0004 : .003)) {
+      if (Math.abs(delta) < (boundaryStart === 1 ? .003 : .0004)) {
         camera.set(scrub);
         if (Number.isInteger(scrub)) {
           consumedGesture = true;
@@ -545,7 +543,7 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
         go(next, false, false, false, true);
       }
       if (scrub === undefined) return false;
-      const distance = boundaryStart === 2 ? travel * .65 : boundaryStart === 1 ? travel * .58 : travel;
+      const distance = boundaryStart === 2 ? travel * .8 : boundaryStart === 1 ? travel * .58 : travel;
       scrub = boundaryStart + eyeTarget(scrub - boundaryStart, delta, distance);
       goal = Math.round(scrub);
       if (!scrubFrame) {
@@ -687,6 +685,7 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       window.removeEventListener("resize", resizeEye);
       window.removeEventListener("hashchange", followHash);
       window.removeEventListener("popstate", followHash);
+      folioPane.removeAttribute("data-arrival");
       delete document.documentElement.dataset.journey;
       chrome.forEach(element => {
         delete element.dataset.folio;
