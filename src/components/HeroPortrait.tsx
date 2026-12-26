@@ -1,12 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useId, useRef, type CSSProperties } from "react";
 
 const painting = "/images/caesar-gouache-restored.webp";
 
 // Keep the canvas still. The head is a cropped layer and only the eye strip uses SVG.
 function PaintedPortrait({ artRef }: { artRef: React.RefObject<HTMLDivElement | null> }) {
+  const id = useId();
   return (
     <div className="portrait-paint" ref={artRef} style={{ "--portrait-source": `url(${painting})` } as CSSProperties}>
       <Image src={painting} width={1679} height={937} unoptimized loading="eager" fetchPriority="high"
@@ -14,59 +15,59 @@ function PaintedPortrait({ artRef }: { artRef: React.RefObject<HTMLDivElement | 
       <div className="portrait-head" aria-hidden="true">
         <svg viewBox="730 315 220 45" className="portrait-lids">
           {/* The openings and corners are fixed in the 1679 ? 937 painting. */}
-          <clipPath id="portrait-lids">
+          <clipPath id={`${id}-lids`}>
             <path d="M743 341 Q769 317 797 344 C778 344 767 350 743 341Z" />
             <path d="M877 344 Q904 319 933 341 C913 350 897 348 877 344Z" />
           </clipPath>
-          <linearGradient id="portrait-white" x1="0" y1="0" x2="1" y2="0">
+          <linearGradient id={`${id}-white`} x1="0" y1="0" x2="1" y2="0">
             <stop stopColor="#896455" stopOpacity="0" />
             <stop offset=".21" stopColor="#b69686" />
             <stop offset=".49" stopColor="#c4a695" />
             <stop offset=".79" stopColor="#a48979" />
             <stop offset="1" stopColor="#794a38" stopOpacity="0" />
           </linearGradient>
-          <linearGradient id="portrait-eye-shade" gradientUnits="userSpaceOnUse" x1="0" y1="329" x2="0" y2="348">
+          <linearGradient id={`${id}-eye-shade`} gradientUnits="userSpaceOnUse" x1="0" y1="329" x2="0" y2="348">
             <stop stopColor="#281613" stopOpacity=".85" />
             <stop offset=".56" stopColor="#40211d" stopOpacity=".12" />
             <stop offset=".79" stopColor="#42241c" stopOpacity=".03" />
             <stop offset="1" stopColor="#502b20" stopOpacity=".38" />
           </linearGradient>
-          <radialGradient id="portrait-iris-edge">
+          <radialGradient id={`${id}-iris-edge`}>
             <stop offset=".88" stopColor="white" />
             <stop offset="1" stopColor="white" stopOpacity="0" />
           </radialGradient>
-          <mask id="portrait-irises" maskUnits="userSpaceOnUse" x="750" y="318" width="175" height="34">
-            <ellipse cx="767.4" cy="334" rx="13.65" ry="12.9" fill="url(#portrait-iris-edge)" />
-            <ellipse cx="907" cy="335" rx="13.8" ry="12.9" fill="url(#portrait-iris-edge)" />
+          <mask id={`${id}-irises`} maskUnits="userSpaceOnUse" x="750" y="318" width="175" height="34">
+            <ellipse cx="767.4" cy="334" rx="13.65" ry="12.9" fill={`url(#${id}-iris-edge)`} />
+            <ellipse cx="907" cy="335" rx="13.8" ry="12.9" fill={`url(#${id}-iris-edge)`} />
           </mask>
-          <radialGradient id="portrait-pupil">
+          <radialGradient id={`${id}-pupil`}>
             <stop stopColor="#130d0b" stopOpacity=".82" />
             <stop offset=".6" stopColor="#1a100e" stopOpacity=".62" />
             <stop offset="1" stopColor="#291815" stopOpacity="0" />
           </radialGradient>
-          <clipPath id="portrait-upper-lids">
+          <clipPath id={`${id}-upper-lids`}>
             <path d="M736 311H803V343 Q770 353 736 341Z M872 311H938V341 Q910 355 872 345Z" />
           </clipPath>
-          <linearGradient id="portrait-lid-shadow" gradientUnits="userSpaceOnUse" x1="0" y1="329" x2="0" y2="347">
+          <linearGradient id={`${id}-lid-shadow`} gradientUnits="userSpaceOnUse" x1="0" y1="329" x2="0" y2="347">
             <stop stopColor="#351e18" stopOpacity=".7" />
             <stop offset=".62" stopColor="#763824" stopOpacity=".1" />
             <stop offset="1" stopColor="#351e18" stopOpacity=".54" />
           </linearGradient>
-          <g clipPath="url(#portrait-lids)">
-            <rect x="743" y="326" width="54" height="24" fill="url(#portrait-white)" />
-            <rect x="877" y="326" width="56" height="24" fill="url(#portrait-white)" />
+          <g clipPath={`url(#${id}-lids)`}>
+            <rect x="743" y="326" width="54" height="24" fill={`url(#${id}-white)`} />
+            <rect x="877" y="326" width="56" height="24" fill={`url(#${id}-white)`} />
             <rect x="877" y="326" width="56" height="24" fill="#331f24" opacity=".28" />
             <g className="portrait-gaze">
-              <image href={painting} width="1679" height="937" mask="url(#portrait-irises)" />
-              <ellipse cx="767.4" cy="336" rx="7" ry="6.7" fill="url(#portrait-pupil)" />
-              <ellipse cx="907" cy="337" rx="7" ry="6.7" fill="url(#portrait-pupil)" />
+              <image href={painting} width="1679" height="937" mask={`url(#${id}-irises)`} />
+              <ellipse cx="767.4" cy="336" rx="7" ry="6.7" fill={`url(#${id}-pupil)`} />
+              <ellipse cx="907" cy="337" rx="7" ry="6.7" fill={`url(#${id}-pupil)`} />
             </g>
-            <rect x="730" y="326" width="220" height="24" fill="url(#portrait-eye-shade)" />
+            <rect x="730" y="326" width="220" height="24" fill={`url(#${id}-eye-shade)`} />
             {/* The skin below each eye supplies the lids without copying eyebrow hairs. */}
             <g className="portrait-blink">
-              <g clipPath="url(#portrait-upper-lids)">
+              <g clipPath={`url(#${id}-upper-lids)`}>
                 <image href={painting} y="-24" width="1679" height="937" />
-                <rect x="730" y="315" width="220" height="45" fill="url(#portrait-lid-shadow)" />
+                <rect x="730" y="315" width="220" height="45" fill={`url(#${id}-lid-shadow)`} />
               </g>
               <path d="M736 340 Q770 352 803 342 M872 344 Q910 354 938 340"
                 fill="none" stroke="#381d19" strokeWidth="2.4" strokeOpacity=".85" />
@@ -83,11 +84,12 @@ export default function HeroPortrait() {
 
   useEffect(() => {
     const art = artRef.current;
-    const hero = art?.closest<HTMLElement>("#top");
+    const hero = art?.closest<HTMLElement>(".dream-hero");
     const head = art?.querySelector<HTMLElement>(".portrait-head");
     const gaze = head?.querySelector<SVGGElement>(".portrait-gaze");
     if (!hero || !art || !head || !gaze) return;
 
+    const section = hero.closest<HTMLElement>("section")!;
     const journey = hero.closest<HTMLElement>(".journey");
     const motion = matchMedia("(prefers-reduced-motion: no-preference)");
     const noHover = matchMedia("(hover: none), (pointer: coarse)");
@@ -183,7 +185,7 @@ export default function HeroPortrait() {
       const enabled = motion.matches
         && !document.hidden
         && document.documentElement.dataset.intro !== "playing"
-        && (!journey || (journey.dataset.active === "top"
+        && (!journey || (journey.dataset.active === section.id && !hero.hasAttribute("data-zooming")
           && journey.dataset.motionPaused !== "true"
           && journey.dataset.transitioning !== "true"));
       if (active === enabled) return;
@@ -217,6 +219,7 @@ export default function HeroPortrait() {
     };
     const invalidateBounds = () => { bounds = undefined; };
     const observer = new MutationObserver(sync);
+    observer.observe(hero, { attributes: true, attributeFilter: ["data-zooming"] });
     if (journey) observer.observe(journey, {
       attributes: true,
       attributeFilter: ["data-active", "data-motion-paused", "data-transitioning"],

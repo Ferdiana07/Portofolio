@@ -5,13 +5,15 @@ import { animate, useMotionValue } from "framer-motion";
 import { ArrowDown, ArrowLeft, ArrowRight } from "lucide-react";
 import { chapters } from "@/data/journey";
 import { CloudPass, OliveLeaves, Swallows } from "./ProfileSky";
+import { drawCloseup } from "@/lib/portrait-zoom";
+import EyeTunnel from "./EyeTunnel";
 import SceneAtmosphere from "./SceneAtmosphere";
 import "./atelier.css";
 import "./folio.css";
 import "./folio-motion.css";
 import "./folio-landscape.css";
 import { firstFolio, folioScroll } from "@/lib/folio-scroll";
-import { atelier, descent, chapterBlend, eyeReveal, eyeScale, eyeTarget, eyeTravel, portraitSlice, sceneTransition, transitionKinds } from "@/lib/scene-transition";
+import { atelier, descent, chapterBlend, eyeReveal, eyeScale, eyeTarget, eyeTravel, sceneTransition, transitionKinds } from "@/lib/scene-transition";
 
 const rulerTicks = Array.from({ length: 61 }, (_, i) => `M${i * 1000 / 60} ${i % 5 === 0 ? 1 : 8}V${i % 5 === 0 ? 23 : 19}`).join(" ");
 
@@ -133,10 +135,10 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
         panel.setAttribute("aria-hidden", String(!selected));
       });
     };
-    const studio = root.querySelector<HTMLElement>(".hero-studio")!;
-    const pupil = root.querySelector<SVGEllipseElement>(".portrait-gaze ellipse");
+    const studio = panels[0].querySelector<HTMLElement>(".hero-studio")!;
+    const pupil = studio.querySelector<SVGEllipseElement>(".portrait-gaze ellipse");
     const mobilePortrait = matchMedia("(max-width: 700px)");
-    const copy = root.querySelector<HTMLElement>(".portrait-hero-content");
+    const copy = panels[0].querySelector<HTMLElement>(".portrait-hero-content");
     const heading = root.querySelector<HTMLElement>(".hello-heading")!;
     const ink = root.querySelector<SVGPathElement>(".hello-ink")!;
     const words = root.querySelectorAll<HTMLElement>(".hello-word");
@@ -146,12 +148,12 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
     const choices = [...root.querySelectorAll<HTMLElement>(".hello-topics label")];
     const story = root.querySelector<HTMLElement>(".hello-story")!;
     const details = root.querySelector<HTMLElement>(".hello-details");
-    const tunnel = root.querySelector<HTMLElement>(".eye-tunnel");
+    const tunnel = frame.querySelector<HTMLElement>(":scope > .eye-tunnel");
     const letters = [...root.querySelectorAll<HTMLElement>(".hello-letter")];
     let scrub: number | undefined;
     let scrubFrame = 0;
     const painting = studio.querySelector<HTMLImageElement>(".portrait-paint > img")!;
-    const closeup = root.querySelector<HTMLCanvasElement>(".portrait-closeup")!;
+    const closeup = panels[0].querySelector<HTMLCanvasElement>(".portrait-closeup")!;
     const context = closeup.getContext("2d");
     const resetPortrait = () => {
       closeup.style.removeProperty("opacity");
@@ -190,7 +192,7 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
     let eye: ReturnType<typeof measureEye> | undefined;
     const drawPortrait = (mix: number, reveal: ReturnType<typeof eyeReveal>) => {
       if (!eye) return;
-      const { x, y, dx, dy, width, height, left, top, art } = eye;
+      const { x, y, dx, dy } = eye;
       const scale = eyeScale(mix);
       const tx = dx * reveal.center;
       const ty = dy * reveal.center;
@@ -210,39 +212,7 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
         closeup.style.opacity = String(Math.min(1, mix / .018));
         studio.style.opacity = String(Math.max(0, 1 - mix / .018));
       }
-      const horizontal = portraitSlice((left - x) * scale + x + tx, art.width * scale, width, painting.naturalWidth);
-      const vertical = portraitSlice((top - y) * scale + y + ty, art.height * scale, height, painting.naturalHeight);
-      context.save();
-      context.scale(closeup.width / width, closeup.height / height);
-      context.clearRect(0, 0, width, height);
-      context.drawImage(painting,
-        horizontal.source, vertical.source, horizontal.sourceLength, vertical.sourceLength,
-        horizontal.start, vertical.start, horizontal.length, vertical.length);
-      if (reveal.closeup < 1 || (eye.mobile && mix < .17)) {
-        // Recreate the painting's feathered edges in screen space.
-        const { bounds } = eye;
-        const l = (bounds.left - x) * scale + x + tx;
-        const t = (bounds.top - y) * scale + y + ty;
-        const w = bounds.width * scale;
-        const h = bounds.height * scale;
-        const fade = `rgba(0,0,0,${reveal.closeup})`;
-        context.globalCompositeOperation = "destination-in";
-        const mask = context.createLinearGradient(0, t, 0, t + h);
-        mask.addColorStop(0, eye.mobile ? "transparent" : fade);
-        mask.addColorStop(eye.mobile ? .11 : .1, "black");
-        mask.addColorStop(.7, "black");
-        mask.addColorStop(1, eye.mobile ? "transparent" : fade);
-        context.fillStyle = mask;
-        context.fillRect(0, 0, width, height);
-        if (bounds.left > 0) {
-          const side = context.createLinearGradient(l, 0, l + w * .27, 0);
-          side.addColorStop(0, fade);
-          side.addColorStop(1, "black");
-          context.fillStyle = side;
-          context.fillRect(0, 0, width, height);
-        }
-      }
-      context.restore();
+      drawCloseup(context, painting, eye, mix, reveal);
     };
     // Derive every pose from the camera so reversing never restarts an animation.
     const stagger = (amount: number, index: number, count: number) =>
@@ -351,13 +321,15 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       const value = String(Math.round(progress * 100));
       if (progressBar?.getAttribute("aria-valuenow") !== value) progressBar?.setAttribute("aria-valuenow", value);
     };
-    let lastTop = -1, lastBottom = -1;
-    const folio = folioScroll(folioPane, reduce, (index, progress, top, bottom) => {
+    let lastTop = -1, lastBottom = -1, lastExposure = -1, lastShadow = -1;
+    const folio = folioScroll(folioPane, reduce, (index, progress, top, bottom, exposure, shadow) => {
       announce(index);
       paintProgress(progress);
-      if (lastTop === top && lastBottom === bottom) return;
+      if (lastTop === top && lastBottom === bottom && lastExposure === exposure && lastShadow === shadow) return;
       lastTop = top;
       lastBottom = bottom;
+      lastExposure = exposure;
+      lastShadow = shadow;
       chrome.forEach(element => {
         const palette = element.classList.contains("site-nav") ? top : bottom;
         const colorIndex = Math.round(palette);
@@ -367,6 +339,8 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
         const entering = element.dataset.folio !== String(colorIndex)
           || element.dataset.paletteBlend !== blendKey;
         if (blending) element.style.setProperty("--palette-mix", (palette - base).toFixed(3));
+        element.style.setProperty("--edge-exposure", exposure.toFixed(3));
+        element.style.setProperty("--edge-shadow", shadow.toFixed(3));
         if (!entering) return;
         element.dataset.folio = String(colorIndex);
         if (blendKey) element.dataset.paletteBlend = blendKey;
@@ -375,10 +349,13 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
         // Blend the materials with scroll, but let the ink finish changing
         // contrast even if the visitor stops exactly at the midpoint.
         for (const name of names) {
-          const color = blending && (base === firstFolio + 1 || name !== "--chapter-ink")
+          const color = blending && (base !== firstFolio || name !== "--chapter-ink")
             ? `color-mix(in oklab, ${palettes[base][name]}, ${palettes[base + 1][name]} calc(var(--palette-mix) * 100%))`
             : palettes[colorIndex][name];
-          element.style.setProperty(name, color);
+          const dim = base >= firstFolio + 2 && (name === "--chapter-ground" || name === "--neu-surface");
+          element.style.setProperty(name, dim
+            ? `color-mix(in oklab, ${color}, #090710 calc(var(--edge-shadow) * 90%))`
+            : color);
         }
       });
       lastBlend = -1;
@@ -441,6 +418,8 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
         delete element.dataset.folio;
         delete element.dataset.paletteBlend;
         element.style.removeProperty("--palette-mix");
+        element.style.removeProperty("--edge-exposure");
+        element.style.removeProperty("--edge-shadow");
       });
       setScrubStart(manual ? Math.min(current, target) : undefined);
       cancelAnimationFrame(scrubFrame);
@@ -706,6 +685,8 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
         delete element.dataset.folio;
         delete element.dataset.paletteBlend;
         element.style.removeProperty("--palette-mix");
+        element.style.removeProperty("--edge-exposure");
+        element.style.removeProperty("--edge-shadow");
         delete element.dataset.transitioning;
         for (const name of names) element.style.removeProperty(name);
       });
@@ -729,11 +710,7 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
           {Array.from({ length: 36 }, (_, i) => <i key={i} />)}
           <div className="atelier-leaf" />
         </div>
-        <div className="eye-tunnel" aria-hidden="true">
-          {Array.from({ length: 13 }, (_, i) => (
-            <i key={i} style={{ width: `${(11 * 1.31 ** i).toFixed(3)}%` }} />
-          ))}
-        </div>
+        <EyeTunnel />
         <div className="journey-dock" role="group" aria-label="Kontrol perjalanan">
           <div className="journey-status">
             <span className="journey-current">{chapters[active].label}</span>

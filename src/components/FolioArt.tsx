@@ -8,13 +8,12 @@ function Motes({ count }: { count: number }) {
   ));
 }
 
-export function StudioLight({ ivy = false }: { ivy?: boolean }) {
+export function StudioLight() {
   return (
     <div className="studio-daylight" aria-hidden="true">
       <div className="sill-shadow" />
       <div className="sprig-shadow" />
-      {ivy && <div className="hanging-ivy" />}
-      <Motes count={ivy ? 26 : 18} />
+      <Motes count={18} />
     </div>
   );
 }
@@ -98,16 +97,27 @@ export function Landscape() {
       <div className="night-paper" />
       <div className="firmament">
         <Motes count={40} />
-      </div>
-      <div className="terrain">
-        <Relief />
-        <svg className="trail-mark" viewBox="-25 -25 50 50" fill="#ffe1a3">
-          <circle r="24" fill="#244438" stroke="#f4d393" />
-          <path d="M0-20C2-5 4-2 17 0 4 2 2 5 0 20-2 5-4 2-17 0-4-2-2-5 0-20Z" />
+        <svg viewBox="0 0 280 150" className="constellation" fill="currentColor">
+          <path d="M8 93 63 35 113 62 173 47 221 100 262 79 239 132 221 100" stroke="currentColor" strokeWidth=".8" fill="none" />
+          {[[8,93],[63,35],[113,62],[173,47],[221,100],[262,79],[239,132]].map(([cx,cy], index) => (
+            <circle key={cx} cx={cx} cy={cy} r={index % 3 === 1 ? 3 : 1.6} />
+          ))}
         </svg>
       </div>
+      <div className="map-veil">
+        <div className="terrain">
+          <Relief />
+          <svg className="trail-mark" viewBox="-25 -25 50 50" fill="#ffe1a3">
+            <circle r="24" fill="#244438" stroke="#f4d393" />
+            <circle className="trail-light" r="23.5" />
+            <path d="M0-20C2-5 4-2 17 0 4 2 2 5 0 20-2 5-4 2-17 0-4-2-2-5 0-20Z" />
+          </svg>
+        </div>
+        <div className="pollen"><Motes count={17} /></div>
+      </div>
       <Observatory />
-      <div className="letter-stock" />
+      <div className="eclipse" />
+      <div className="nightfall" />
     </div>
   );
 }

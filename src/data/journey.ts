@@ -68,12 +68,12 @@ export const chapters = [
   {
     id: "contact",
     label: "Ngobrol",
-    background: "#e9e7de", // Warm parchment canvas
-    ink: "#28352e",        // Deep charcoal forest ink
-    accent: "#245842",
-    glow: "rgba(36, 88, 66, 0.14)",
-    surface: "rgba(233, 231, 222, 0.78)",
-    neuLight: "rgba(255, 255, 250, 0.4)",
-    neuDark: "rgba(40, 53, 46, 0.1)",
+    background: "#361623",
+    ink: "#fff0db",
+    accent: "#ffb88e",
+    glow: "rgba(255, 172, 142, .18)",
+    surface: "#502433",
+    neuLight: "rgba(255, 215, 175, .12)",
+    neuDark: "rgba(24, 4, 11, .44)",
   },
 ] as const;

@@ -7,11 +7,11 @@ const clamp = (value: number) => Math.max(0, Math.min(1, value));
 export function folioScroll(
   pane: HTMLElement,
   reduce: MediaQueryList,
-  onChapter: (index: number, progress: number, top: number, bottom: number) => void,
+  onChapter: (index: number, progress: number, top: number, bottom: number, exposure: number, shadow: number) => void,
 ) {
   const sections = chapters.slice(firstFolio).map(({ id }) => pane.querySelector<HTMLElement>("#" + id)!);
   const [works] = sections;
-  const signing = sections[3].querySelector<HTMLElement>(".letter-run")!;
+  const contactRun = sections[3].querySelector<HTMLElement>(".contact-run")!;
   const passages = createPassages(pane, sections);
   const stage = works.querySelector<HTMLElement>(".works-stage")!;
   const forest = works.querySelector<HTMLElement>(".forest-run")!;
@@ -71,7 +71,7 @@ export function folioScroll(
     const top = pass?.top ?? sectionAt(y + 52);
     const bottom = pass?.bottom ?? sectionAt(y + height - 50);
     onChapter(firstFolio + i, firstFolio + segment + progress,
-      firstFolio + top, firstFolio + bottom);
+      firstFolio + top, firstFolio + bottom, pass?.exposure ?? 0, pass?.shadow ?? 0);
     if (reduce.matches) return;
 
     let moving = pass?.moving;
@@ -115,9 +115,9 @@ export function folioScroll(
     works.style.setProperty("--run", distance ? distance + height * .14 + "px" : "0px");
     offsets = sections.map(section => section.offsetTop);
     ends = sections.map((section, i) => offsets[i] + section.offsetHeight - height);
-    // Contact opens on the signed sheet. Native scrolling can still reveal
+    // Direct links land on the full portrait. Native scrolling can still reveal
     // content below it on landscape phones with a short viewport.
-    offsets[3] += signing.offsetHeight;
+    offsets[3] += contactRun.offsetHeight;
     ends[0] = pinned ? ends[0] - forest.offsetHeight : offsets[1];
     passages.measure(width, height);
     x = Math.min(distance, pane.scrollTop);
@@ -151,9 +151,16 @@ export function folioScroll(
     pane.scrollTop = x;
     drawTrack();
   };
+  const revealContact = (event: FocusEvent) => {
+    if (event.target instanceof HTMLElement && event.target.matches(":is(a, button):focus-visible")
+      && pane.scrollTop < offsets[3] && !reduce.matches) {
+      pane.scrollTop = offsets[3];
+    }
+  };
   const observer = new ResizeObserver(measure);
   [pane, stage, track, ...sections].forEach(element => observer.observe(element));
   track.addEventListener("focusin", revealFocus);
+  sections[3].addEventListener("focusin", revealContact);
   pane.addEventListener("scroll", request, { passive: true });
   pane.addEventListener("touchstart", touched, { passive: true });
   pane.addEventListener("scrollend", settle);
@@ -185,6 +192,7 @@ export function folioScroll(
       passages.clear();
       observer.disconnect();
       track.removeEventListener("focusin", revealFocus);
+      sections[3].removeEventListener("focusin", revealContact);
       pane.removeEventListener("scroll", request);
       pane.removeEventListener("touchstart", touched);
       pane.removeEventListener("scrollend", settle);

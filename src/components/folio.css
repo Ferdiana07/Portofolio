@@ -10,38 +10,32 @@
 .journey-dock[data-folio]::before {
   content: "";
   position: absolute;
-  inset: -42px auto -26px 50%;
+  --fade-size: clamp(22px, 3.7svh, 38px);
+  --feather: calc(var(--fade-size) + 5px + 98px * var(--edge-exposure, 0));
+  --direction: to top;
+  inset: -42px auto calc(-1 * var(--fade-size)) 50%;
   width: calc(100vw + 16px);
   translate: -50% 0;
   z-index: -1;
   background: var(--chapter-ground) var(--canvas-weave) center / 74px;
   pointer-events: none;
-  mask-image: linear-gradient(black 12%, #000e 65%, transparent);
+  /* Hide type just under the controls, then spread the same gradient
+     across the controls themselves when the artwork fills the viewport. */
+  mask-image: linear-gradient(var(--direction), transparent, #0002 calc(var(--feather) * .2),
+    #0008 calc(var(--feather) * .5), #000e calc(var(--feather) * .8), black var(--feather));
+  opacity: calc(1 - .73 * var(--edge-exposure, 0));
 }
 .journey-dock[data-folio]::before {
-  inset-block: -23px -40px;
-  mask-image: linear-gradient(transparent, black 19%, black);
-}
-/* Fade the backing canvas over a wider area than the controls themselves. */
-.site-nav:is([data-folio="3"], [data-folio="4"], [data-folio="5"])::before {
-  inset-block-end: -8svh;
-  mask-image: linear-gradient(black 14%, #000f 35%, #000b 54%, #0004 78%, transparent);
-}
-.journey-dock:is([data-folio="3"], [data-folio="4"], [data-folio="5"])::before {
-  inset-block-start: -7svh;
-  mask-image: linear-gradient(transparent, #0003 12%, #000a 29%, #000e 44%, black 62%);
-}
-/* Let long lines of type dissolve before they reach the controls. */
-.site-nav:is([data-folio="4"], [data-folio="5"], [data-folio="6"])::before {
-  inset-block-end: -8svh;
-  mask-image: linear-gradient(black calc(100% - 8svh - 8px), #000b calc(100% - 5svh), transparent);
-}
-.journey-dock:is([data-folio="4"], [data-folio="5"], [data-folio="6"])::before {
-  inset-block-start: -7svh;
-  mask-image: linear-gradient(transparent, #0005 2svh, black calc(7svh - 4px));
+  --fade-size: clamp(36px, 5.5svh, 52px);
+  --feather: calc(var(--fade-size) - 6px + 108px * var(--edge-exposure, 0));
+  --direction: to bottom;
+  inset-block: calc(-1 * var(--fade-size)) -40px;
 }
 .site-nav:is([data-folio="3"], [data-palette-blend="3"])::before { opacity: calc(.68 + .32 * var(--palette-mix, 0)); }
 .journey-dock:is([data-folio="3"], [data-palette-blend="3"])::before { opacity: calc(.3 + .7 * var(--palette-mix, 0)); }
+:is(.site-nav, .journey-dock):is([data-folio="4"], [data-folio="5"], [data-folio="6"]) {
+  text-shadow: 0 1px 4px #0c0914a8;
+}
 /* Keep the lettering distinct as the canvas passes through midtones. */
 :is(.site-nav, .journey-dock)[data-palette-blend="3"] {
   transition: color 170ms ease;
@@ -58,7 +52,7 @@
 .works { --linen: url(/images/linen-clay.webp); }
 .trail { --linen: url(/images/linen-pine.webp); }
 .studies { --linen: url(/images/linen-lapis.webp); }
-.postscript { --linen: url(/images/linen-ivory.webp); }
+.postscript { --linen: var(--canvas-weave); }
 .journey .folio {
   --foreground: var(--chapter-ink);
   --accent: var(--chapter-accent);
@@ -77,14 +71,13 @@
   font-weight: 550;
 }
 
-.journey .folio h2 {
+.journey .folio:where(:not(.postscript)) h2 {
   margin: 0;
   max-width: none;
   font: 800 clamp(4rem, 7.8vw, 9rem)/.98 var(--font-display), Georgia, serif;
   letter-spacing: -.062em;
   text-shadow: 0 .018em var(--neu-light), 0 .045em .06em var(--neu-dark);
 }
-.post-social a:hover { box-shadow: var(--neu-inset-sm); }
 .folio a:not(.chapter-secondary):focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 
 /* Each new print enters from the right. */
@@ -271,24 +264,6 @@
 .study-index li svg { display: inline; }
 .study-index li small { font-size: .88em; color: #f5d9a5; flex-shrink: 0; max-width: 36%; text-align: right; }
 .studies .chapter-secondary { grid-column: 2; justify-self: start; }
-.letter-sheet {
-  position: relative;
-  min-height: 100svh;
-  padding: max(16svh, 104px) 5vw max(16svh, 116px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-}
-.journey .postscript h2 { font-size: min(11vw, 18svh); }
-.postscript p { margin: 3svh 0 1svh; text-wrap: balance; }
-.post-address { font-size: clamp(1.3rem, 2.6vw, 3rem); font-weight: 700; letter-spacing: -.05em; display: flex; align-items: center; gap: .25em; border-bottom: 2px solid; }
-.post-address:hover { color: #82482f; }
-.post-social { display: flex; gap: 16px; margin: 5svh 0; }
-.post-social a { font-size: .88rem; display: flex; gap: .65em; align-items: center; border-radius: 40px; padding: 12px 20px; box-shadow: var(--neu-flat-sm); }
-.postscript small { font-size: .8em; opacity: .85; }
-
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .trail-copy, .study-index article, .studies-intro {
@@ -330,12 +305,7 @@
   .studies-intro br { display: none; }
   .studies-intro p { max-width: 45ch; margin-top: max(1.4em, 4.5vw); }
   .study-index article { padding: 3.5svh 0; }
-  .postscript p { max-width: 32ch; }
-  .journey .postscript h2 { font-size: 13vw; }
-  .post-social { gap: 10px; }
-  .post-social a { flex-direction: column; padding: 12px 8px; min-width: min(25vw, 110px); font-size: .8rem; border-radius: 16px; }
 
-  .postscript small { max-width: 28ch; }
 }
 @media (max-height: 784px) and (min-width: 961px) {
   .work-print { width: min(43vw, 66svh); }

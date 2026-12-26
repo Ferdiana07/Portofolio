@@ -131,7 +131,7 @@
   width: min(100%, 540px);
 }
 
-.portrait-hero-name {
+.dream-hero .portrait-hero-name {
   margin: 0;
   font-family: var(--font-display), Georgia, serif;
   font-size: clamp(5.25rem, 11.2vw, 11rem);
@@ -272,12 +272,15 @@ body:has(.journey:not([data-enhanced=true]) [data-scene=top]) .site-nav[data-sur
     animation: portrait-type 8s steps(var(--type-count)) infinite paused,
       portrait-caret 8s linear infinite paused;
   }
-  html[data-intro=done] .journey[data-active=top][data-motion-paused=false]:not([data-hidden=true], [data-transitioning=true]) {
-    & .portrait-blink { animation: portrait-blink 9.8s ease-in-out infinite; }
-    & .portrait-type { animation-play-state: running; }
+  html[data-intro=done] .journey[data-motion-paused=false]:not([data-hidden=true], [data-transitioning=true]) {
+    &[data-active=top] #top,
+    &[data-active=contact] .contact-hero:not([data-zooming]) {
+      & .portrait-blink { animation: portrait-blink 9.8s ease-in-out infinite; }
+      & .portrait-type { animation-play-state: running; }
+    }
   }
   .journey[data-motion-paused=true] .portrait-type { animation: none; }
-  .journey[data-active=top][data-motion-paused=false] .portrait-head { will-change: transform; }
+  .journey[data-active=top][data-motion-paused=false] #top .portrait-head { will-change: transform; }
   .hero-studio-light { animation: hero-light-cycle 16s ease-in-out infinite paused; }
   .hero-dust i { animation: dust-float 11s ease-in-out -3s infinite alternate paused; }
   .hero-dust i:nth-child(2) { animation-duration: 15s; animation-delay: -9s; }
@@ -296,9 +299,12 @@ body:has(.journey:not([data-enhanced=true]) [data-scene=top]) .site-nav[data-sur
     animation: portrait-breathe 5.4s ease-in-out infinite paused;
   }
   .portrait-head { animation: portrait-nod 5.4s ease-in-out infinite paused; }
-  html[data-intro=done] .journey[data-active=top][data-motion-paused=false]:not([data-hidden=true], [data-transitioning=true]) {
-    & .portrait-head, & .portrait-paint::after, & .hero-studio-light,
-    & .hero-dust i { animation-play-state: running; }
+  html[data-intro=done] .journey[data-motion-paused=false]:not([data-hidden=true], [data-transitioning=true]) {
+    &[data-active=top] #top,
+    &[data-active=contact] .contact-hero:not([data-zooming]) {
+      & .portrait-head, & .portrait-paint::after, & .hero-studio-light,
+      & .hero-dust i { animation-play-state: running; }
+    }
   }
 }
 
@@ -388,7 +394,7 @@ body:has(.journey:not([data-enhanced=true]) [data-scene=top]) .site-nav[data-sur
   .hero-studio-light { bottom: 35%; background: radial-gradient(ellipse at 52% 37%, #ffc88246, transparent 64%); }
   .hero-dust { inset: 10% 0 46%; }
 
-  .portrait-hero-name { font-size: clamp(4.3rem, 18.6vw, 7rem); }
+  .dream-hero .portrait-hero-name { font-size: clamp(4.3rem, 18.6vw, 7rem); }
   .portrait-hero-name span { font-size: .48em; }
   .portrait-hero-interests { margin-block: 17px 8px; }
   .portrait-hero-actions { gap: 8px; margin-top: 15px; }
@@ -405,7 +411,7 @@ body:has(.journey:not([data-enhanced=true]) [data-scene=top]) .site-nav[data-sur
 
 @media (max-width: 700px) and (max-height: 700px) {
   .hero-portrait { height: 52svh; }
-  .portrait-hero-name { font-size: clamp(3.5rem, 16.5vw, 5rem); }
+  .dream-hero .portrait-hero-name { font-size: clamp(3.5rem, 16.5vw, 5rem); }
   .portrait-hero-interests { margin-top: 12px; }
   .portrait-hero-actions { margin-top: 10px; }
 }
@@ -413,7 +419,7 @@ body:has(.journey:not([data-enhanced=true]) [data-scene=top]) .site-nav[data-sur
 @media (min-width: 701px) and (max-height: 570px) {
   .dream-hero { padding-block: 64px 101px; }
   .hero-portrait { inset-block-start: 42px; }
-  .portrait-hero-name { font-size: clamp(3.4rem, 13svh, 5.8rem); }
+  .dream-hero .portrait-hero-name { font-size: clamp(3.4rem, 13svh, 5.8rem); }
   .portrait-hero-name span { margin-top: .27em; }
   .portrait-hero-interests { margin-block: 10px 4px; }
   .portrait-hero-bio { max-width: 43ch; }
