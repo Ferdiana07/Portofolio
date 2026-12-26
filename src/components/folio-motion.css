@@ -8,12 +8,6 @@
 .work-print button::after { content: ""; position: absolute; inset: 0; z-index: 2; }
 .work-print button:focus-visible { outline: none; }
 .work-print button:focus-visible::after { outline: 2px solid; outline-offset: 6px; border-radius: 8px; }
-.compass::after {
-  content: "";
-  pointer-events: none;
-  position: absolute;
-  border-radius: inherit;
-}
 .print-stack { position: relative; aspect-ratio: 5/3; margin: 1.5em 0; }
 .print-stack > div {
   position: absolute;
@@ -274,7 +268,7 @@
 }
 
 /* Raking light, leaf shadows and motes on the two sunlit canvases. */
-.studio-daylight, .observatory {
+.studio-daylight {
   position: absolute;
   inset: 0;
   overflow: clip;
@@ -302,9 +296,12 @@
 }
 .works .sprig-shadow { inset: -27% auto auto -12%; height: 122%; }
 .postscript .sprig-shadow { inset: -20% -5% auto auto; height: 120%; scale: 1; transform-origin: right; }
-.postscript .studio-daylight { background: radial-gradient(at 55% 46%, #ffefcc70, transparent 65%); }
-.postscript > :not(.studio-daylight) { position: relative; }
-.studio-daylight i, .star-field i, .window-light i {
+.postscript .studio-daylight {
+  background: radial-gradient(at 55% 46%, #ffefcc70, transparent 65%);
+  mask-image: linear-gradient(transparent, black 15%);
+}
+.letter-sheet > :not(.studio-daylight), .ink-signature { position: relative; }
+.studio-daylight i {
   position: absolute;
   width: 3px;
   aspect-ratio: 1;
@@ -347,198 +344,6 @@
   .hanging-ivy { top: 0; height: min(25svh, 48vw); }
 }
 
-/* Recessed compass with an engraved brass bezel and a moving survey beneath. */
-.journey .trail, .journey .studies { overflow: clip; isolation: isolate; }
-.survey {
-  position: absolute;
-  width: 170%;
-  left: -41%;
-  top: -8%;
-  z-index: -1;
-  color: #f6d994;
-  opacity: .15;
-  mask-image: radial-gradient(closest-side, transparent 15%, #000 50%, transparent 100%);
-}
-.trail .compass { position: relative; }
-.compass::after {
-  inset: 7.6%;
-  background: linear-gradient(128deg, #fffdec47, transparent 28% 34%, #fffae625 35% 46%, transparent 47% 49%, #ffffed17 50% 55%, transparent 56%);
-  box-shadow: inset 3px 5px 11px #170d04a8, inset -1px -2px 3px #fff0b87d;
-}
-.route-channel {
-  position: absolute;
-  inset: 0 auto 0 -8px;
-  width: 16px;
-  overflow: clip;
-  mask-image: linear-gradient(transparent, black 3%, black 97%, transparent);
-}
-.trail-line .route {
-  position: absolute;
-  inset: 0 auto 0 7px;
-  width: 2px;
-  background: linear-gradient(transparent, #aa7f44 4%, #edd29a 83%, #fff4be);
-}
-.trail-line .route::after {
-  content: "";
-  position: absolute;
-  inset: auto -3px -4px;
-  height: 8px;
-  rotate: 45deg;
-  background: linear-gradient(135deg, #fff2be 30%, #bb8444 65%, #774421);
-  box-shadow: 1px 1px 4px #10251d;
-}
-.trail-line article { z-index: 1; }
-
-/* The first stretch stays linen so the join with the forest is invisible. */
-.trail::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: -3;
-  background: url(/images/shale.webp) center top / clamp(640px, 76vw, 1120px) auto;
-  opacity: .46;
-}
-/* Mask only the short seam instead of allocating a full-height journal mask. */
-.trail::after {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 48svh;
-  pointer-events: none;
-  z-index: -3;
-  background: var(--chapter-ground) var(--linen) center top / 216px;
-  mask-image: linear-gradient(black, transparent);
-}
-
-/* Three exposures of a single painted rock face. Anchor them to the
-   gaps between entries so line wrapping never puts bones over the copy. */
-.trail-line article:has(+ .stratum) { margin-bottom: 0; }
-.stratum {
-  --rock: min(52vw, 860px);
-  display: block;
-  position: relative;
-  z-index: -2;
-  height: 16svh;
-  pointer-events: none;
-}
-.stratum::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  translate: 0 -50%;
-  width: var(--rock);
-  aspect-ratio: 2;
-  background: url(/images/fossil-strata.webp) left var(--depth) / 100% 300% no-repeat;
-  mask-image: radial-gradient(ellipse 92% 51% at var(--edge) 50%, black 31%, #000e 61%, transparent);
-  opacity: .94;
-}
-.ammonite, .quartz { --edge: 0%; }
-.ammonite { --depth: 0%; }
-.quartz { --depth: 100%; }
-.ammonite::before, .quartz::before {
-  left: calc(-100vw + var(--gutter) + 100%);
-}
-.fish {
-  --depth: 50%;
-  --edge: 100%;
-  height: calc(var(--rock) * .39);
-}
-.fish::before { right: calc(-1 * var(--gutter)); }
-@media (max-width: 960px), (max-aspect-ratio: 1/1) {
-  .stratum { --rock: min(112vw, 620px); height: calc(var(--rock) * .43); }
-  .ammonite::before, .quartz::before {
-    left: auto;
-    right: calc(-1 * var(--gutter));
-    scale: -1 1;
-  }
-}
-
-/* The light and the chart are one viewport tall, even on a long list. */
-.window-light {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: -1;
-}
-.window-light > div, .night-air {
-  position: sticky;
-  top: 0;
-  height: 100svh;
-  overflow: clip;
-}
-/* Diffuse afternoon light across the weave. Soft edges
-   come from gradient stops, so no viewport-sized blur needs to be sampled. */
-.window-light > div::before, .night-air::before {
-  content: "";
-  position: absolute;
-  inset: -9%;
-}
-.window-light > div::before {
-  background:
-    radial-gradient(ellipse at 25% 30%, #eacb8821, transparent 44%),
-    linear-gradient(123deg, transparent 10%, #fff0b418 20%, transparent 29% 32%, #edd39612 38%, transparent 46%),
-    radial-gradient(ellipse at 90% 85%, #04161185, transparent 69%),
-    linear-gradient(98deg, #03141038, transparent 31%, #03151047 88%);
-}
-.window-light i { width: 2px; background: #ffe5ac; opacity: .25; box-shadow: none; }
-.window-light i:nth-child(3n) { width: 1px; }
-.window-light i:nth-child(5n) { width: 4px; filter: blur(1px); }
-
-/* Blue pigment and an instrument under the night sky. */
-.observatory { z-index: -1; background: radial-gradient(ellipse at right top,#061a44ab,transparent 57%); }
-.night-air::before {
-  background: radial-gradient(ellipse at 75% 40%, #b1cef229, transparent 38%),
-    linear-gradient(148deg, transparent 37%, #95b5e019 47%, transparent 55%, #9ca4db21 61%, transparent 74%);
-}
-.night-air svg {
-  position: absolute;
-  width: min(46vw, 75svh);
-  color: #ffe3ab;
-  opacity: .33;
-  left: -4%;
-  bottom: 12%;
-  filter: drop-shadow(0 0 5px #ffddaa9e);
-}
-.night-air span {
-  position: absolute;
-  top: 16%;
-  right: 19%;
-  width: clamp(75px, 15vw, 260px);
-  height: 1px;
-  opacity: 0;
-  rotate: -28deg;
-  background: linear-gradient(90deg,#fff6c9,transparent);
-  box-shadow: 0 -1px 6px #a2d7ff73;
-}
-.night-air span + span { top: 55%; right: 44%; }
-.night-air span::before {
-  content: "";
-  position: absolute;
-  inset: -1px auto -1px 0;
-  width: 3px;
-  border-radius: 50%;
-  background: #fff1ca;
-  box-shadow: 0 0 8px 2px #fbf1e4;
-}
-.star-field { position: absolute; inset: -8% -10% -41%; }
-.star-field i { width: 2px; box-shadow: 0 0 4px 1px #ffe6b1aa; }
-.star-field i:nth-child(4n) { width: 4px; }
-.star-field i:nth-child(7n) { width: 1px; }
-.studies .study-sky { position: relative; filter: none; }
-.study-sky svg { width: 100%; overflow: visible; }
-.lunar-disk {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  translate: -50% -50%;
-  width: 36%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: url(/images/luna.webp) center / contain no-repeat;
-  box-shadow: -8px -6px 40px #faeac23a, 0 0 80px #94b3ec4f;
-}
-.study-sky .lunar-disk { z-index: -1; }
 .ink-signature {
   width: min(24vw, 36svh);
   aspect-ratio: 340 / 110;
@@ -567,45 +372,11 @@
   filter: drop-shadow(4px 8px 4px #2d332f44);
 }
 @media (max-width: 960px) {
-  .trail .compass { position: absolute; }
   .ink-signature { width: min(36vw, 260px); margin-bottom: 5svh; }
   .post-quill { width: 80%; }
   .sprig-shadow { width: 80vw; }
-  .survey { width: 99%; top: -120%; left: 38%; }
 }
 
-/* Keep the instrument in sight as the journal passes under it. */
-.trail > header { z-index: 2; }
-@media (prefers-reduced-motion: no-preference) {
-  @media (max-width: 960px), (max-aspect-ratio: 1/1), (max-height: 630px) {
-    .trail { padding-bottom: 14svh; }
-    .trail > header { position: sticky; top: max(70px, 11svh); }
-    .journal-shade {
-      position: absolute;
-      inset: -18svh -12vw -8svh;
-      z-index: -1;
-      background: var(--chapter-ground) var(--linen) center / 216px;
-      mask-image: linear-gradient(transparent, #000 5svh, #000 calc(100% - 5svh), transparent);
-    }
-    .journey .trail h2 { font-size: min(11vw, 7svh); }
-    .trail > header p { margin-top: .5em; font-size: clamp(.94rem, 4.2vw, 1.3rem); }
-    .trail .compass { position: absolute; margin: 0; right: 0; top: -1svh; width: min(26vw, 13svh); }
-  }
-  @media (max-height: 630px) {
-    .trail > header { top: 61px; }
-    .trail { padding-bottom: 90px; }
-    .trail > header p { font-size: .84rem; }
-    .trail-line h3 { font-size: clamp(1.65rem, 7svh, 2.4rem); }
-  }
-}
-
-/* Three long passages. The extra travel disappears with reduced motion. */
-.passages, .passages > div { position: absolute; inset: 0; pointer-events: none; overflow: clip; }
-.passages { z-index: 4; }
-.passages > div[hidden] { display: none; }
-.site-nav[data-folio]:not(:has(.mobile-nav)), .journey-dock[data-folio] { opacity: var(--passage-light,1); }
-:is(.site-nav, .journey-dock)[data-obscured]:not(:has(.mobile-nav, :focus-visible)) { pointer-events: none; }
-:is(.site-nav, .journey-dock)[data-folio]:has(:focus-visible) { opacity: 1; }
 /* Keep the zoom inside the sticky gallery. Once the runway ends the
    forest and journal share the same native scroll, including touch inertia. */
 .forest-run, .forest-floor { display: none; }
@@ -643,7 +414,6 @@
     mask-image: linear-gradient(transparent, #00000008 12%, #00000024 25%,
       #00000055 40%, #00000092 56%, #000000cf 72%, #000000f5 88%, black 99%);
   }
-  .journey .works[data-forest] + .trail { background-position: center top; }
   /* Bridge fractional pixels at the sticky edge, including fractional DPR. */
   .works[data-forest]::after {
     content: "";
@@ -656,59 +426,11 @@
     mask-image: linear-gradient(transparent, black 35% 65%, transparent);
   }
 }
-.night-ground {
-  position: absolute;
-  inset: 0;
-  will-change: opacity;
-  background: radial-gradient(ellipse, #1c335b55, #0c202cda), #111f3a url(/images/linen-lapis.webp) center / 216px;
-}
-.sky-window {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 75vmin;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(#27435a,#13213c 65%,#0b1b30 69%);
-  box-shadow: 0 0 0 2px #dcac62, 0 0 0 6px #3b2c23, 0 0 0 9px #bf985d, 0 0 0 11px #493c2e, 0 0 60px 15px #0006;
-  will-change: transform, opacity;
-}
-.brass-limb, .armillary { position: absolute; inset: 0; will-change: transform; }
-.brass-limb {
-  color: #ffe3aa;
-  border-radius: 50%;
-  background: radial-gradient(#27435a,#13213c 46%,#0b1b30 48%,#271c13bb 49%,#635238bb 63%,transparent 64%),
-    conic-gradient(from 5deg,#7f582b,#e8be70,#f7df9e,#ac773d,#614328,#f0c778,#987040,#d9a85c,#fce5ac,#7f582b);
-}
-.brass-limb svg { width: 100%; font-family: var(--font-display), serif; }
-.armillary { inset: 16%; transform-style: preserve-3d; }
-.armillary i { position: absolute; inset: 0; border-radius: 50%; border: max(2px, .45vmin) solid #dbb36d; box-shadow: 1px 1px #fff1ba, inset 2px 2px #473621; }
-.armillary i:nth-child(2) { transform: rotateX(72deg); }
-.armillary i:nth-child(3) { transform: rotateY(90deg); }
-.eclipse-pass .lunar-disk { width: 31.5vmin; }
-.paper-pass > div {
-  position: absolute;
-  left: -17vw;
-  top: 50%;
-  width: 34vw;
-  height: 250vmax;
-  background: var(--canvas-weave) center / 74px, linear-gradient(90deg, transparent, #06173696 20%, #615845 21%, #dbcaac 22%, #fff4d9 35%, #d7c4a2 45%, #79664b 49.9%, #261d1682 50%, transparent 78%);
-  mask-image: linear-gradient(90deg, transparent, black 15% 61%,transparent 80%);
-}
 @media (prefers-reduced-motion: no-preference) {
-  .journey[data-enhanced=true] .window-light > div {
-    mask-image: linear-gradient(transparent, black 15svh);
-  }
-  .journey[data-enhanced=true] .folio.trail { margin-bottom: 187svh; }
-  .journey[data-enhanced=true] .folio.studies { margin-bottom: 131svh; }
   .journey[data-active=projects] .works[data-forest] .woodline,
-  .works[data-approach] .woodline,
-  .works[data-approach] + .trail :is(.survey, .compass),
-  .journey[data-active=experience] :is(.survey, .compass, .route),
-  .journey[data-active=certifications] .star-field { will-change: transform; }
+  .works[data-approach] .woodline { will-change: transform; }
   @media (max-width: 700px) {
-    .studio-daylight i:nth-of-type(n+16),
-    .star-field i:nth-child(n+27) { display: none; }
+    .studio-daylight i:nth-of-type(n+16) { display: none; }
   }
   @media (hover: hover) and (pointer: fine) {
     .work-mount, .work-mount img { transition: transform .45s cubic-bezier(.2,.8,.3,1); }
@@ -727,36 +449,10 @@
     from { transform: perspective(1200px) rotateX(6deg) translateY(28px) scale(.96); opacity: 0; }
   }
   @keyframes ink-backdrop { from { opacity: 0; } }
-  .journey[data-active=experience] .window-light i {
-    animation-name: dust-drift;
-    animation-timing-function: ease-in-out;
-    animation-iteration-count: infinite;
-  }
-  .journey[data-active=experience] .window-light > div::before {
-    animation: window-shift 21s ease-in-out infinite alternate;
-  }
-  @keyframes window-shift { from { transform: translateX(-4%); } to { transform: translateX(5%); } }
-  .journey[data-active=contact] .studio-daylight::before,
-  .journey[data-active=certifications] .night-air::before { animation: sunbeam 13s ease-in-out infinite alternate; }
-  .journey[data-active=certifications] .night-air svg { animation: chart 29s ease-in-out infinite alternate; }
-  .journey[data-active=certifications] .night-air span { animation: meteor 14s linear infinite -2s; }
-  .journey[data-active=certifications] .night-air span + span { animation-delay: -8s; animation-duration: 18s; }
+  .journey[data-active=contact] .studio-daylight::before { animation: sunbeam 13s ease-in-out infinite alternate; }
   .journey[data-active=contact] .hanging-ivy { animation: ivy-breeze 9s ease-in-out infinite alternate; }
   @keyframes ivy-breeze { 0% { rotate: -2deg; } 45% { rotate: 5deg; } 70% { rotate: 2deg; } 100% { rotate: 7deg; } }
-  @keyframes dust-drift {
-    0%,100% { opacity: 0; }
-    24% { opacity: .32; transform: translate(3vw,-4svh); }
-    52% { opacity: .23; transform: translate(-1vw,-9svh); }
-    73% { opacity: .29; }
-    100% { transform: translate(5vw,-17svh); }
-  }
   @keyframes sunbeam { from { opacity: .5; transform: translateX(-5%); } to { opacity: 1; transform: translateX(8%); } }
-  @keyframes chart { to { transform: translate3d(4vw,-10svh,0) rotate(12deg); opacity: .2; } }
-  @keyframes meteor {
-    0%, 68% { opacity: 0; transform: translateX(120%) scaleX(.25); }
-    70% { opacity: .95; }
-    75%,100% { opacity: 0; transform: translateX(-165%) scaleX(1.25); }
-  }
   .journey[data-active=projects] .works .studio-daylight i, .journey[data-active=contact] .postscript .studio-daylight i {
     animation-name: airborne;
     animation-iteration-count: infinite;
@@ -766,17 +462,12 @@
     animation: dapple 11s ease-in-out infinite alternate;
   }
   .journey[data-active=projects] .works .sill-shadow, .journey[data-active=contact] .postscript .sill-shadow { animation: sidelight 17s ease-in-out infinite alternate; }
-  .journey[data-active=experience] .compass::after { animation: lens 8s ease-in-out infinite alternate; }
-  .journey[data-active=experience] .compass-hand { animation: compass-drift 6s ease-in-out infinite; }
-  .journey[data-active=certifications] .star-field i { animation-name: glint; animation-duration: 6s; animation-iteration-count: infinite; }
-  .journey[data-active=certifications] .study-sky .lunar-disk { animation: lunation 36s ease-in-out infinite alternate; }
   .journey[data-active=contact] .post-quill::before { animation: poised 7s ease-in-out infinite alternate; }
   @media (pointer: coarse), (max-width: 700px) {
-    .journey[data-active=projects] .works :is(.sill-shadow, .sprig-shadow),
-    .journey[data-active=experience] .window-light > div::before {
+    .journey[data-active=projects] .works :is(.sill-shadow, .sprig-shadow) {
       animation-play-state: paused;
     }
-    .window-light i:nth-of-type(n+9), .works .studio-daylight i:nth-of-type(n+9) { display: none; }
+    .works .studio-daylight i:nth-of-type(n+9) { display: none; }
   }
   @keyframes airborne {
     0%,100% { opacity: 0; transform: translate(0, 3vh); }
@@ -785,9 +476,5 @@
   }
   @keyframes dapple { 0% { rotate: -7deg; } 45% { rotate: 4deg; } 62% { rotate: 1deg; } 100% { rotate: 8deg; } }
   @keyframes sidelight { to { transform: translateX(6vw); } }
-  @keyframes lens { from { rotate: -5deg; } to { rotate: 7deg; } }
-  @keyframes compass-drift { 0%,100% { rotate: -1deg; } 38% { rotate: 1deg; } 65% { rotate: -.35deg; } }
-  @keyframes glint { 0%, 100% { opacity: .18; } 45% { opacity: .86; } 60% { opacity: .4; } }
-  @keyframes lunation { to { rotate: 32deg; } }
   @keyframes poised { to { rotate: -14deg; } }
 }

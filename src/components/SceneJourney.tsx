@@ -9,7 +9,7 @@ import SceneAtmosphere from "./SceneAtmosphere";
 import "./atelier.css";
 import "./folio.css";
 import "./folio-motion.css";
-import { Passages } from "./FolioArt";
+import "./folio-landscape.css";
 import { firstFolio, folioScroll } from "@/lib/folio-scroll";
 import { atelier, descent, chapterBlend, eyeReveal, eyeScale, eyeTarget, eyeTravel, portraitSlice, sceneTransition, transitionKinds } from "@/lib/scene-transition";
 
@@ -351,38 +351,36 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       const value = String(Math.round(progress * 100));
       if (progressBar?.getAttribute("aria-valuenow") !== value) progressBar?.setAttribute("aria-valuenow", value);
     };
-    let lastLight = -1, lastTop = -1, lastBottom = -1;
-    const folio = folioScroll(folioPane, reduce, (index, progress, top, bottom, dim) => {
+    let lastTop = -1, lastBottom = -1;
+    const folio = folioScroll(folioPane, reduce, (index, progress, top, bottom) => {
       announce(index);
       paintProgress(progress);
-      if (lastLight === dim && lastTop === top && lastBottom === bottom) return;
+      if (lastTop === top && lastBottom === bottom) return;
       lastTop = top;
       lastBottom = bottom;
       chrome.forEach(element => {
-        if (lastLight !== dim) {
-          element.style.setProperty("--passage-light", String(dim));
-          element.toggleAttribute("data-obscured", dim === 0);
-        }
         const palette = element.classList.contains("site-nav") ? top : bottom;
         const colorIndex = Math.round(palette);
-        const blending = !Number.isInteger(palette);
+        const base = Math.floor(palette);
+        const blending = base !== palette;
+        const blendKey = blending ? String(base) : undefined;
         const entering = element.dataset.folio !== String(colorIndex)
-          || element.hasAttribute("data-forest-blend") !== blending;
-        if (blending) element.style.setProperty("--forest-mix", (palette - firstFolio).toFixed(3));
+          || element.dataset.paletteBlend !== blendKey;
+        if (blending) element.style.setProperty("--palette-mix", (palette - base).toFixed(3));
         if (!entering) return;
         element.dataset.folio = String(colorIndex);
-        element.toggleAttribute("data-forest-blend", blending);
-        if (!blending) element.style.removeProperty("--forest-mix");
+        if (blendKey) element.dataset.paletteBlend = blendKey;
+        else delete element.dataset.paletteBlend;
+        if (!blending) element.style.removeProperty("--palette-mix");
         // Blend the materials with scroll, but let the ink finish changing
         // contrast even if the visitor stops exactly at the midpoint.
         for (const name of names) {
-          const color = blending && name !== "--chapter-ink"
-            ? `color-mix(in oklab, ${palettes[firstFolio][name]}, ${palettes[firstFolio + 1][name]} calc(var(--forest-mix) * 100%))`
+          const color = blending && (base === firstFolio + 1 || name !== "--chapter-ink")
+            ? `color-mix(in oklab, ${palettes[base][name]}, ${palettes[base + 1][name]} calc(var(--palette-mix) * 100%))`
             : palettes[colorIndex][name];
           element.style.setProperty(name, color);
         }
       });
-      lastLight = dim;
       lastBlend = -1;
     });
     const update = () => {
@@ -438,13 +436,11 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
         return;
       }
       if (current === firstFolio) folio.hide();
-      lastLight = -1;
+      lastTop = lastBottom = -1;
       chrome.forEach(element => {
-        element.style.removeProperty("--passage-light");
-        element.removeAttribute("data-obscured");
         delete element.dataset.folio;
-        element.removeAttribute("data-forest-blend");
-        element.style.removeProperty("--forest-mix");
+        delete element.dataset.paletteBlend;
+        element.style.removeProperty("--palette-mix");
       });
       setScrubStart(manual ? Math.min(current, target) : undefined);
       cancelAnimationFrame(scrubFrame);
@@ -708,10 +704,8 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       delete document.documentElement.dataset.journey;
       chrome.forEach(element => {
         delete element.dataset.folio;
-        element.removeAttribute("data-forest-blend");
-        element.style.removeProperty("--forest-mix");
-        element.style.removeProperty("--passage-light");
-        element.removeAttribute("data-obscured");
+        delete element.dataset.paletteBlend;
+        element.style.removeProperty("--palette-mix");
         delete element.dataset.transitioning;
         for (const name of names) element.style.removeProperty(name);
       });
@@ -729,7 +723,6 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
             {index === 2 && <OliveLeaves />}
             {index === 2 ? <div className="provence" aria-hidden="true"><Swallows /></div> : index === 1 && <SceneAtmosphere chapter={chapters[index].id} />}
             <div className="scene-body" tabIndex={0} role="region" aria-label={index === firstFolio ? "Projek sampai kontak" : chapters[index].label}>{child}</div>
-            {index === firstFolio && <Passages />}
           </div>
         ))}
         <div className="atelier-wind" aria-hidden="true" hidden>

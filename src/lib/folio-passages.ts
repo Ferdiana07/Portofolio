@@ -6,94 +6,51 @@ function ease(t: number, from: number, to: number) {
 }
 
 export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
-  const layers = [...pane.parentElement!.querySelectorAll<HTMLElement>(".passages > div")];
+  const land = pane.querySelector<HTMLElement>(".landscape")!;
+  const terrain = land.querySelector<HTMLElement>(".terrain")!;
+  const path = land.querySelector<SVGPathElement>(".trail-path")!;
+  const mark = land.querySelector<SVGSVGElement>(".trail-mark")!;
+  const night = land.querySelector<HTMLElement>(".night-paper")!;
+  const stars = land.querySelector<HTMLElement>(".firmament")!;
+  const orbit = land.querySelector<HTMLElement>(".observatory")!;
+  const moon = land.querySelector<HTMLElement>(".lunar-plate")!;
+  const shade = land.querySelector<HTMLElement>(".terminator")!;
+  const rings = land.querySelector<SVGSVGElement>(".meridians")!;
+  const stock = land.querySelector<HTMLElement>(".letter-stock")!;
+  const stamp = sections[3].querySelector<HTMLElement>(".impression")!;
+  const light = sections[3].querySelector<HTMLElement>(".studio-daylight")!;
+  const route = path.getTotalLength();
   const stage = sections[0].querySelector<HTMLElement>(".works-stage")!;
   const title = stage.querySelector<HTMLElement>(".works-intro")!;
   const prints = stage.querySelector<HTMLElement>(".works-track")!;
   const woods = stage.querySelector<HTMLElement>(".woodline")!;
   const floor = stage.querySelector<HTMLElement>(".forest-floor")!;
   const sun = woods.querySelector<HTMLElement>(".forest-sun")!;
-  const journal = sections[1];
-  const header = journal.querySelector("header")!;
-  const compass = header.querySelector<HTMLElement>(".compass")!;
-  const backdrop = [...journal.querySelectorAll<HTMLElement>(".window-light, .trail-line, .journal-shade, header h2, header p")];
-  const survey = header.querySelector<SVGElement>(".survey")!;
-  const night = layers[0].querySelector<HTMLElement>(".night-ground")!;
-  const sky = layers[0].querySelector<HTMLElement>(".sky-window")!;
-  const bezel = sky.querySelector<HTMLElement>(".brass-limb")!;
-  const rings = sky.querySelector<HTMLElement>(".armillary")!;
-  const moon = layers[0].querySelector<HTMLElement>(".lunar-disk")!;
-  const destination = sections[2].querySelector<HTMLElement>(".study-sky .lunar-disk")!;
-  const fold = layers[1].querySelector<HTMLElement>("div")!;
   const [signature, flourish] = sections[3].querySelectorAll<SVGPathElement>(".ink-signature path");
   const quill = sections[3].querySelector<HTMLElement>(".post-quill")!;
   const length = signature.getTotalLength();
   const tail = flourish.getTotalLength();
-  let targetX = 0, targetY = 0, targetScale = 1;
-  let aspect = 1;
-  let originX = 0, originY = 0, originScale = 1, pin = 0;
-  let skySize = 0;
-  let active = -1;
+  let width = 1, height = 1, mapWidth = 1, lunarWidth = 1;
+  let narrow = false;
   let lastZoom = -1;
   let zoomEnd = 1;
   let magnification = 1;
-  let forestParked = false;
-  let position = 0;
+  let approaching = false;
+  let previous = -1;
+  let lastInk = -1;
 
-  // Apply composited properties only to moving elements. Animated, inherited
-  // variables on a section would invalidate every text node and SVG tick.
-  const arrivals = [
-    [],
-    [...sections[2].querySelectorAll<HTMLElement>(":scope > :not(.observatory)")],
-    [...sections[3].querySelectorAll<HTMLElement>(":scope > :not(.studio-daylight)")],
-  ];
-  function arrive(index: number, amount: number, rise: number) {
-    for (const element of arrivals[index]) {
-      element.style.translate = `0 ${rise}svh`;
-      element.style.opacity = String(amount);
-    }
-  }
-
-  function clear(parkForest = false) {
-    // Keep the last forest frame ready just above the journal. Touch scroll
-    // can reveal its bottom edge before the next animation frame runs.
-    if (parkForest && !forestParked) forest(1);
-    if (!parkForest && (forestParked || active === 0)) {
-      lastZoom = -1;
+  function clear() {
+    if (lastZoom !== -1) {
       for (const element of [title, prints, woods, floor, sun]) {
         element.style.removeProperty("translate");
         element.style.removeProperty("opacity");
         element.style.removeProperty("scale");
       }
     }
-    forestParked = parkForest;
-    if (active < 0) return;
-    if (active === 0) sections[0].removeAttribute("data-approach");
-    else layers[active - 1].hidden = true;
-    for (const section of [sections[active], sections[active + 1]]) {
-      for (const name of ["transform", "clip-path", "opacity", "pointer-events", "visibility"]) {
-        section.style.removeProperty(name);
-      }
-    }
-    for (const element of arrivals[active]) {
-      element.style.removeProperty("translate");
-      element.style.removeProperty("opacity");
-    }
-    if (active === 1) {
-      destination.style.removeProperty("opacity");
-      for (const element of backdrop) element.style.removeProperty("opacity");
-      survey.style.removeProperty("opacity");
-      header.style.removeProperty("position");
-      header.style.removeProperty("top");
-      compass.style.removeProperty("transform");
-      compass.style.removeProperty("opacity");
-    }
-    if (active === 2) {
-      signature.style.removeProperty("stroke-dashoffset");
-      flourish.style.removeProperty("stroke-dashoffset");
-      quill.style.removeProperty("transform");
-    }
-    active = -1;
+    sections[0].removeAttribute("data-approach");
+    for (const node of [signature, flourish, quill, stamp, light]) node.removeAttribute("style");
+    previous = lastInk = lastZoom = -1;
+    approaching = false;
   }
 
   function forest(progress: number) {
@@ -116,56 +73,20 @@ export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
     floor.style.opacity = String(ease(t, .12, 1));
   }
 
-  function eclipse(t: number, next: HTMLElement) {
-    // Freeze sticky at its last journal position while the real dial lifts out.
-    const travel = ease(t, 0, .34);
-    const open = ease(t, .29, .48);
-    const approach = ease(t, 0, .58);
-    const pass = ease(t, .52, .96);
-    const scale = originScale + (1 - originScale) * approach + 2.6 * pass ** 2;
-    const dx = originX * travel;
-    const dy = originY * travel - Math.sin(travel * Math.PI) * skySize * .045;
-    compass.style.transform = `translate3d(${dx}px,${dy}px,0) scale(${Math.min(scale, 1) / originScale})`;
-    compass.style.opacity = String(1 - ease(t, .40, .48));
-    const ink = 1 - ease(t, .01, .28);
-    for (const element of backdrop) element.style.opacity = String(ink);
-    survey.style.opacity = String(.15 * ink);
-
-    // Both brass rims share the same centre and diameter through the handoff.
-    sky.style.transform = `translate(-50%, -50%) translate3d(${dx - originX}px,${dy - originY}px,0) scale(${scale})`;
-    sky.style.opacity = String(open * (1 - ease(t, .7, .92)));
-    night.style.opacity = String(ease(t, .38, .56) * (1 - ease(t, .64, .90)));
-    // At full darkness the two canvases can swap without clipping or
-    // blending multiple screenfuls of the certificate list on every frame.
-    journal.style.visibility = t >= .60 ? "hidden" : "";
-    next.style.visibility = t < .60 ? "hidden" : "";
-    const spin = ease(t, .25, .97);
-    bezel.style.transform = `rotate(${spin * 142}deg)`;
-    rings.style.transform = `rotateZ(${spin * 122}deg) rotateY(${30 + spin * 239}deg)`;
-    const retreat = ease(t, .63, .975);
-    const lunarScale = (approach + .35 * pass) * (1 - retreat) + targetScale * retreat;
-    moon.style.transform = `translate3d(${targetX * retreat}px,${targetY * retreat}px,0) scale(${lunarScale}) rotate(${(1 - spin) * 58}deg)`;
-    moon.style.opacity = String(ease(t, .41, .56) * (1 - ease(t, .975, 1)));
-    destination.style.opacity = String(ease(t, .96, .982));
-    const landing = ease(t, .69, .965);
-    arrive(1, landing, (1 - landing) * 12);
-  }
-
-  function paper(t: number, next: HTMLElement) {
-    const turn = ease(t, .02, .76);
-    const edge = 116 - 145 * turn;
-    const skew = 13 * Math.sin(Math.PI * turn);
-    next.style.clipPath = `polygon(${edge + skew}% 0,100% 0,100% 100%,${edge - skew}% 100%)`;
-    fold.style.transform = `translate3d(${edge}vw,-50%,0) rotate(${Math.atan(skew * aspect / 50)}rad)`;
-    fold.style.opacity = String(ease(t, .05, .17) * (1 - ease(t, .59, .73)));
-    arrive(2, ease(t, .45, .87), (1 - ease(t, .45, .91)) * 8);
-    const writing = ease(t, .53, .78);
-    const underline = ease(t, .84, .95);
-    const approach = 1 - ease(t, .25, .53);
+  function signLetter(t: number) {
+    if (lastInk === t) return;
+    lastInk = t;
+    light.style.opacity = String(ease(t, .5, .76));
+    const press = ease(t, .9, .992);
+    stamp.style.opacity = String(ease(t, .9, .97));
+    stamp.style.transform = `translateY(${-35 * (1 - press)}%) rotate(${12 * (1 - press)}deg) scale(${1.38 - .38 * press})`;
+    const writing = ease(t, .61, .825);
+    const underline = ease(t, .875, .965);
+    const approach = 1 - ease(t, .47, .61);
     const lift = ease(t, .95, 1);
-    const point = t < .84 ? signature.getPointAtLength(writing * length) : flourish.getPointAtLength(underline * tail);
-    if (t > .78 && t < .84) {
-      const move = ease(t, .78, .84);
+    const point = t < .875 ? signature.getPointAtLength(writing * length) : flourish.getPointAtLength(underline * tail);
+    if (t > .825 && t < .875) {
+      const move = ease(t, .825, .875);
       point.x -= move * 207;
       point.y += move * 69 - Math.sin(move * Math.PI) * 36;
     }
@@ -174,80 +95,100 @@ export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
     // The point of the nib sits at the transform origin, not at the centre of the feather.
     const x = (point.x - 325) / 340 * 100;
     const y = (point.y - 55) / 110 * 100;
-    quill.style.transform = `translate3d(calc(${x * (1 - lift)}cqw + ${approach * 33}vw),calc(${y * (1 - lift)}cqh - ${approach * 26}svh),0) rotate(${approach * 63 + Math.sin(writing * 21) * 3 * (1 - lift)}deg) scale(${1 + approach * 1.6})`;
+    // The feather catches the light of the moon before the letter arrives.
+    quill.style.opacity = String(ease(t, .42, .49));
+    quill.style.transform = `translate3d(calc(${x * (1 - lift)}cqw - ${approach * 7}vw),calc(${y * (1 - lift)}cqh - ${approach * 51}svh),0) rotate(${-approach * 14 + Math.sin(writing * 21) * 3 * (1 - lift)}deg) scale(${1 + approach * .54})`;
   }
 
-  function pinJournal() {
-    header.style.position = "relative";
-    header.style.top = pin + "px";
+  // Pan the last surveyed summit to the optical centre. The small brass
+  // marker and the incoming lunar disc share a centre during the dissolve.
+  function map(progress: number, depart: number, arrive: number) {
+    const centre = ease(depart, .04, .44);
+    const enlarge = ease(depart, .21, .68);
+    const far = 1 - centre;
+    const scale = .94 + progress * .06 + enlarge * 1.35;
+    const opening = narrow ? 1 - ease(progress, 0, .12) : 0;
+    const x = far * width * (narrow ? .35 - .13 * opening : .324) - centre * mapWidth * scale * 51 / 640;
+    const y = far * (height * ((progress - .5) * .24 - (narrow ? .1 : 0)) - opening * mapWidth * .45)
+      + centre * mapWidth * scale * 225 / 640;
+    terrain.style.transform = `translate3d(${x}px,${y}px,0) rotate(${far * (progress - .5) * 16}deg) scale(${scale})`;
+    terrain.style.opacity = String(arrive * (1 - ease(depart, .43, .65)) *
+      (narrow ? .34 + .66 * centre + .46 * opening : .91));
+    const point = path.getPointAtLength(route * progress);
+    mark.style.transform = `translate3d(${point.x * 2}%,${point.y * 2}%,0) rotate(${progress * 90}deg)`;
   }
 
-  const draw = [forest, eclipse, paper];
+  function sky(arrive: number, progress: number, depart: number) {
+    const settle = ease(arrive, .59, .95) * (1 - ease(depart, .035, .31));
+    const rise = ease(arrive, .42, .69);
+    const full = ease(depart, .15, .35);
+    const expand = ease(depart, .27, .495);
+    const reading = narrow ? ease(progress, 0, .14) : 0;
+    const x = width * (narrow ? .37 + reading * .105 : -.287) * settle;
+    const y = height * (narrow ? -.31 : .216) * settle;
+    const size = .09 + rise * (1.34 - settle * (narrow ? .65 : .48));
+    const sunlight = ease(depart, .334, .49);
+    orbit.style.opacity = String(ease(arrive, .4, .49) * (1 - ease(depart, .46, .49))
+      * (narrow ? 1 - settle * (.16 + .59 * reading) : 1));
+    orbit.style.transform = `translate3d(${x}px,${y}px,0) scale(${size})`;
+    rings.style.transform = `rotate(${-65 + rise * 58 + progress * 94 + full * 86}deg) scale(${1 + expand * 2})`;
+    rings.style.opacity = String(.84 * (1 - ease(depart, .275, .436)));
+    shade.style.transform = `translate3d(${(21 + progress * 54 + full * 41) * rise}%, ${-16 * rise}%, 0)`;
+    moon.style.transform = `scale(${1 + expand * .68 * Math.hypot(width, height) / lunarWidth})`;
+    stars.style.opacity = String(ease(arrive, .27, .64) * (1 - ease(depart, .22, .46)));
+    stock.style.opacity = String(sunlight);
+  }
+
   return {
     clear,
-    measure(width: number, height: number) {
+    measure(w: number, h: number) {
       const travel = sections[0].querySelector<HTMLElement>(".forest-run")!.offsetHeight;
-      lastZoom = -1;
+      width = w;
+      height = h;
+      narrow = width <= 960 || height >= width;
+      mapWidth = terrain.offsetWidth;
+      lunarWidth = Math.max(1, orbit.offsetWidth);
+      previous = lastZoom = -1;
       magnification = Math.max(1, height * .84 / Math.max(1, woods.offsetHeight));
       zoomEnd = travel ? travel / (travel + height) : 1;
-      aspect = width / height;
-      // Read geometry only on resize, never in the scroll loop. A sticky
-      // heading can already be clamped by the bottom padding on short screens.
-      header.style.removeProperty("position");
-      header.style.removeProperty("top");
-      const padding = getComputedStyle(journal);
-      const top = Math.min(parseFloat(getComputedStyle(header).top),
-        height - parseFloat(padding.paddingBottom) - header.offsetHeight);
-      pin = journal.offsetHeight - height + top - parseFloat(padding.paddingTop);
-      if (active === 1) pinJournal();
-      skySize = .75 * Math.min(width, height);
-      originScale = compass.offsetWidth / skySize;
-      originX = width / 2 - header.offsetLeft - compass.offsetLeft - compass.offsetWidth / 2;
-      originY = height / 2 - top - compass.offsetTop - compass.offsetHeight / 2;
-      targetScale = destination.offsetWidth / (.315 * Math.min(width, height));
-      // Offset coordinates ignore the temporary translation of the incoming page.
-      targetX = -width / 2;
-      targetY = -height / 2;
-      for (let node: HTMLElement | null = destination; node && node !== sections[2]; node = node.offsetParent as HTMLElement | null) {
-        targetX += node.offsetLeft;
-        targetY += node.offsetTop;
-      }
     },
-    paint(index: number, y: number, start: number, end: number, dt: number) {
-      const target = clamp((y - start) / (end - start));
-      if (active !== index) {
-        clear();
-        active = index;
-        // Keep the forest composited until it actually leaves the viewport,
-        // even when navigation has already switched to the journal.
-        if (active === 0) sections[0].toggleAttribute("data-approach", true);
-        if (active === 1) pinJournal();
-        if (index > 0) layers[index - 1].hidden = false;
-        position = target < .16 ? 0 : target > .84 ? 1 : target;
+    paint(y: number, offsets: number[], ends: number[], dt: number) {
+      // Only ease the artwork. Content, links and touch inertia stay native.
+      const target = Math.max(ends[0], Math.min(y, offsets[3]));
+      const delta = target - previous;
+      const snap = previous < 0 || Math.abs(delta) > height * .75 || Math.abs(delta) < .45;
+      const pos = snap ? target : previous + delta * (1 - Math.exp(-dt / 74));
+      const last = previous;
+      previous = pos;
+      const travel = (i: number) => clamp((pos - ends[i]) / Math.max(1, offsets[i + 1] - ends[i]));
+      const read = (i: number) => clamp((pos - offsets[i]) / Math.max(1, ends[i] - offsets[i]));
+      const trees = travel(0), ascent = travel(1), letter = travel(2);
+      const inForest = y > ends[0] && y < offsets[1];
+      if (inForest !== approaching) {
+        approaching = inForest;
+        sections[0].toggleAttribute("data-approach", approaching);
       }
-      position += (target - position) * (1 - Math.exp(-dt / 88));
-      if (Math.abs(target - position) < .0005) position = target;
-      const from = sections[index];
-      const to = sections[index + 1];
-      // The forest uses native sticky positioning. Only the two instrument
-      // passages need to hold both canvases still across a scroll gap.
-      if (index !== 0) {
-        from.style.transform = `translate3d(0,${y - start}px,0)`;
-        to.style.transform = `translate3d(0,${y - end}px,0)`;
+      if (last !== pos) {
+        if (zoomEnd < 1) forest(trees);
+        // Stop updating the SVG once the summit has dissolved. A jump via
+        // navigation still sets both endpoints in a single frame.
+        if (last < offsets[2] || pos <= offsets[2]) {
+          map(read(1), ascent, ease(pos, offsets[1] - height * .85, offsets[1]));
+          night.style.opacity = String(ease(ascent, .24, .64));
+        }
+        if (last < 0 || last > ends[1] || pos >= ends[1]) sky(ascent, read(2), letter);
+        signLetter(letter);
       }
-      from.style.pointerEvents = position > .12 ? "none" : "";
-      to.style.pointerEvents = position < .84 ? "none" : "";
-      draw[index](position, to);
-      // Use the same damped position as the trees, including on reverse scroll.
-      // The lower edge darkens during the zoom, the top as the journal rises.
-      const chapter = index + (position >= (index === 0 ? zoomEnd : .5) ? 1 : 0);
-      return {
-        moving: position !== target,
-        top: index === 0 ? ease(position, zoomEnd * .86, .97) : chapter,
-        bottom: index === 0 ? ease(position / zoomEnd, .12, 1) : chapter,
-        chapter,
-        light: index === 0 ? 1 : 1 - ease(position, .02, .22) * (1 - ease(position, .8, .98)),
-      };
+      const moving = !snap;
+      if (pos < offsets[1] && zoomEnd < 1) {
+        return {
+          moving, chapter: trees >= zoomEnd ? 1 : 0,
+          top: ease(trees, zoomEnd * .86, .97),
+          bottom: ease(trees / zoomEnd, .12, 1),
+        };
+      }
+      const palette = 1 + ease(ascent, .24, .64) + ease(letter, .335, .49);
+      return { moving, chapter: Math.round(palette), top: palette, bottom: palette };
     },
   };
 }

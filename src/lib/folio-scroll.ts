@@ -7,10 +7,11 @@ const clamp = (value: number) => Math.max(0, Math.min(1, value));
 export function folioScroll(
   pane: HTMLElement,
   reduce: MediaQueryList,
-  onChapter: (index: number, progress: number, top: number, bottom: number, light: number) => void,
+  onChapter: (index: number, progress: number, top: number, bottom: number) => void,
 ) {
   const sections = chapters.slice(firstFolio).map(({ id }) => pane.querySelector<HTMLElement>("#" + id)!);
-  const [works, trail, studies] = sections;
+  const [works] = sections;
+  const signing = sections[3].querySelector<HTMLElement>(".letter-run")!;
   const passages = createPassages(pane, sections);
   const stage = works.querySelector<HTMLElement>(".works-stage")!;
   const forest = works.querySelector<HTMLElement>(".forest-run")!;
@@ -20,11 +21,6 @@ export function folioScroll(
   const prints = [...track.children] as HTMLElement[];
   const printEdges: number[] = [];
   const intro = works.querySelector<HTMLElement>(".works-intro")!;
-  const needle = trail.querySelector<SVGGElement>(".compass-hand")!;
-  const survey = trail.querySelector<SVGElement>(".survey")!;
-  const orbit = studies.querySelector<SVGGElement>(".study-orbit")!;
-  const stars = studies.querySelector<HTMLElement>(".star-field")!;
-  const thread = trail.querySelector<HTMLElement>(".route")!;
   let offsets: number[] = [];
   let ends: number[] = [];
   let stops: number[] = [];
@@ -39,8 +35,6 @@ export function folioScroll(
   let trackTarget = 0;
   let remaining = 0;
   let lastTime = 0;
-  let drift = 0;
-  let lastTurn = -1, lastSpin = -1;
   const sectionAt = (y: number) => offsets.reduce((index, offset, i) => y >= offset ? i : index, 0);
 
   const drawTrack = () => {
@@ -71,14 +65,13 @@ export function folioScroll(
     const segment = sectionAt(y);
     const next = offsets[segment + 1];
     const progress = next ? clamp((y - offsets[segment]) / (next - offsets[segment])) : 0;
-    const inPassage = !reduce.matches && next && y > ends[segment];
-    const pass = inPassage ? passages.paint(segment, y, ends[segment], next, dt) : null;
-    if (!pass) passages.clear(segment === 1 && distance > 0 && !reduce.matches);
+    const pass = reduce.matches || (!distance && y < offsets[1])
+      ? null : passages.paint(y, offsets, ends, dt);
     const i = pass?.chapter ?? sectionAt(y + height * .45);
     const top = pass?.top ?? sectionAt(y + 52);
     const bottom = pass?.bottom ?? sectionAt(y + height - 50);
     onChapter(firstFolio + i, firstFolio + segment + progress,
-      firstFolio + top, firstFolio + bottom, pass?.light ?? 1);
+      firstFolio + top, firstFolio + bottom);
     if (reduce.matches) return;
 
     let moving = pass?.moving;
@@ -100,27 +93,7 @@ export function folioScroll(
       }
       drawTrack();
     }
-    // Let the needle and orbits follow the text with a little inertia.
-    const targetDrift = Math.min(ends[2], Math.max(offsets[1], y));
-    if (Math.abs(targetDrift - drift) > height || Math.abs(targetDrift - drift) < .5) drift = targetDrift;
-    else {
-      drift += (targetDrift - drift) * (1 - Math.exp(-dt / 96));
-      moving = true;
-    }
     if (moving) frame = requestAnimationFrame(paint);
-    const turn = clamp((drift - offsets[1]) / Math.max(1, ends[1] - offsets[1]));
-    if (turn !== lastTurn) {
-      lastTurn = turn;
-      needle.style.transform = `rotate(${-31 + turn * 106}deg)`;
-      survey.style.transform = `rotate(${turn * 14}deg) scale(${1 + turn * .1})`;
-      thread.style.transform = `translateY(${-94 * (1 - turn)}%)`;
-    }
-    const spin = clamp((drift - offsets[2]) / Math.max(1, ends[2] - offsets[2]));
-    if (spin !== lastSpin) {
-      lastSpin = spin;
-      orbit.style.transform = `rotate(${spin * 145}deg)`;
-      stars.style.transform = `translateY(${-spin * 21}%) rotate(${spin * 12}deg)`;
-    }
   };
   const request = () => {
     if (enabled && !frame) frame = requestAnimationFrame(paint);
@@ -142,16 +115,18 @@ export function folioScroll(
     works.style.setProperty("--run", distance ? distance + height * .14 + "px" : "0px");
     offsets = sections.map(section => section.offsetTop);
     ends = sections.map((section, i) => offsets[i] + section.offsetHeight - height);
+    // Contact opens on the signed sheet. Native scrolling can still reveal
+    // content below it on landscape phones with a short viewport.
+    offsets[3] += signing.offsetHeight;
     ends[0] = pinned ? ends[0] - forest.offsetHeight : offsets[1];
     passages.measure(width, height);
     x = Math.min(distance, pane.scrollTop);
     if (distance) drawTrack();
     else {
       printEdges.length = 0;
-      for (const node of [track, ...prints, ...woods, needle, orbit, survey, stars]) node.style.removeProperty("transform");
+      for (const node of [track, ...prints, ...woods]) node.style.removeProperty("transform");
       intro.style.removeProperty("--shift");
-      thread.style.removeProperty("transform");
-      lastTurn = lastSpin = -1;
+      passages.clear();
     }
     request();
   };

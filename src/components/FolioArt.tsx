@@ -19,81 +19,95 @@ export function StudioLight({ ivy = false }: { ivy?: boolean }) {
   );
 }
 
-export function WindowLight() {
+// A copperplate contour repeated at different elevations. The darker lower
+// edges give each ridge the depth of a separate sheet of dyed paper.
+function Relief() {
   return (
-    <div className="window-light" aria-hidden="true">
-      <div><Motes count={24} /></div>
-    </div>
-  );
-}
-
-export function SurveyLines() {
-  return (
-    <svg className="survey" viewBox="-300 -300 600 600" aria-hidden="true" fill="none" stroke="currentColor">
-      {Array.from({ length: 28 }, (_, i) => (
-        <path key={i} strokeWidth={i % 5 ? .6 : 1.5}
-          transform={`rotate(${i * 2.2}) scale(${(.56 + i * .027).toFixed(3)})`}
-          d="M-220 40C-271 -10 -256 -94 -195 -123S-89 -113 -60 -170S41 -259 102 -186S146 -130 204 -94S241 26 183 64S112 115 107 170S6 250 -43 214S-67 159 -130 156S-171 91 -220 40Z" />
+    <svg viewBox="0 0 640 840" className="relief" fill="none">
+      <defs>
+        <path id="hill" vectorEffect="non-scaling-stroke" d="M-152 40C-147 8-123 7-117-12S-127-45-90-67Q-61-78-53-98C-40-118-27-108-9-135S48-182 79-149S69-120 106-96Q128-82 116-57C100-26 163-30 148 9S105 39 100 63C96 78 47 73 38 100S15 104-2 123C-36 161-55 111-76 109S-122 112-129 81Q-128 60-152 40Z" />
+        <linearGradient id="ridge" x2=".55" y2="1">
+          <stop stopColor="#d4ce92" stopOpacity=".22" />
+          <stop offset=".46" stopColor="#5a8869" stopOpacity=".13" />
+          <stop offset="1" stopColor="#091f1d" stopOpacity=".27" />
+        </linearGradient>
+        <pattern id="grid" width="70" height="70" patternUnits="userSpaceOnUse">
+          <path d="M70 0H0V70M30 35H40M35 30V40" stroke="#d0d5aa" strokeWidth=".8" />
+        </pattern>
+        <g id="summit">
+          {Array.from({ length: 22 }, (_, i) => {
+            const scale = (1.12 - i * .048).toFixed(3);
+            const major = i % 4 === 0;
+            return (
+              <g key={i} transform={`translate(${-i * 1.1} ${i * .63}) rotate(${i * 2}) scale(${scale})`}>
+                {major && <use href="#hill" y="4" stroke="#091c16" strokeWidth="3" opacity=".35" />}
+                <use href="#hill" fill={major ? "url(#ridge)" : "none"} stroke={major ? "#bfc39a" : "#a4bd9d"} strokeOpacity={major ? ".7" : ".44"} strokeWidth={major ? ".95" : ".65"} />
+              </g>
+            );
+          })}
+        </g>
+      </defs>
+      <g opacity=".65">
+        <use href="#summit" transform="translate(72 642) rotate(29) scale(1.18 1.79)" />
+        <use href="#summit" transform="translate(565 460) rotate(14) scale(.91 1.41)" />
+        <use href="#summit" transform="translate(146 60) rotate(65) scale(.93 1.56)" />
+      </g>
+      <use href="#summit" transform="translate(383 192) rotate(-44) scale(1.12 1.48)" />
+      <use href="#summit" transform="translate(312 597) rotate(31) scale(1.09 1.37)" />
+      <path fill="url(#grid)" opacity=".24" d="M0 0h640v840H0Z" />
+      <path className="trail-path" d="M422 729C430 661 332 673 351 610S411 542 339 499S177 453 202 391S357 389 385 333S267 254 371 195" stroke="#f6db9e" strokeWidth="1.7" strokeDasharray="3 6" strokeLinecap="round"/>
+      {[[422,729],[351,610],[339,499],[202,391],[385,333],[371,195]].map(([x,y]) => (
+        <circle key={y} cx={x} cy={y} r="4.5" fill="#284535" stroke="#f6db9e" strokeWidth="1.5" />
       ))}
     </svg>
   );
 }
 
-export function NightSky() {
+const graduations = Array.from({ length: 120 }, (_, i) => {
+  const angle = i * Math.PI / 60;
+  const r = i % 10 ? i % 5 ? 173 : 168 : 161;
+  const at = (radius: number) => [Math.cos(angle), Math.sin(angle)].map(n => Math.round(n * radius)).join(" ");
+  return `M${at(r)}L${at(177)}`;
+}).join("");
+
+function Observatory() {
   return (
-    <div className="observatory" aria-hidden="true">
-      <div className="night-air">
-        <svg viewBox="0 0 480 300" fill="none" stroke="currentColor">
-          <path d="M9 253 80 195 137 211 241 101 342 128 445 61 398 178 342 128M398 178 310 239 241 101" strokeWidth=".7" />
-          {[[9,253],[80,195],[137,211],[241,101],[342,128],[445,61],[398,178],[310,239]].map(([cx,cy],i) =>
-            <circle key={cx} cx={cx} cy={cy} r={i % 3 ? 2 : 4} fill="currentColor" />)}
-        </svg>
-        <span /><span />
-        <div className="star-field">
-          {Array.from({ length: 44 }, (_, i) => (
-            <i key={i} style={{
-              left: (i * 2317 % 100) + "%", top: ((i * i * 13 + i * 3) % 101) + "%",
-              animationDelay: -i * .61 + "s",
-            }} />
-          ))}
-        </div>
-      </div>
+    <div className="observatory">
+      <svg className="meridians" viewBox="-220 -220 440 440" stroke="currentColor" fill="none">
+        <circle r="181" />
+        <circle r="159" opacity=".56" />
+        <path d={graduations} />
+        <ellipse rx="219" ry="94" transform="rotate(-27)" />
+        <ellipse rx="200" ry="137" transform="rotate(53)" opacity=".55" />
+        <g fill="currentColor" stroke="none">
+          <circle cx="195" cy="-100" r="5" />
+          <path d="M0 165Q1 181 16 181Q1 182 0 197Q-1 182-16 181Q-1 181 0 165" />
+          <circle cx="-159" r="3" />
+        </g>
+      </svg>
+      <div className="lunar-plate"><div className="terminator" /></div>
     </div>
   );
 }
 
-const dial = Array.from({ length: 180 }, (_, i) => {
-  const a = i * Math.PI / 90;
-  const length = i % 15 === 0 ? 23 : i % 5 === 0 ? 14 : 6;
-  const point = (r: number) => [Math.round(Math.cos(a) * r), Math.round(Math.sin(a) * r)].join(" ");
-  return `M${point(272)}L${point(272 - length)}`;
-}).join("");
-
-export function Passages() {
+// One sticky backdrop across the last three chapters keeps native scrolling
+// and the text's focus order intact, even during the longest transitions.
+export function Landscape() {
   return (
-    <div className="passages" aria-hidden="true">
-      <div className="eclipse-pass" hidden>
-        <div className="night-ground" />
-        <div className="sky-window">
-          <div className="brass-limb">
-            <svg viewBox="-300 -300 600 600" fill="none" stroke="currentColor">
-              <circle r="276" /><circle r="247" />
-              <path d={dial} />
-              {Array.from({length: 12}, (_, i) => (
-                <g key={i} transform={`rotate(${i * 30})`}>
-                  <text y="-223" fontSize="13" fill="currentColor" stroke="none" textAnchor="middle">{i * 30}°</text>
-                  <path d="M0 -258l-4 10h8Z" fill="currentColor" />
-                </g>
-              ))}
-            </svg>
-          </div>
-          <div className="armillary">
-            <i /><i /><i />
-          </div>
-        </div>
-        <div className="lunar-disk" />
+    <div className="landscape" aria-hidden="true">
+      <div className="night-paper" />
+      <div className="firmament">
+        <Motes count={40} />
       </div>
-      <div className="paper-pass" hidden><div /></div>
+      <div className="terrain">
+        <Relief />
+        <svg className="trail-mark" viewBox="-25 -25 50 50" fill="#ffe1a3">
+          <circle r="24" fill="#244438" stroke="#f4d393" />
+          <path d="M0-20C2-5 4-2 17 0 4 2 2 5 0 20-2 5-4 2-17 0-4-2-2-5 0-20Z" />
+        </svg>
+      </div>
+      <Observatory />
+      <div className="letter-stock" />
     </div>
   );
 }

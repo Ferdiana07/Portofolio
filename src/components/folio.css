@@ -23,25 +23,34 @@
   mask-image: linear-gradient(transparent, black 19%, black);
 }
 /* Fade the backing canvas over a wider area than the controls themselves. */
-.site-nav:is([data-folio="3"], [data-folio="4"])::before {
+.site-nav:is([data-folio="3"], [data-folio="4"], [data-folio="5"])::before {
   inset-block-end: -8svh;
   mask-image: linear-gradient(black 14%, #000f 35%, #000b 54%, #0004 78%, transparent);
 }
-.journey-dock:is([data-folio="3"], [data-folio="4"])::before {
+.journey-dock:is([data-folio="3"], [data-folio="4"], [data-folio="5"])::before {
   inset-block-start: -7svh;
   mask-image: linear-gradient(transparent, #0003 12%, #000a 29%, #000e 44%, black 62%);
 }
-.site-nav:is([data-folio="3"], [data-forest-blend])::before { opacity: calc(.68 + .32 * var(--forest-mix, 0)); }
-.journey-dock:is([data-folio="3"], [data-forest-blend])::before { opacity: calc(.3 + .7 * var(--forest-mix, 0)); }
+/* Let long lines of type dissolve before they reach the controls. */
+.site-nav:is([data-folio="4"], [data-folio="5"], [data-folio="6"])::before {
+  inset-block-end: -8svh;
+  mask-image: linear-gradient(black calc(100% - 8svh - 8px), #000b calc(100% - 5svh), transparent);
+}
+.journey-dock:is([data-folio="4"], [data-folio="5"], [data-folio="6"])::before {
+  inset-block-start: -7svh;
+  mask-image: linear-gradient(transparent, #0005 2svh, black calc(7svh - 4px));
+}
+.site-nav:is([data-folio="3"], [data-palette-blend="3"])::before { opacity: calc(.68 + .32 * var(--palette-mix, 0)); }
+.journey-dock:is([data-folio="3"], [data-palette-blend="3"])::before { opacity: calc(.3 + .7 * var(--palette-mix, 0)); }
 /* Keep the lettering distinct as the canvas passes through midtones. */
-:is(.site-nav, .journey-dock)[data-forest-blend] {
+:is(.site-nav, .journey-dock)[data-palette-blend="3"] {
   transition: color 170ms ease;
   text-shadow: 0 1px 3px #1c211b44;
 }
-:is(.site-nav, .journey-dock)[data-forest-blend][data-folio="4"] {
+:is(.site-nav, .journey-dock)[data-palette-blend="3"][data-folio="4"] {
   text-shadow: 0 1px 3px #091914a8;
 }
-:is(.site-nav, .journey-dock)[data-forest-blend][data-transitioning=false]
+:is(.site-nav, .journey-dock)[data-palette-blend][data-transitioning=false]
   :is(.sound-toggle[aria-pressed], .menu-button, .chapter-arrows button) {
   color: inherit;
   transition: transform 160ms ease, opacity 220ms ease;
@@ -186,120 +195,85 @@
 .works-end .print-stack { width: min(14vw, 22svh);  }
 .works-end p { max-width: 21ch; text-wrap: balance; font-weight: 650; }
 
-/* A continuous thread joins the dates. The compass turns as the entries pass. */
-.trail {
-  display: grid;
-  grid-template-columns: 40% 56%;
-  justify-content: space-between;
-  padding: 18svh var(--gutter) 22svh;
+/* The journal moves like a column of short, independent stories. */
+.trail { isolation: isolate; overflow: clip; }
+.trail-entry {
+  padding: 16svh var(--gutter);
+  min-height: 83svh;
+  display: flex;
+  align-items: center;
 }
-.trail > header {
-  position: sticky;
-  top: 19svh;
-  align-self: start;
+.trail-entry:first-of-type { padding-top: 28svh; }
+.trail-entry:last-of-type { padding-bottom: 21svh; }
+.trail-copy { margin-left: 7vw; width: min(65vw, 1040px); }
+.trail-meta, .journey .trail-meta h2 {
+  font: 650 clamp(.9rem, 1.16vw, 1.25rem)/1.55 var(--font-geist), sans-serif;
+  letter-spacing: .005em;
+  text-shadow: none;
 }
-.journey .trail h2 { font-size: min(6.6vw, 10svh); }
-.trail > header p { margin: 1em 0 0 .3em; }
-.compass {
-  width: min(23vw, 38svh, 380px);
-  aspect-ratio: 1;
-  margin: 5svh 0 0 3vw;
-  border-radius: 50%;
-  background: #6e4924 url(/images/journal-compass.webp) center / cover;
-  box-shadow: inset 0 0 0 1px #352414, 1px 3px #5a3922, 2px 6px 2px #241a10,
-    4px 9px 8px #05160ee6, 14px 24px 32px #041810ad, -7px -9px 25px #ecdcaa1c;
-}
-.compass svg { display: block; width: 100%; }
-.compass-hand { filter: drop-shadow(1.5px 2.5px 1.3px #210d00a8); }
-.trail-line {
-  --indent: clamp(34px, 4.2vw, 82px);
-  position: relative;
-  padding: 3svh 0 3svh var(--indent);
-}
-.trail-line::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 -8px;
-  width: 16px;
-  background:
-    linear-gradient(90deg, transparent 6px, #071f19 7px 9px, #bdd2a958 10px, transparent 11px),
-    repeating-linear-gradient(#dcc28a88 0 1px, transparent 1px 40px) left / 100% 100%,
-    repeating-linear-gradient(#c5b78d55 0 1px, transparent 1px 8px) center / 8px 100% no-repeat;
-  mask-image: linear-gradient(transparent, black 4%, black 92%, transparent);
-}
-.trail-line article { position: relative; margin-bottom: 14svh; max-width: 58ch; }
-.trail-period, .trail-line small { color: #e0c48b; font-size: .9em; }
-.trail-line small { display: block; margin-top: 1em; }
-.trail-line article::before {
-  content: "";
-  position: absolute;
-  top: .72em;
-  left: calc(-1 * var(--indent));
-  translate: -50% -50%;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 42% 36%, #fff1b4, #b68644 17%, #553417 26%, transparent 30%),
-    radial-gradient(circle, #142e27 48%, transparent 51%, transparent 59%, #231a0c 63%, transparent 69%),
-    conic-gradient(#bc8947, #ffe1a1, #6e5027, #c68f50, #ffecbd, #79562f, #bc8947);
-  box-shadow: 0 0 0 3px #213b32, -3px -3px 6px #b9d6a735, 3px 5px 7px #071912c7;
-}
-.trail-line h3, .studies h3 {
-  font: 600 clamp(2.2rem, 3.6vw, 4.8rem)/1.08 var(--font-display), serif;
+.trail-meta { display: flex; align-items: center; flex-wrap: wrap; color: var(--chapter-accent); gap: .25em 1em; }
+.trail-dates { display: inline-flex; align-items: center; gap: 1em; font-weight: 500; }
+.trail-dates::before { content: ""; width: 3em; height: 1px; background: currentColor; }
+.trail-entry h3, .study-index h3 {
+  font: 680 min(8vw, 13svh, 9rem)/1.02 var(--font-display), Georgia, serif;
   text-wrap: balance;
-  letter-spacing: -.045em;
-  margin: .32em 0;
+  letter-spacing: -.058em;
+  margin: .2em 0 .25em -.032em;
+  text-shadow: 0 1px var(--neu-light), 1px 4px 5px var(--neu-dark);
 }
-.journey .trail h2 {
-  font-weight: 650;
-  letter-spacing: -.045em;
-  text-shadow: 0 1px #655336, 1px 3px 3px #0d221ecc, -1px -1px #fff7d273;
-}
-.trail > header p, .trail-line small {
-  font: italic 1.15em/1.35 Georgia, "Times New Roman", serif;
-  color: #e6d2aa;
-}
-.trail-period { font-weight: 700; letter-spacing: .035em; }
-.trail-line h3 {
-  color: #fff0d6;
-  font-weight: 600;
-  letter-spacing: -.028em;
-  line-height: 1.12;
-  text-shadow: 0 1px #806744, 1px 3px 4px #041612cf;
-}
-.trail-line h4 { font-weight: 700; margin-bottom: .9em; color: #eadab7; }
-.trail-line h4 + p { color: #e0e7db; font-weight: 500; letter-spacing: .004em; line-height: 1.72; }
+.trail-entry h3.long-name { font-size: min(5.55vw, 9svh, 6rem); line-height: 1.08; }
+.trail-role { font-size: clamp(1.05rem, 1.55vw, 1.65rem); font-weight: 750; line-height: 1.4; }
+.trail-role span { font-weight: 500; white-space: nowrap; }
+.trail-note { margin-top: 1em; max-width: 51ch; color: #e2e8de; font-weight: 500; text-wrap: pretty; }
+.trail-entry .chapter-secondary { margin-top: 1.65em; }
 
-/* The second blue canvas echoes the sky in the opening chapters. */
-.studies { padding: 16svh var(--gutter) 23svh; }
-.studies > header, .studies article { display: grid; grid-template-columns: 39% 58%; justify-content: space-between; }
-.studies > header { align-items: center; grid-template-columns: 70% 26%; margin-bottom: 9svh; }
-.study-sky { width: 100%; overflow: visible; color: var(--chapter-accent); filter: drop-shadow(4px 6px 4px #061d49a1); }
-.studies article { position: relative; padding: 4svh 0 8svh; }
-.studies article::before, .studies li + li::before {
-  position: absolute;
-  content: "";
-  inset: 0 0 auto;
-  height: 2px;
-  background: #0e224d96;
-  box-shadow: 0 1px 1px #bbd4ff4a;
+.journey .studies {
+  background-position: center top;
+  display: grid;
+  grid-template-columns: 39% 53%;
+  justify-content: space-between;
+  align-items: start;
+  padding: 13svh var(--gutter) 23svh;
 }
-.studies h3 {
-  margin: .25em 0;
-  font-size: clamp(2rem, 3vw, 4.2rem);
-  color: var(--chapter-accent);
+.studies-intro {
   position: sticky;
-  align-self: start;
-  top: 16svh;
+  top: 15svh;
+  padding-top: 5svh;
 }
-.studies li { position: relative; display: grid; gap: .25em; padding: 1.2em 0; }
-.studies li:first-child { padding-top: .5em; }
-.studies li :is(span, a) { font-size: clamp(1.15rem, 1.8vw, 2.3rem); line-height: 1.3; font-weight: 650; letter-spacing: -.035em; }
-.studies li a:hover { text-decoration: underline; }
-.studies li svg { display: inline; }
-.studies li small { color: #cfdaed; font-size: .9em; }
-.studies .chapter-secondary { margin-left: 42%; }
-.postscript {
+.journey .studies-intro h2 {
+  font-size: min(7.65vw, 12svh, 8rem);
+  font-weight: 800;
+  letter-spacing: -.057em;
+  line-height: 1;
+}
+.studies-intro h2 span { position: relative; }
+.studies-intro h2 svg { width: 99%; position: absolute; bottom: -.01em; left: .055em; color: var(--chapter-accent); }
+.studies-intro p { max-width: 31ch; margin-top: clamp(2em, 3.15vw, 3.75rem); text-wrap: balance; }
+.study-index article { padding: 5svh 0; }
+.study-index h3 {
+  font-size: clamp(2rem, 3.25vw, 3.75rem);
+  color: var(--chapter-ink);
+  margin: 0 0 .5em;
+  line-height: 1.15;
+  letter-spacing: -.04em;
+}
+.study-index li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1em;
+  padding: 1em 0;
+  line-height: 1.4;
+  border-top: 1px solid #f4eddb35;
+}
+.study-index li :is(span, a) { font-weight: 600; text-wrap: pretty; }
+.study-index li a:hover { text-decoration: underline; text-underline-offset: .2em; }
+.study-index li svg { display: inline; }
+.study-index li small { font-size: .88em; color: #f5d9a5; flex-shrink: 0; max-width: 36%; text-align: right; }
+.studies .chapter-secondary { grid-column: 2; justify-self: start; }
+.letter-sheet {
+  position: relative;
+  min-height: 100svh;
   padding: max(16svh, 104px) 5vw max(16svh, 116px);
   display: flex;
   flex-direction: column;
@@ -317,13 +291,20 @@
 
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .trail-line article, .studies li {
+    .trail-copy, .study-index article, .studies-intro {
       animation: read-ink linear both;
       animation-timeline: view();
-      animation-range: entry 5% entry 85%;
+      animation-range: entry 5% entry 75%;
     }
+    .studies { view-timeline-name: --notes; }
+    .studies-intro h2 svg {
+      animation: underline-notes linear both;
+      animation-timeline: --notes;
+      animation-range: entry 40% entry 92%;
+    }
+    @keyframes underline-notes { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
     @keyframes read-ink {
-      from { opacity: .35; translate: 0 26px; }
+      from { opacity: .15; translate: 0 2.5rem; }
       to { opacity: 1; translate: 0 0; }
     }
   }
@@ -340,20 +321,15 @@
   .work-print, .works-end { width: var(--print); }
   .work-print .work-caption { font-size: clamp(1.52rem, 5.9vw, 2.3rem); }
   .works-end .print-stack { width: min(42vw, 21svh); }
-  .trail { display: block; padding: 14svh var(--gutter) 18svh; }
-  .trail > header { position: relative; top: 0; margin-bottom: 8svh; }
-  .trail > header p { font-size: .86em; }
-  .journey .trail h2 { font-size: 11vw; }
-  .compass { position: absolute; margin: 0; top: -2svh; right: 0; width: 27vw; }
-  .trail-line article { margin-bottom: 10svh; }
-  .trail-line h3 { font-size: clamp(1.8rem, 6.5vw, 3.2rem); }
-  .trail-period, .trail-line small { font-size: .82em; }
-  .studies { padding-block: 14svh 18svh; }
-  .studies > header { grid-template-columns: 57% 39%; margin-bottom: 6svh; }
-  .journey .studies h2 { font-size: 12vw; }
-  .studies article { display: block; padding: 3svh 0; }
-  .studies h3 { position: static; margin: 0 0 .5em; }
-  .studies .chapter-secondary { margin: 0; }
+  .trail-copy { margin: 0; width: 90%; }
+  .trail-entry h3 { font-size: 11vw; }
+  .trail-entry h3.long-name { font-size: 7.4vw; }
+  .journey .studies { display: block; padding-block: max(106px, 15svh) max(120px, 20svh); }
+  .studies-intro { position: static; padding-top: 0; margin-bottom: 4svh; }
+  .journey .studies-intro h2 { font-size: min(10.4vw, 8svh); }
+  .studies-intro br { display: none; }
+  .studies-intro p { max-width: 45ch; margin-top: max(1.4em, 4.5vw); }
+  .study-index article { padding: 3.5svh 0; }
   .postscript p { max-width: 32ch; }
   .journey .postscript h2 { font-size: 13vw; }
   .post-social { gap: 10px; }
@@ -379,15 +355,9 @@
   .works-stage { --print: min(86vw, 54svh); }
   .work-print .work-caption { margin-block: 1.5svh 1svh; }
 }
-@media (max-height: 630px) {
-  .trail > header { position: relative; top: 0; }
-  .studies h3 { position: static; }
-  .trail, .studies { padding-block: 112px; }
-}
 @media (max-height: 630px) and (min-width: 640px) {
   .site-nav[data-folio] { top: 6px; height: 46px; }
   .journey[data-enhanced=true] .journey-dock[data-folio] { bottom: 6px; padding-top: 0; }
-  .journey-dock[data-folio]:not([data-folio="3"], [data-folio="4"]) .journey-rail { display: none; }
   .journey-dock[data-folio] .journey-rail { top: -10px; height: 12px; }
   .journey-dock[data-folio] .journey-rail svg { height: 12px; }
 }
@@ -425,5 +395,32 @@
   .works-intro { display: block; }
   .works-intro p { max-width: none; margin-top: 1em; }
   .work-print { display: block; }
+}
 
+@media (max-width: 640px) {
+  .trail-entry { min-height: 76svh; padding-block: 12svh; }
+  .trail-entry:first-of-type { min-height: 90svh; padding-top: 27svh; }
+  .trail-entry:last-of-type { padding-bottom: 22svh; }
+  .trail-copy { width: 100%; }
+  .trail-meta, .journey .trail-meta h2 { font-size: clamp(.7rem, 3.3vw, .9rem); column-gap: .75em; }
+  .trail-dates { gap: .7em; }
+  .trail-dates::before { width: 1.65em; }
+  .trail-entry h3 { font-size: 12vw; margin-block: .42em; }
+  .trail-entry h3.long-name { font-size: 9.5vw; }
+  .trail-note { line-height: 1.55; }
+  .study-index h3 { font-size: 7.9vw; }
+  .study-index li { flex-direction: column; gap: .35em; }
+  .study-index li small { max-width: none; text-align: left; }
+}
+@media (max-height: 630px) and (min-width: 641px) {
+  .trail-entry { padding-block: 90px; }
+  .trail-entry:first-of-type { padding-top: 90px; }
+  .trail-copy { width: 82%; }
+  .trail-entry h3, .trail-entry h3.long-name { font-size: clamp(1.8rem, 9.5svh, 3.5rem); }
+  .journey .studies { padding-block: 90px; }
+  .studies-intro { position: static; }
+}
+@media (max-height: 600px) and (max-width: 640px) {
+  .trail-entry:first-of-type { padding-top: 102px; }
+  .trail-entry:last-of-type { padding-bottom: 120px; }
 }

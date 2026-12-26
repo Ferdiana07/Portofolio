@@ -1,0 +1,193 @@
+/* Map, planetarium, letter. Scroll a readable document over one sheet,
+   with no empty animation space before JS or under reduced motion. */
+.landscape { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .journey[data-enhanced=true] .landscape {
+    display: block;
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    margin-bottom: -100svh;
+    overflow: clip;
+    pointer-events: none;
+    background: #233c33 url(/images/linen-pine.webp) center top / 216px;
+  }
+  .journey[data-enhanced=true] :is(.trail, .studies, .postscript) { background: transparent; }
+  .journey[data-enhanced=true] .trail { margin-bottom: 154svh; }
+  .journey[data-enhanced=true] .studies { margin-bottom: 143svh; }
+  .journey[data-enhanced=true] .letter-sheet { position: sticky; top: 0; }
+  .journey[data-enhanced=true] .letter-run { height: 83svh; }
+}
+.landscape > * { position: absolute; }
+.night-paper, .letter-stock, .firmament {
+  inset: 0;
+  opacity: 0;
+}
+.night-paper {
+  background: radial-gradient(at 15% 78%, #95b4cf29, transparent 55%),
+    linear-gradient(148deg, #041c401a, transparent 67%, #02122a26),
+    #203e74 url(/images/linen-lapis.webp) center / 216px;
+}
+.letter-stock {
+  background: radial-gradient(at 70% 40%, #ffefcc70, transparent 72%),
+    #e9e7de url(/images/linen-ivory.webp) center / 216px;
+}
+
+/* Topography, printed in successive tints of the green ground. */
+.terrain {
+  top: 50%;
+  left: 50%;
+  width: min(56vw, 94svh);
+  aspect-ratio: 640 / 840;
+  translate: -50% -50%;
+}
+.relief {
+  width: 100%;
+  color: #ecd39a;
+  mask-image: radial-gradient(ellipse, black 33%, #000c 54%, transparent 72%);
+}
+.trail-mark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 7.8125%;
+  translate: -50% -50%;
+}
+.journey:is([data-active=experience], [data-active=certifications]) :is(.terrain, .relief) {
+  will-change: transform;
+}
+
+/* Brass graduations sit outside the small painted lunar study. */
+.observatory {
+  top: 50%;
+  left: 50%;
+  width: min(16vw, 20svh);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  opacity: 0;
+}
+.meridians {
+  will-change: transform;
+  position: absolute;
+  inset: -52%;
+  width: 204%;
+  color: #f1d8a2;
+  stroke-width: .85;
+}
+.lunar-plate {
+  /* Keep the small painted disc cached across the chapter change. */
+  will-change: transform;
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  border-radius: 50%;
+  background: linear-gradient(140deg, #f3e5c960, #31427160),
+    url(/images/luna.webp) center / 103%, #e6d9b2;
+  box-shadow: inset -4px -4px 17px #182a466e, inset 2px 1px 4px #ffedb4,
+    0 0 3vw #ffe5ab26, 0 5px 18px #041d3940;
+}
+.terminator {
+  position: absolute;
+  inset: -4%;
+  border-radius: inherit;
+  background: radial-gradient(circle at 40% 42%, #0f254bc9, #193462f7 72%), url(/images/linen-lapis.webp) center / 216px;
+  box-shadow: -4px -1px 10px #23385878;
+}
+.firmament {
+  mask-image: linear-gradient(110deg, black 26%, #0004 55%, #0008);
+}
+.firmament i {
+  position: absolute;
+  height: 2px;
+  width: 2px;
+  border-radius: 50%;
+  background: #ffdfab;
+  box-shadow: 0 0 5px #ffeba5;
+}
+.firmament i:nth-child(6n) {
+  width: 12px;
+  height: 14px;
+  clip-path: polygon(50% 0, 59% 39%, 100% 50%, 59% 59%, 50% 100%, 40% 59%, 0 50%, 40% 40%);
+}
+
+/* A debossed monogram in vermilion sealing wax. */
+.letter-head { display: contents; }
+.impression {
+  position: absolute;
+  right: 11%;
+  bottom: 21%;
+  width: min(9vw, 14svh);
+  aspect-ratio: 1;
+  pointer-events: none;
+  rotate: -13deg;
+  filter: drop-shadow(2px 6px 3px #49250c49);
+}
+.wax {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 49% 43% 46% 48% / 48% 52% 42% 47%;
+  background: radial-gradient(ellipse at 47% 47%, #792119 43%, transparent 60%),
+    conic-gradient(#983528, #b94731, #702319, #a93829, #70231b, #c95538, #983528);
+  box-shadow: inset 3px 4px 3px #e8875da1, inset -3px -4px 3px #3a0d0ccc, 0 1px 1px #420f08;
+}
+.wax::before, .wax::after {
+  content: "";
+  position: absolute;
+  inset: 10%;
+  border-radius: 50%;
+  box-shadow: inset 1px 3px 4px #42100d, inset -1px -2px 3px #e9805291,
+    0 -1px 1px #ed7845a8, 0 2px 1px #54120c;
+}
+.wax::before { background: radial-gradient(at 80% 72%, #b7493194, #74180e8a), var(--canvas-weave) center / 90px; }
+.wax::after { inset: 17%; border: 1px dashed #66190e; }
+.wax span {
+  z-index: 1;
+  font: 800 min(2.1vw, 3.3svh)/1 var(--font-display), Georgia, serif;
+  color: #932e20;
+  letter-spacing: -.09em;
+  text-shadow: 0 1px 1px #ef8654, 0 -1px 1px #3d0d0c;
+}
+@media (max-width: 960px), (max-aspect-ratio: 1/1) {
+  .observatory { width: min(28vw, 17svh); }
+  .terrain { width: min(94vw, 76svh); }
+  .impression { right: 8vw; bottom: 17svh; width: min(12vw, 10svh); }
+  .wax span { font-size: min(2.8vw, 2.3svh); }
+}
+@media (max-width: 640px) {
+  .observatory { width: min(23vw, 13svh); }
+  .letter-head { display: grid; place-items: center; width: 100%; }
+  .impression { right: auto; left: 2%; bottom: auto; top: 36%; translate: 0 -50%; width: min(14vw, 8svh); }
+  .wax span { font-size: min(3.4vw, 2svh); }
+  .firmament i:nth-child(odd) { display: none; }
+  .firmament i:nth-child(6n) { width: 7px; height: 9px; }
+  .firmament { mask-image: linear-gradient(90deg, #0007, #0003 45%, #000b); }
+  .journey .studies-intro h2 { font-size: min(9.5vw, 8svh); }
+}
+@media (max-height: 630px) and (min-width: 641px) {
+  .letter-sheet { padding: 56px 3vw 75px; }
+  .ink-signature { width: 35svh; margin: 0; }
+  .journey .postscript h2 { font-size: 12svh; }
+  .postscript p, .post-social { margin: 1.8svh 0; }
+  .postscript p { max-width: none; font-size: .87rem; }
+  .post-address { font-size: 1.1rem; }
+  .post-social a { flex-direction: row; padding: 9px 14px; }
+  .postscript small { max-width: none; }
+  .impression { width: 15svh; right: 9%; bottom: 28%; }
+  .wax span { font-size: 3.4svh; }
+  .journey[data-enhanced=true] .letter-run { height: 40svh; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .journey[data-active=certifications] .firmament i:nth-child(3n) {
+    animation-name: starlight;
+    animation-iteration-count: infinite;
+    animation-direction: alternate;
+  }
+  @keyframes starlight {
+    from { opacity: .23; transform: translateY(3px); }
+    to { opacity: 1; transform: translateY(-7px); }
+  }
+  .journey[data-active=experience] .trail-mark path { animation: north-light 3.7s ease-in-out infinite alternate; }
+  @keyframes north-light { to { opacity: .52; } }
+}
