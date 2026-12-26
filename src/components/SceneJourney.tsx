@@ -351,19 +351,36 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       const value = String(Math.round(progress * 100));
       if (progressBar?.getAttribute("aria-valuenow") !== value) progressBar?.setAttribute("aria-valuenow", value);
     };
-    let lastLight = -1;
+    let lastLight = -1, lastTop = -1, lastBottom = -1;
     const folio = folioScroll(folioPane, reduce, (index, progress, top, bottom, dim) => {
       announce(index);
       paintProgress(progress);
+      if (lastLight === dim && lastTop === top && lastBottom === bottom) return;
+      lastTop = top;
+      lastBottom = bottom;
       chrome.forEach(element => {
         if (lastLight !== dim) {
           element.style.setProperty("--passage-light", String(dim));
           element.toggleAttribute("data-obscured", dim === 0);
         }
-        const colorIndex = element.classList.contains("site-nav") ? top : bottom;
-        if (element.dataset.folio === String(colorIndex)) return;
+        const palette = element.classList.contains("site-nav") ? top : bottom;
+        const colorIndex = Math.round(palette);
+        const blending = !Number.isInteger(palette);
+        const entering = element.dataset.folio !== String(colorIndex)
+          || element.hasAttribute("data-forest-blend") !== blending;
+        if (blending) element.style.setProperty("--forest-mix", (palette - firstFolio).toFixed(3));
+        if (!entering) return;
         element.dataset.folio = String(colorIndex);
-        for (const name of names) element.style.setProperty(name, palettes[colorIndex][name]);
+        element.toggleAttribute("data-forest-blend", blending);
+        if (!blending) element.style.removeProperty("--forest-mix");
+        // Blend the materials with scroll, but let the ink finish changing
+        // contrast even if the visitor stops exactly at the midpoint.
+        for (const name of names) {
+          const color = blending && name !== "--chapter-ink"
+            ? `color-mix(in oklab, ${palettes[firstFolio][name]}, ${palettes[firstFolio + 1][name]} calc(var(--forest-mix) * 100%))`
+            : palettes[colorIndex][name];
+          element.style.setProperty(name, color);
+        }
       });
       lastLight = dim;
       lastBlend = -1;
@@ -426,6 +443,8 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
         element.style.removeProperty("--passage-light");
         element.removeAttribute("data-obscured");
         delete element.dataset.folio;
+        element.removeAttribute("data-forest-blend");
+        element.style.removeProperty("--forest-mix");
       });
       setScrubStart(manual ? Math.min(current, target) : undefined);
       cancelAnimationFrame(scrubFrame);
@@ -689,6 +708,8 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       delete document.documentElement.dataset.journey;
       chrome.forEach(element => {
         delete element.dataset.folio;
+        element.removeAttribute("data-forest-blend");
+        element.style.removeProperty("--forest-mix");
         element.style.removeProperty("--passage-light");
         element.removeAttribute("data-obscured");
         delete element.dataset.transitioning;

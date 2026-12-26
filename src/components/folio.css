@@ -22,15 +22,29 @@
   inset-block: -23px -40px;
   mask-image: linear-gradient(transparent, black 19%, black);
 }
-.site-nav[data-folio="3"]::before { opacity: .68; }
-.journey-dock[data-folio="3"]::before { opacity: .3; }
-@media (prefers-reduced-motion: no-preference) {
-  :is(.site-nav, .journey-dock):is([data-folio="3"], [data-folio="4"])::before {
-    transition: background-color 380ms ease, opacity 380ms ease;
-  }
-  :is(.site-nav, .journey-dock):is([data-folio="3"], [data-folio="4"]) {
-    transition: color 320ms ease;
-  }
+/* Fade the backing canvas over a wider area than the controls themselves. */
+.site-nav:is([data-folio="3"], [data-folio="4"])::before {
+  inset-block-end: -8svh;
+  mask-image: linear-gradient(black 14%, #000f 35%, #000b 54%, #0004 78%, transparent);
+}
+.journey-dock:is([data-folio="3"], [data-folio="4"])::before {
+  inset-block-start: -7svh;
+  mask-image: linear-gradient(transparent, #0003 12%, #000a 29%, #000e 44%, black 62%);
+}
+.site-nav:is([data-folio="3"], [data-forest-blend])::before { opacity: calc(.68 + .32 * var(--forest-mix, 0)); }
+.journey-dock:is([data-folio="3"], [data-forest-blend])::before { opacity: calc(.3 + .7 * var(--forest-mix, 0)); }
+/* Keep the lettering distinct as the canvas passes through midtones. */
+:is(.site-nav, .journey-dock)[data-forest-blend] {
+  transition: color 170ms ease;
+  text-shadow: 0 1px 3px #1c211b44;
+}
+:is(.site-nav, .journey-dock)[data-forest-blend][data-folio="4"] {
+  text-shadow: 0 1px 3px #091914a8;
+}
+:is(.site-nav, .journey-dock)[data-forest-blend][data-transitioning=false]
+  :is(.sound-toggle[aria-pressed], .menu-button, .chapter-arrows button) {
+  color: inherit;
+  transition: transform 160ms ease, opacity 220ms ease;
 }
 .works { --linen: url(/images/linen-clay.webp); }
 .trail { --linen: url(/images/linen-pine.webp); }
@@ -237,7 +251,7 @@
   margin: .32em 0;
 }
 .journey .trail h2 {
-  font-weight: 550;
+  font-weight: 650;
   letter-spacing: -.045em;
   text-shadow: 0 1px #655336, 1px 3px 3px #0d221ecc, -1px -1px #fff7d273;
 }
@@ -245,16 +259,16 @@
   font: italic 1.15em/1.35 Georgia, "Times New Roman", serif;
   color: #e6d2aa;
 }
-.trail-period { font-weight: 600; letter-spacing: .035em; }
+.trail-period { font-weight: 700; letter-spacing: .035em; }
 .trail-line h3 {
-  color: #f6ecd5;
-  font-weight: 500;
+  color: #fff0d6;
+  font-weight: 600;
   letter-spacing: -.028em;
   line-height: 1.12;
-  text-shadow: 1px 2px 3px #081e18bf;
+  text-shadow: 0 1px #806744, 1px 3px 4px #041612cf;
 }
 .trail-line h4 { font-weight: 700; margin-bottom: .9em; color: #eadab7; }
-.trail-line h4 + p { color: #d6e1d4; font-weight: 450; letter-spacing: .004em; line-height: 1.72; }
+.trail-line h4 + p { color: #e0e7db; font-weight: 500; letter-spacing: .004em; line-height: 1.72; }
 
 /* The second blue canvas echoes the sky in the opening chapters. */
 .studies { padding: 16svh var(--gutter) 23svh; }

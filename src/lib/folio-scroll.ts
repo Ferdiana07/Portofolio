@@ -18,6 +18,7 @@ export function folioScroll(
   const woods = [...stage.querySelectorAll<HTMLElement>(".woodline i")];
   let tiles: number[] = [];
   const prints = [...track.children] as HTMLElement[];
+  const printEdges: number[] = [];
   const intro = works.querySelector<HTMLElement>(".works-intro")!;
   const needle = trail.querySelector<SVGGElement>(".compass-hand")!;
   const survey = trail.querySelector<SVGElement>(".survey")!;
@@ -52,6 +53,9 @@ export function folioScroll(
     prints.forEach((print, i) => {
       const dx = (centers[i] - x - width / 2) / width;
       const edge = Math.sign(dx) * clamp((Math.abs(dx) - .24) / .55);
+      // Off-screen prints stay at the same perspective until they approach.
+      if (edge === printEdges[i]) return;
+      printEdges[i] = edge;
       print.style.transform = `perspective(1450px) rotateY(${-edge * 18}deg) translateZ(${-90 * edge ** 2}px)`;
     });
   };
@@ -71,11 +75,8 @@ export function folioScroll(
     const pass = inPassage ? passages.paint(segment, y, ends[segment], next, dt) : null;
     if (!pass) passages.clear(segment === 1 && distance > 0 && !reduce.matches);
     const i = pass?.chapter ?? sectionAt(y + height * .45);
-    // During the zoom the rail reaches dark linen well before the navbar.
-    const forestPass = segment === 0 && pass;
-    const top = forestPass ? sectionAt(y + height * .5) : pass?.chapter ?? sectionAt(y + 52);
-    const bottom = forestPass ? Number(y > ends[0] + (next - ends[0] - height) * .62)
-      : pass?.chapter ?? sectionAt(y + height - 50);
+    const top = pass?.top ?? sectionAt(y + 52);
+    const bottom = pass?.bottom ?? sectionAt(y + height - 50);
     onChapter(firstFolio + i, firstFolio + segment + progress,
       firstFolio + top, firstFolio + bottom, pass?.light ?? 1);
     if (reduce.matches) return;
@@ -146,6 +147,7 @@ export function folioScroll(
     x = Math.min(distance, pane.scrollTop);
     if (distance) drawTrack();
     else {
+      printEdges.length = 0;
       for (const node of [track, ...prints, ...woods, needle, orbit, survey, stars]) node.style.removeProperty("transform");
       intro.style.removeProperty("--shift");
       thread.style.removeProperty("transform");

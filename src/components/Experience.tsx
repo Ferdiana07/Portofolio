@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { WindowLight, SurveyLines } from "./FolioArt";
@@ -44,14 +45,19 @@ export default function Experience() {
       </header>
       <div className="trail-line">
         <span className="route-channel" aria-hidden="true"><span className="route" /></span>
-        {experiences.filter(entry => !entry.archiveOnly).map(entry => (
-          <article key={entry.id}>
-            <p className="trail-period">{entry.period.replace(" - ", " – ")}</p>
-            <h3>{entry.name.split(" - ")[0]}</h3>
-            <h4>{entry.role}</h4>
-            <p>{entry.description}</p>
-            {entry.location && <small>{entry.location}</small>}
-          </article>
+        {experiences.filter(entry => !entry.archiveOnly).map((entry, index) => (
+          <Fragment key={entry.id}>
+            <article>
+              <p className="trail-period">{entry.period.replace(" - ", " – ")}</p>
+              <h3>{entry.name.split(" - ")[0]}</h3>
+              <h4>{entry.role}</h4>
+              <p>{entry.description}</p>
+              {entry.location && <small>{entry.location}</small>}
+            </article>
+            {index === 0 && <span className="stratum ammonite" aria-hidden="true" />}
+            {index === 2 && <span className="stratum fish" aria-hidden="true" />}
+            {index === 4 && <span className="stratum quartz" aria-hidden="true" />}
+          </Fragment>
         ))}
         <Link className="chapter-secondary" href="/experience" target="_blank" rel="noreferrer">
           Lihat jurnal lengkap <ArrowUpRight size={16} aria-hidden="true" />

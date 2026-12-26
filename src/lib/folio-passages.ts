@@ -34,6 +34,7 @@ export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
   let originX = 0, originY = 0, originScale = 1, pin = 0;
   let skySize = 0;
   let active = -1;
+  let lastZoom = -1;
   let zoomEnd = 1;
   let magnification = 1;
   let forestParked = false;
@@ -58,6 +59,7 @@ export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
     // can reveal its bottom edge before the next animation frame runs.
     if (parkForest && !forestParked) forest(1);
     if (!parkForest && (forestParked || active === 0)) {
+      lastZoom = -1;
       for (const element of [title, prints, woods, floor, sun]) {
         element.style.removeProperty("translate");
         element.style.removeProperty("opacity");
@@ -66,7 +68,8 @@ export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
     }
     forestParked = parkForest;
     if (active < 0) return;
-    if (active > 0) layers[active - 1].hidden = true;
+    if (active === 0) sections[0].removeAttribute("data-approach");
+    else layers[active - 1].hidden = true;
     for (const section of [sections[active], sections[active + 1]]) {
       for (const name of ["transform", "clip-path", "opacity", "pointer-events", "visibility"]) {
         section.style.removeProperty(name);
@@ -96,6 +99,8 @@ export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
   function forest(progress: number) {
     // Finish the approach exactly when the sticky stage releases.
     const t = clamp(progress / zoomEnd);
+    if (t === lastZoom) return;
+    lastZoom = t;
     // Compose vertical travel with the gallery's horizontal transform.
     title.style.translate = `0 ${-62 * ease(t, 0, .74)}svh`;
     title.style.opacity = String(1 - ease(t, .09, .59));
@@ -108,7 +113,7 @@ export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
     woods.style.scale = String(1 + (magnification - 1) * zoom);
     woods.style.opacity = String(.78 + .22 * zoom);
     sun.style.opacity = String(.86 * ease(t, .08, .88));
-    floor.style.opacity = String(ease(t, .32, .98));
+    floor.style.opacity = String(ease(t, .12, 1));
   }
 
   function eclipse(t: number, next: HTMLElement) {
@@ -182,6 +187,7 @@ export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
     clear,
     measure(width: number, height: number) {
       const travel = sections[0].querySelector<HTMLElement>(".forest-run")!.offsetHeight;
+      lastZoom = -1;
       magnification = Math.max(1, height * .84 / Math.max(1, woods.offsetHeight));
       zoomEnd = travel ? travel / (travel + height) : 1;
       aspect = width / height;
@@ -212,6 +218,9 @@ export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
       if (active !== index) {
         clear();
         active = index;
+        // Keep the forest composited until it actually leaves the viewport,
+        // even when navigation has already switched to the journal.
+        if (active === 0) sections[0].toggleAttribute("data-approach", true);
         if (active === 1) pinJournal();
         if (index > 0) layers[index - 1].hidden = false;
         position = target < .16 ? 0 : target > .84 ? 1 : target;
@@ -229,9 +238,14 @@ export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
       from.style.pointerEvents = position > .12 ? "none" : "";
       to.style.pointerEvents = position < .84 ? "none" : "";
       draw[index](position, to);
+      // Use the same damped position as the trees, including on reverse scroll.
+      // The lower edge darkens during the zoom, the top as the journal rises.
+      const chapter = index + (position >= (index === 0 ? zoomEnd : .5) ? 1 : 0);
       return {
         moving: position !== target,
-        chapter: index + (position >= (index === 0 ? zoomEnd : .5) ? 1 : 0),
+        top: index === 0 ? ease(position, zoomEnd * .86, .97) : chapter,
+        bottom: index === 0 ? ease(position / zoomEnd, .12, 1) : chapter,
+        chapter,
         light: index === 0 ? 1 : 1 - ease(position, .02, .22) * (1 - ease(position, .8, .98)),
       };
     },
