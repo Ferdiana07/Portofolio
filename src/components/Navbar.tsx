@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { profile } from "@/data/portfolio";
+import FolioEdge from "./FolioEdge";
 import SoundToggle from "./SoundToggle";
 
 const navLinks = [
@@ -125,6 +126,7 @@ export default function Navbar() {
 
   return (
     <header ref={headerRef} className="site-nav" data-surface={isHome ? "home" : "catalogue"}>
+      {isHome && <FolioEdge />}
       <div className="site-shell nav-inner">
         <Link href={isHome ? "#top" : "/"} className="brand" onClick={() => setIsOpen(false)} aria-label={`CFS. ${profile.name}, kembali ke atas`}>
           <span className="brand-monogram">CFS</span>

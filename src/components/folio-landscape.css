@@ -18,6 +18,16 @@
   .journey[data-enhanced=true] .contact-run { height: 330svh; }
 }
 .landscape > * { position: absolute; }
+/* Retain the measurement boxes. Drop only decorative layers once their
+   fades have finished, and restore them ahead of the reverse passage. */
+.landscape:not([data-map]) .map-veil { mask-image: none; }
+.landscape:not([data-map]) :is(.pollen, .terrain > *),
+.landscape:not([data-sky]) :is(.firmament, .observatory > *, .eclipse),
+.journey:not([data-transitioning=true]) .journey-frame > .eye-tunnel,
+.contact-hero:not([data-tunnel]) .eye-tunnel,
+.contact-hero:not([data-closeup]) .portrait-closeup {
+  display: none;
+}
 .night-paper, .nightfall, .firmament {
   inset: 0;
   opacity: 0;
@@ -32,8 +42,21 @@
   z-index: 12;
   pointer-events: none;
   opacity: 0;
-  mask-image: linear-gradient(black var(--top), transparent calc(var(--top) + 46px),
-    transparent calc(100% - var(--bottom) - 50px), black calc(100% - var(--bottom)));
+}
+.night-edges::before, .night-edges::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+}
+.night-edges::before {
+  top: 0;
+  height: calc(var(--top) + 46px);
+  mask-image: linear-gradient(black var(--top), transparent);
+}
+.night-edges::after {
+  bottom: 0;
+  height: calc(var(--bottom) + 50px);
+  mask-image: linear-gradient(to top, black var(--bottom), transparent);
 }
 @media (max-width: 767px) {
   .night-edges { --top: 66px; --bottom: 90px; }
@@ -41,11 +64,15 @@
 @media (max-height: 630px) and (min-width: 640px) {
   .night-edges { --top: 53px; --bottom: 74px; }
 }
-.night-paper, .night-edges {
+.night-paper, .night-edges::before, .night-edges::after {
   background: radial-gradient(at 15% 78%, #95b4cf29, transparent 55%),
     linear-gradient(148deg, #041c401a, transparent 67%, #02122a26),
     #203e74 url(/images/linen-lapis.webp) center / 216px;
 }
+/* Sample the same full-height sky and tile phase in two short strips. */
+.night-edges::before, .night-edges::after { background-size: 100% 100svh, 100% 100svh, 216px; }
+.night-edges::before { background-position: top, top, center calc(50svh - 108px); }
+.night-edges::after { background-position: bottom, bottom, center calc(100% - 50svh + 108px); }
 .nightfall { background: #090710; }
 .eclipse {
   left: 50%;
@@ -83,6 +110,13 @@
   background: linear-gradient(112deg, transparent 27%, #ffd19e13 37%, transparent 42% 44%, #ffcb9214 47%, transparent 57%);
 }
 .contact-hero .hero-dust { left: 2%; }
+/* Keep light moving in narrow bands beside the portrait. */
+@media (min-width: 961px) {
+  .contact-hero .hero-dust { mask-image: none; }
+  .contact-hero .hero-dust i:first-child { inset: 0 62% 0 0; }
+  .contact-hero .hero-dust i:nth-child(2) { inset: 5% 0 8% 79%; }
+  .contact-hero .hero-dust i:nth-child(3) { inset: 67% 18% 0 14%; }
+}
 .contact-hero .portrait-hero-content { width: 100%; }
 .contact-hero .portrait-hero-name {
   font-size: min(6.25vw, 12svh, 6.8rem);
@@ -264,9 +298,9 @@
   box-shadow: -8px -2px 20px #23385878;
 }
 .star-dust { position: absolute; }
-.firmament {
-  mask-image: linear-gradient(110deg, black 26%, #0004 55%, #0008);
-}
+/* Tint each star locally instead of masking a moving viewport-sized layer. */
+.firmament > i { opacity: .48; }
+.firmament > i:nth-child(3n + 1) { opacity: .76; }
 .constellation {
   position: absolute;
   top: 10%;
@@ -303,20 +337,20 @@
   .observatory { width: min(23vw, 13svh); }
   .firmament > i:nth-child(odd) { display: none; }
   .firmament > i:nth-child(6n) { width: 7px; height: 9px; }
-  .firmament { mask-image: linear-gradient(90deg, #0007, #0003 45%, #000b); }
+  .firmament > i { opacity: .35; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .lunar-hand { animation: lunar-time 96s linear infinite paused; transform-origin: center; }
   @keyframes lunar-time { to { transform: rotate(1turn); } }
   .star-dust {
     inset: 14% 6% 12% 4%;
-    opacity: .7;
+    opacity: .42;
     animation: star-drift 12s ease-in-out infinite alternate paused;
   }
   .star-dust i:nth-child(3n) { width: 3px; height: 3px; }
   @keyframes star-drift {
-    from { transform: translate(-3vw, 6svh); opacity: .4; }
-    to { transform: translate(4vw, -5svh); opacity: .9; }
+    from { transform: translate(-3vw, 6svh); opacity: .2; }
+    to { transform: translate(4vw, -5svh); opacity: .55; }
   }
   .firmament > i:nth-child(6n) {
     animation-name: starlight;
@@ -325,8 +359,8 @@
     animation-play-state: paused;
   }
   @keyframes starlight {
-    from { opacity: .23; transform: translateY(3px); }
-    to { opacity: 1; transform: translateY(-7px); }
+    from { opacity: .14; transform: translateY(3px); }
+    to { opacity: .68; transform: translateY(-7px); }
   }
   .pollen i {
     animation-name: glint;

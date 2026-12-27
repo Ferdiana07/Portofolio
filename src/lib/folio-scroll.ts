@@ -25,6 +25,8 @@ export function folioScroll(
   let ends: number[] = [];
   let stops: number[] = [];
   let centers: number[] = [];
+  const supportsTimeline = CSS.supports("animation-timeline: scroll()") && CSS.supports("animation-range: 0px 100px");
+  let nativeTrack = false;
   let single = false;
   let distance = 0;
   let height = 0;
@@ -38,6 +40,7 @@ export function folioScroll(
   const sectionAt = (y: number) => offsets.reduce((index, offset, i) => y >= offset ? i : index, 0);
 
   const drawTrack = () => {
+    if (nativeTrack) return;
     track.style.transform = `translate3d(${-x}px,0,0)`;
     intro.style.transform = single ? "" : `translate3d(${-x}px,-11%,0)`;
     woods.forEach((layer, i) => {
@@ -75,7 +78,7 @@ export function folioScroll(
     if (reduce.matches) return;
 
     let moving = pass?.moving;
-    if (distance && x !== Math.min(y, distance)) {
+    if (!nativeTrack && distance && x !== Math.min(y, distance)) {
       const target = Math.min(y, distance);
       // Keep the same gentle follow while scrolling, then bring the prints
       // fully to rest. Tiny residual motion can interfere with focus or taps.
@@ -104,7 +107,11 @@ export function folioScroll(
     const style = getComputedStyle(stage);
     const pinned = style.position === "sticky";
     single = pinned && style.flexDirection === "column";
-    tiles = woods.map(layer => Math.max(1, layer.offsetWidth - stage.clientWidth));
+    // On desktop a single scroll timeline keeps the prints and both tree
+    // lines attached to the native scroll position, even during main-thread work.
+    nativeTrack = supportsTimeline && pinned && !single;
+    works.toggleAttribute("data-scroll-track", nativeTrack);
+    if (!nativeTrack) tiles = woods.map(layer => Math.max(1, layer.offsetWidth - stage.clientWidth));
     centers = prints.map(print => track.offsetLeft + print.offsetLeft + print.offsetWidth / 2);
     distance = !pinned ? 0 : single ? Math.round(centers[centers.length - 1] - width / 2)
       : Math.max(0, Math.round(track.offsetLeft + track.offsetWidth - width * .94));
@@ -112,6 +119,10 @@ export function folioScroll(
     stops[0] = 0;
     stops[stops.length - 1] = distance;
     works.toggleAttribute("data-forest", pinned);
+    if (nativeTrack) {
+      works.style.setProperty("--travel", distance + "px");
+      prints.forEach((print, i) => print.style.setProperty("--centre", centers[i] - width / 2 + "px"));
+    }
     works.style.setProperty("--run", distance ? distance + height * .14 + "px" : "0px");
     offsets = sections.map(section => section.offsetTop);
     ends = sections.map((section, i) => offsets[i] + section.offsetHeight - height);
@@ -119,14 +130,14 @@ export function folioScroll(
     // content below it on landscape phones with a short viewport.
     offsets[3] += contactRun.offsetHeight;
     ends[0] = pinned ? ends[0] - forest.offsetHeight : offsets[1];
-    passages.measure(width, height);
+    passages.measure(width, height, nativeTrack, ends[0]);
     x = Math.min(distance, pane.scrollTop);
-    if (distance) drawTrack();
+    if (distance && !nativeTrack) drawTrack();
     else {
       printEdges.length = 0;
       for (const node of [track, ...prints, ...woods]) node.style.removeProperty("transform");
       intro.style.removeProperty("transform");
-      passages.clear();
+      if (!distance) passages.clear();
     }
     request();
   };
@@ -146,7 +157,8 @@ export function folioScroll(
     const target = event.target;
     if (!distance || works.querySelector("dialog") || !(target instanceof HTMLElement) || !target.matches(":focus-visible")) return;
     const index = prints.findIndex(print => print.contains(target));
-    if (index < 0 || (Math.abs(centers[index] - x - width / 2) < width * .27 && pane.scrollTop <= distance)) return;
+    const position = nativeTrack ? Math.min(pane.scrollTop, distance) : x;
+    if (index < 0 || (Math.abs(centers[index] - position - width / 2) < width * .27 && pane.scrollTop <= distance)) return;
     x = stops[index];
     pane.scrollTop = x;
     drawTrack();
@@ -203,6 +215,7 @@ export function folioScroll(
       cancelAnimationFrame(frame);
       passages.clear();
       observer.disconnect();
+      works.removeAttribute("data-scroll-track");
       track.removeEventListener("focusin", revealFocus);
       sections[3].removeEventListener("focusin", revealContact);
       pane.removeEventListener("scroll", request);

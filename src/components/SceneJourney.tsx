@@ -6,6 +6,7 @@ import { ArrowDown, ArrowLeft, ArrowRight } from "lucide-react";
 import { chapters } from "@/data/journey";
 import { CloudPass, OliveLeaves, Swallows } from "./ProfileSky";
 import { drawCloseup } from "@/lib/portrait-zoom";
+import FolioEdge from "./FolioEdge";
 import EyeTunnel from "./EyeTunnel";
 import SceneAtmosphere from "./SceneAtmosphere";
 import "./atelier.css";
@@ -323,16 +324,14 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       if (progressBar?.getAttribute("aria-valuenow") !== value) progressBar?.setAttribute("aria-valuenow", value);
     };
     let lastTop = -1, lastBottom = -1, lastExposure = -1, lastShadow = -1;
-    // Keep the camera continuous without forcing inherited colour styles
-    // through every navbar descendant for sub-pixel differences in the mix.
-    const tone = (value: number) => Math.round(value * 56) / 56;
+    const edges = chrome.map(element => {
+      const edge = element.querySelector<HTMLElement>(".folio-edge")!;
+      const [pigment, shade] = edge.children as HTMLCollectionOf<HTMLElement>;
+      return { element, edge, pigment, shade, nav: element.classList.contains("site-nav"), base: -1 };
+    });
     const folio = folioScroll(folioPane, reduce, (index, progress, top, bottom, exposure, shadow) => {
       announce(index);
       paintProgress(progress);
-      top = tone(top);
-      bottom = tone(bottom);
-      exposure = tone(exposure);
-      shadow = tone(shadow);
       if (lastTop === top && lastBottom === bottom && lastExposure === exposure && lastShadow === shadow) return;
       lastTop = top;
       lastBottom = bottom;
@@ -344,34 +343,27 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       const night = reduce.matches ? 0 : Math.max(0, Math.min(1, 2 * dusk - 1));
       nightEdges.style.opacity = String(night * (1 - exposure));
       const edgeOpacity = (1 - night) * (1 - exposure) + .27 * exposure;
-      chrome.forEach(element => {
-        const palette = element.classList.contains("site-nav") ? top : bottom;
-        const colorIndex = Math.round(palette);
-        const base = Math.floor(palette);
-        const blending = base !== palette;
-        const blendKey = blending ? String(base) : undefined;
-        const entering = element.dataset.folio !== String(colorIndex)
-          || element.dataset.paletteBlend !== blendKey;
-        if (blending) element.style.setProperty("--palette-mix", (palette - base).toFixed(3));
-        element.style.setProperty("--edge-opacity", edgeOpacity.toFixed(3));
-        element.style.setProperty("--edge-shadow", shadow.toFixed(3));
-        if (!entering) return;
-        element.dataset.folio = String(colorIndex);
-        if (blendKey) element.dataset.paletteBlend = blendKey;
-        else delete element.dataset.paletteBlend;
-        if (!blending) element.style.removeProperty("--palette-mix");
-        // Blend the materials with scroll, but let the ink finish changing
-        // contrast even if the visitor stops exactly at the midpoint.
-        for (const name of names) {
-          const color = blending && (base !== firstFolio || name !== "--chapter-ink")
-            ? `color-mix(in oklab, ${palettes[base][name]}, ${palettes[base + 1][name]} calc(var(--palette-mix) * 100%))`
-            : palettes[colorIndex][name];
-          const dim = base >= firstFolio + 2 && (name === "--chapter-ground" || name === "--neu-surface");
-          element.style.setProperty(name, dim
-            ? `color-mix(in oklab, ${color}, #090710 calc(var(--edge-shadow) * 90%))`
-            : color);
+      // Animate only the isolated strips. Updating inherited variables here
+      // would restart color transitions on every link for every scroll tick.
+      for (const layer of edges) {
+        const { element, edge, pigment, shade, nav } = layer;
+        const palette = nav ? top : bottom;
+        const base = Math.min(Math.floor(palette), palettes.length - 2);
+        const mix = palette - base;
+        if (layer.base !== base) {
+          layer.base = base;
+          edge.style.backgroundColor = palettes[base]["--chapter-ground"];
+          pigment.style.backgroundColor = palettes[base + 1]["--chapter-ground"];
         }
-      });
+        const start = nav ? .68 : .3;
+        edge.style.opacity = String(base === firstFolio ? start + (1 - start) * mix : edgeOpacity);
+        pigment.style.opacity = String(mix);
+        shade.style.opacity = String(shadow * .9);
+        const index = Math.round(palette);
+        if (element.dataset.folio === String(index)) continue;
+        element.dataset.folio = String(index);
+        for (const name of names) element.style.setProperty(name, palettes[index][name]);
+      }
       lastBlend = -1;
     });
     const update = () => {
@@ -430,13 +422,7 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       if (current === firstFolio) folio.hide();
       lastTop = lastBottom = -1;
       nightEdges.style.removeProperty("opacity");
-      chrome.forEach(element => {
-        delete element.dataset.folio;
-        delete element.dataset.paletteBlend;
-        element.style.removeProperty("--palette-mix");
-        element.style.removeProperty("--edge-opacity");
-        element.style.removeProperty("--edge-shadow");
-      });
+      for (const element of chrome) delete element.dataset.folio;
       setScrubStart(manual ? Math.min(current, target) : undefined);
       cancelAnimationFrame(scrubFrame);
       scrubFrame = 0;
@@ -728,10 +714,6 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       nightEdges.style.removeProperty("opacity");
       chrome.forEach(element => {
         delete element.dataset.folio;
-        delete element.dataset.paletteBlend;
-        element.style.removeProperty("--palette-mix");
-        element.style.removeProperty("--edge-opacity");
-        element.style.removeProperty("--edge-shadow");
         delete element.dataset.transitioning;
         for (const name of names) element.style.removeProperty(name);
       });
@@ -758,6 +740,7 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
         <EyeTunnel />
         <div className="night-edges" aria-hidden="true" />
         <div className="journey-dock" role="group" aria-label="Kontrol perjalanan">
+          <FolioEdge />
           <div className="journey-status">
             <span className="journey-current">{chapters[active].label}</span>
             <span className="journey-scroll-cue"><ArrowDown size={13} /><span className="journey-cue-text">Scroll isi terlebih dulu</span></span>

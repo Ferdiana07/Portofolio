@@ -1,7 +1,6 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { ArrowUpRight } from "lucide-react";
-import { certificationCategories, profile } from "@/data/portfolio";
+import { certificationCategories } from "@/data/portfolio";
 import { FolioReveal, InkLine } from "./FolioReveal";
 import CertificateRow from "./CertificateRow";
 
@@ -50,9 +49,6 @@ export default function Certifications() {
           </article>
         ))}
       </div>
-      <a className="chapter-secondary" href={profile.certificateUrl} target="_blank" rel="noreferrer">
-        Lihat koleksi sertifikat <ArrowUpRight aria-hidden="true" size={16} />
-      </a>
     </section>
   );
 }

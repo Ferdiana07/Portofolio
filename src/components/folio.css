@@ -6,9 +6,9 @@
   overflow-x: clip;
 }
 .journey-scroll-cue[hidden] { display: none !important; }
-.site-nav[data-folio]::before,
-.journey-dock[data-folio]::before {
-  content: "";
+.folio-edge { display: none; }
+[data-folio] > .folio-edge {
+  display: block;
   position: absolute;
   --fade-size: clamp(22px, 3.7svh, 38px);
   --feather: calc(var(--fade-size) + 5px);
@@ -17,36 +17,35 @@
   width: calc(100vw + 16px);
   translate: -50% 0;
   z-index: -1;
-  background: var(--chapter-ground) var(--canvas-weave) center / 74px;
+  background: var(--canvas-weave) center / 74px;
   pointer-events: none;
   /* Keep the mask static. Only its opacity changes during the zoom. */
   mask-image: linear-gradient(var(--direction), transparent, #0002 calc(var(--feather) * .2),
     #0008 calc(var(--feather) * .5), #000e calc(var(--feather) * .8), black var(--feather));
-  opacity: var(--edge-opacity, 1);
 }
-.journey-dock[data-folio]::before {
+.folio-edge > span {
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  opacity: 0;
+}
+.folio-edge > span:last-child { background-color: #090710; }
+.journey-dock[data-folio] > .folio-edge {
   --fade-size: clamp(36px, 5.5svh, 52px);
   --feather: calc(var(--fade-size) - 6px);
   --direction: to bottom;
   inset-block: calc(-1 * var(--fade-size)) -40px;
 }
-.site-nav:is([data-folio="3"], [data-palette-blend="3"])::before { opacity: calc(.68 + .32 * var(--palette-mix, 0)); }
-.journey-dock:is([data-folio="3"], [data-palette-blend="3"])::before { opacity: calc(.3 + .7 * var(--palette-mix, 0)); }
-:is(.site-nav, .journey-dock):is([data-folio="4"], [data-folio="5"], [data-folio="6"]) {
+/* Apply contrast once at the chapter boundary. The linen itself follows
+   the camera continuously, even while navigation labels change. */
+:is(.site-nav, .journey-dock)[data-folio]:not([data-folio="3"]) {
   text-shadow: 0 1px 4px #0c0914a8;
 }
-/* Keep the lettering distinct as the canvas passes through midtones. */
-:is(.site-nav, .journey-dock)[data-palette-blend="3"] {
-  transition: color 170ms ease;
-  text-shadow: 0 1px 3px #1c211b44;
-}
-:is(.site-nav, .journey-dock)[data-palette-blend="3"][data-folio="4"] {
-  text-shadow: 0 1px 3px #091914a8;
-}
-:is(.site-nav, .journey-dock)[data-palette-blend][data-transitioning=false]
-  :is(.sound-toggle[aria-pressed], .menu-button, .chapter-arrows button) {
-  color: inherit;
-  transition: transform 160ms ease, opacity 220ms ease;
+.site-nav[data-folio] .nav-item { transition: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .site-nav[data-folio], .journey[data-enhanced=true] .journey-dock[data-folio] {
+    transition: color 180ms ease-out;
+  }
 }
 .works { --linen: url(/images/linen-clay.webp); }
 .trail { --linen: url(/images/linen-pine.webp); }
@@ -91,17 +90,23 @@
 }
 /* Paint both edges with the stage, including during the incoming leaf
    transition. Transferring control to native scroll then changes no pixels. */
-.works-stage::after {
+.works-stage::before, .works-stage::after {
   content: "";
   pointer-events: none;
   position: absolute;
-  inset: 0;
+  inset-inline: 0;
   z-index: 1;
-  background: linear-gradient(to bottom, var(--chapter-ground), transparent)
-      top / 100% min(14svh, 120px) no-repeat,
-    linear-gradient(to top, var(--chapter-ground), transparent)
-      bottom / 100% min(17svh, 136px) no-repeat;
   opacity: .72;
+}
+.works-stage::before {
+  top: 0;
+  height: min(14svh, 120px);
+  background: linear-gradient(to bottom, var(--chapter-ground), transparent);
+}
+.works-stage::after {
+  bottom: 0;
+  height: min(17svh, 136px);
+  background: linear-gradient(to top, var(--chapter-ground), transparent);
 }
 .works-intro {
   position: absolute;
@@ -339,7 +344,6 @@
   }
   .certificate-preview { transition: grid-template-rows .4s cubic-bezier(.24,.7,.25,1), opacity .24s; }
 }
-.studies .chapter-secondary { grid-column: 2; justify-self: start; }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .studies { view-timeline-name: --notes; }
@@ -434,7 +438,7 @@
 }
 @media (max-height: 630px) and (max-width: 639px), (max-height: 354px), (prefers-reduced-motion: reduce), (max-width: 339px) {
   /* In the vertical gallery every card travels behind the controls. */
-  .site-nav[data-folio="3"]::before, .journey-dock[data-folio="3"]::before { opacity: 1; }
+  [data-folio="3"] > .folio-edge { opacity: 1 !important; }
   .works { height: auto; }
   .works-stage, .works-track { position: static; display: grid; height: auto; width: 100%; justify-items: center; gap: 60px; }
   .works-stage { padding: 110px 0 140px; }

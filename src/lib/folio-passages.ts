@@ -41,6 +41,7 @@ export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
   const sun = woods.querySelector<HTMLElement>(".forest-sun")!;
   let width = 1, height = 1, mapWidth = 1, lunarWidth = 1;
   let narrow = false;
+  let nativeForest = false;
   let lastZoom = -1;
   let zoomEnd = 1;
   let magnification = 1;
@@ -78,6 +79,7 @@ export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
 
     // Only magnify the existing gallery scenery. Its vertical offset and
     // the horizontal phase of both tiles stay fixed throughout the approach.
+    if (nativeForest) return;
     const zoom = ease(t, 0, 1);
     woods.style.scale = String(1 + (magnification - 1) * zoom);
     woods.style.opacity = String(.78 + .22 * zoom);
@@ -148,7 +150,7 @@ export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
 
   return {
     clear,
-    measure(w: number, h: number) {
+    measure(w: number, h: number, nativeTrack: boolean, forestStart: number) {
       const travel = sections[0].querySelector<HTMLElement>(".forest-run")!.offsetHeight;
       contact.measure();
       width = w;
@@ -160,6 +162,19 @@ export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
       previous = lastZoom = -1;
       magnification = Math.max(1, height * .84 / Math.max(1, woods.offsetHeight));
       zoomEnd = travel ? travel / (travel + height) : 1;
+      nativeForest = nativeTrack && travel > 0;
+      if (nativeForest) {
+        // One range for the zoom, the sunlight and the final linen wash.
+        // Start and end share the sticky stage's measured pixel boundaries.
+        const style = sections[0].style;
+        style.setProperty("--forest-start", forestStart + "px");
+        style.setProperty("--forest-range", travel + "px");
+        style.setProperty("--forest-scale", String(magnification));
+        for (const node of [woods, floor, sun]) {
+          node.style.removeProperty("opacity");
+          node.style.removeProperty("scale");
+        }
+      }
     },
     paint(y: number, offsets: number[], ends: number[], dt: number) {
       // Only ease the artwork. Content, links and touch inertia stay native.
@@ -168,8 +183,11 @@ export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
       // Fast swipes through the tunnel can span almost a viewport. Reserve
       // instant jumps for navigation that skips the passage.
       const jump = height * (Math.min(target, previous) >= ends[2] ? 1.5 : .75);
-      const snap = previous < 0 || Math.abs(delta) > jump || Math.abs(delta) < .45;
-      const pos = snap ? target : previous + delta * (1 - Math.exp(-dt / 74));
+      const snap = previous < 0 || Math.abs(delta) > jump || Math.abs(delta) < .45
+        || (nativeForest && target <= offsets[1] - height);
+      // Keep touch momentum, but let the desktop camera catch up within a
+      // few frames. Native wheel scrolling already supplies its own easing.
+      const pos = snap ? target : previous + delta * (1 - Math.exp(-dt / (narrow ? 74 : 34)));
       const last = previous;
       previous = pos;
       const travel = (i: number) => clamp((pos - ends[i]) / Math.max(1, offsets[i + 1] - ends[i]));
@@ -195,7 +213,7 @@ export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
         const mapEnd = ends[1] + (offsets[2] - ends[1]) * .76;
         sections[0].toggleAttribute("data-past", pos >= offsets[1] && y >= offsets[1]);
         land.toggleAttribute("data-map", pos >= mapStart && pos <= mapEnd);
-        land.toggleAttribute("data-sky", ascent > .22 && returnTrip < .55);
+        land.toggleAttribute("data-sky", ascent > .22 && returnTrip < .61);
         if (last < 0 || (Math.max(last, pos) >= mapStart && Math.min(last, pos) <= mapEnd)) {
           map(read(1), ascent, ease(pos, offsets[1] - height * .76, offsets[1] + height * .08));
           night.style.opacity = String(nightMix(ascent));
