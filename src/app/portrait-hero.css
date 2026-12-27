@@ -140,7 +140,7 @@
   letter-spacing: -.04em;
 }
 
-.portrait-hero-name span {
+.portrait-hero-name > :where(span:last-child) {
   display: block;
   margin-top: .35em;
   color: var(--hero-gold);
@@ -148,6 +148,96 @@
   font-style: italic;
   line-height: 1.15;
   letter-spacing: -.026em;
+}
+
+.portrait-first { white-space: nowrap; }
+.portrait-first > span { display: inline-block; }
+.portrait-signature { position: relative; width: max-content; }
+.portrait-signature svg {
+  display: none;
+  position: absolute;
+  top: 98%;
+  left: 0;
+  width: 100%;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+/* Fit the entrance inside the preloader's existing exit. Its hidden state
+   releases these layers before the scroll camera takes over. */
+@media (prefers-reduced-motion: no-preference) {
+  .intro-screen.leaving:not([hidden]) ~ .site-nav,
+  .intro-screen.leaving:not([hidden]) ~ main .journey-dock {
+    animation: studio-frame var(--reveal-duration) ease-out backwards;
+  }
+  @keyframes studio-frame {
+    0%, 42% { opacity: 0; }
+    76%, 100% { opacity: 1; }
+  }
+  .intro-screen.leaving:not([hidden]) ~ main #top {
+    --beat: calc(var(--reveal-duration) / 100);
+    & .hero-portrait {
+      transform-origin: 50% 36%;
+      animation: seat-portrait var(--reveal-duration) cubic-bezier(.34,0,.15,1) both;
+    }
+    & .hero-studio::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent 20%, #ffda902b 45%, #fff1ce24 48%, transparent 78%);
+      animation: studio-sun var(--reveal-duration) ease-in-out both;
+      pointer-events: none;
+    }
+    & .portrait-first > span {
+      transform-origin: 10% 100%;
+      animation: set-letter calc(38 * var(--beat)) cubic-bezier(.2,.78,.2,1) calc((42 + var(--letter) * 3) * var(--beat)) backwards;
+    }
+    & .portrait-signature { animation: sign-name calc(34 * var(--beat)) cubic-bezier(.45,0,.14,1) calc(54 * var(--beat)) backwards; }
+    & .portrait-signature svg {
+      display: block;
+      animation: pen-trace calc(37 * var(--beat)) ease-in-out calc(61 * var(--beat)) both;
+      stroke-dasharray: 1;
+    }
+    & .portrait-hero-interests { animation: sign-name calc(26 * var(--beat)) ease-out calc(64 * var(--beat)) backwards; }
+    & .portrait-hero-actions > * { animation: lift-control calc(26 * var(--beat)) ease-out calc(65 * var(--beat)) backwards; }
+    & .portrait-hero-actions > :nth-child(2) { animation-delay: calc(69 * var(--beat)); }
+    & .portrait-hero-socials { animation-delay: calc(73 * var(--beat)); }
+  }
+  #top { --sitting-scale: 1.28; --sitting-x: -10.5vw; --sitting-y: 9svh; }
+  @media (max-width: 1040px) {
+    #top { --sitting-x: -6.5vw; }
+  }
+  @media (max-width: 700px) {
+    #top { --sitting-scale: 1.08; --sitting-x: 0px; --sitting-y: calc(50svh - 53px - min(20.52svh, 183.6px)); }
+  }
+  @keyframes seat-portrait {
+    0%, 20% { transform: translate(var(--sitting-x), var(--sitting-y)) scale(var(--sitting-scale)); }
+    94%, 100% { transform: none; }
+  }
+  @keyframes studio-sun {
+    0%, 22% { opacity: 0; transform: translateX(50%) skewX(-21deg); }
+    50% { opacity: 1; }
+    93%, 100% { opacity: 0; transform: translateX(-42%) skewX(-21deg); }
+  }
+  @keyframes set-letter {
+    from { opacity: 0; transform: translate(.11em, .38em) rotate(9deg); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes sign-name {
+    from { clip-path: inset(-10% 100% -60% -5%); }
+    to { clip-path: inset(-10% -5% -60% -5%); }
+  }
+  @keyframes pen-trace {
+    0% { stroke-dashoffset: 1; opacity: 0; }
+    20% { opacity: 1; }
+    75% { stroke-dashoffset: 0; opacity: .9; }
+    100% { stroke-dashoffset: 0; opacity: 0; }
+  }
+  @keyframes lift-control {
+    from { opacity: 0; translate: 0 12px; }
+  }
 }
 
 .portrait-hero-interests {
@@ -395,7 +485,7 @@ body:has(.journey:not([data-enhanced=true]) [data-scene=top]) .site-nav[data-sur
   .hero-dust { inset: 10% 0 46%; }
 
   .dream-hero .portrait-hero-name { font-size: clamp(4.3rem, 18.6vw, 7rem); }
-  .portrait-hero-name span { font-size: .48em; }
+  .portrait-hero-name > :where(span:last-child) { font-size: .48em; }
   .portrait-hero-interests { margin-block: 17px 8px; }
   .portrait-hero-actions { gap: 8px; margin-top: 15px; }
   :is(.portrait-hero-actions > a, .chapter-secondary) { padding-inline: 12px; }
@@ -420,7 +510,7 @@ body:has(.journey:not([data-enhanced=true]) [data-scene=top]) .site-nav[data-sur
   .dream-hero { padding-block: 64px 101px; }
   .hero-portrait { inset-block-start: 42px; }
   .dream-hero .portrait-hero-name { font-size: clamp(3.4rem, 13svh, 5.8rem); }
-  .portrait-hero-name span { margin-top: .27em; }
+  .portrait-hero-name > :where(span:last-child) { margin-top: .27em; }
   .portrait-hero-interests { margin-block: 10px 4px; }
   .portrait-hero-bio { max-width: 43ch; }
   .portrait-hero-actions { margin-top: 8px; }

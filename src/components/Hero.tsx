@@ -11,7 +11,17 @@ export default function Hero() {
     <section id="top" className="dream-hero" aria-label="Kenalan dengan Caesar">
       <HeroPortrait />
       <div className="portrait-hero-content">
-        <h1 className="portrait-hero-name">{profile.shortName} <span>Ferdiana Suwandi</span></h1>
+        <h1 className="portrait-hero-name" aria-label={profile.name}>
+          <span className="portrait-first">{Array.from(profile.shortName, (letter, index) => (
+            <span key={index} style={{ "--letter": index } as CSSProperties}>{letter}</span>
+          ))}</span>{" "}
+          <span className="portrait-signature">
+            Ferdiana Suwandi
+            <svg aria-hidden="true" viewBox="0 0 420 24" fill="none">
+              <path pathLength="1" d="M2 19C95 5 290 2 347 6S236 15 266 11Q334 6 418 10" />
+            </svg>
+          </span>
+        </h1>
         <p className="portrait-hero-interests" style={{ "--type-count": interests.length } as CSSProperties}>
           <span className="sr-only">{interests}</span>
           <span className="portrait-type" aria-hidden="true">{interests}</span>

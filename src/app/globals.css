@@ -51,6 +51,7 @@ h2 { max-width: 850px; margin-bottom: 22px; font-size: clamp(2.7rem,5.2vw,4.5rem
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 
 .intro-screen {
+  --seal-size: min(74vmin, 720px);
   position: fixed;
   inset: 0;
   z-index: 100;
@@ -63,7 +64,7 @@ h2 { max-width: 850px; margin-bottom: 22px; font-size: clamp(2.7rem,5.2vw,4.5rem
 }
 .intro-screen[hidden] { display: none; }
 html[data-intro=playing] .intro-screen { animation: none; }
-.intro-screen::before {
+.intro-screen::before, .intro-screen.leaving::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -78,7 +79,8 @@ html[data-intro=playing] .intro-screen { animation: none; }
   position: relative;
   display: grid;
   place-items: center;
-  width: min(74vmin, 720px);
+  z-index: 1;
+  width: var(--seal-size);
   aspect-ratio: 1;
   font: 550 min(14.7vmin, 8.9rem)/1.4 var(--font-display), Georgia, serif;
   letter-spacing: -.055em;
@@ -133,39 +135,35 @@ html[data-intro=playing] .intro-progress {
   animation-fill-mode: both;
 }
 @keyframes intro-trace { to { stroke-dashoffset: 0; } }
-/* Prepare the two layers while the signature still covers the home page. */
-.intro-screen.signing:not([hidden]) ~ main #top .hero-studio,
-.intro-screen.signing:not([hidden]) ~ main #top .portrait-hero-content {
-  will-change: transform, opacity;
-}
-.intro-screen.signing::before { will-change: opacity; }
-.leaving .intro-title { animation: intro-dissolve .75s cubic-bezier(.4,0,.25,1) forwards; }
+/* The finished brass ring becomes a portrait miniature. Fade the solid
+   canvas inside it first, then move the rim and its cutout in lockstep. */
 .intro-screen.leaving::before {
-  animation: intro-reveal var(--reveal-duration) cubic-bezier(.4,0,.38,1) forwards;
-}
-.intro-screen.leaving:not([hidden]) ~ main #top .hero-studio {
-  transform-origin: 64% 40%;
-  animation: intro-portrait var(--reveal-duration) cubic-bezier(.28,0,.16,1) both;
-}
-.intro-screen.leaving:not([hidden]) ~ main #top .portrait-hero-content {
-  transform-origin: left center;
-  animation: intro-copy var(--reveal-duration) cubic-bezier(.23,.65,.18,1) both;
-}
-@keyframes intro-portrait {
-  from { transform: scale(1.18); }
-  to { transform: scale(1); }
-}
-@keyframes intro-copy {
-  0%, 26% { opacity: 0; transform: translateY(24px) scale(1.045); }
-  90%, 100% { opacity: 1; transform: none; }
+  animation: intro-reveal var(--reveal-duration) ease-in-out forwards;
 }
 @keyframes intro-reveal {
-  0%, 8% { opacity: 1; }
-  88%, 100% { opacity: 0; }
+  0%, 4% { opacity: 1; }
+  28%, 100% { opacity: 0; }
 }
 @keyframes intro-hide { to { opacity: 0; visibility: hidden; } }
-@keyframes intro-dissolve {
-  to { transform: scale(1.22); opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .intro-screen.signing::before { will-change: opacity; }
+  .intro-screen.leaving::after {
+    --radius: calc(var(--seal-size) * .494);
+    mask-image: radial-gradient(circle, transparent calc(var(--radius) - 1px), black var(--radius));
+  }
+  .intro-screen.leaving::after, .leaving .intro-title {
+    animation: open-locket var(--reveal-duration) cubic-bezier(.45,0,.28,1) both;
+  }
+  .leaving .intro-greeting.active {
+    animation: release-signature .35s ease-in both;
+  }
+  @keyframes release-signature {
+    to { opacity: 0; transform: translateY(-.08em) scale(.91); }
+  }
+  @keyframes open-locket {
+    0%, 23% { transform: scale(1); opacity: 1; }
+    63%, 100% { transform: scale(1.94); opacity: 0; }
+  }
 }
 
 /* Static ambient shading, one compositor-only response to a fine pointer. */
