@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { type CSSProperties, useCallback, useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 
 const words = [
@@ -13,19 +13,7 @@ const signatureStart = (words.length - 1) * greetingDuration;
 const loadingDuration = signatureStart + 560;
 const exitStart = loadingDuration + 230;
 
-const totalDuration = 8000;
-
-// Shuffle after hydration so every visit gets a new order without changing server markup.
-function staggerLetters(title: HTMLElement) {
-  const letters = Array.from(title.children) as HTMLElement[];
-  for (let i = letters.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [letters[i], letters[j]] = [letters[j], letters[i]];
-  }
-  letters.forEach((letter, index) => {
-    letter.style.transitionDelay = `${index * 24}ms`;
-  });
-}
+const totalDuration = exitStart + 2000;
 
 export default function Intro() {
   const introRef = useRef<HTMLDivElement>(null);
@@ -48,7 +36,6 @@ export default function Intro() {
       document.documentElement.dataset.intro = "done";
       return;
     }
-    document.documentElement.dataset.intro = "playing";
     const surfaces = [...document.querySelectorAll<HTMLElement>("main, .site-nav, .footer")]
       .map((element) => ({ element, wasInert: element.inert }));
     surfaces.forEach(({ element }) => { element.inert = true; });
@@ -56,12 +43,11 @@ export default function Intro() {
 
     const screen = introRef.current!;
     const titles = screen.querySelectorAll<HTMLElement>(".intro-greeting");
-    titles.forEach(staggerLetters);
     screen.hidden = false;
     screen.focus({ preventScroll: true });
 
     let disposed = false;
-    const start = performance.now();
+    let start: number;
     let timer: number;
     let current = -1;
 
@@ -80,22 +66,26 @@ export default function Intro() {
         return;
       }
       if (elapsed >= exitStart) {
-        const duration = totalDuration - elapsed;
-        document.documentElement.style.setProperty("--reveal-duration", `${duration}ms`);
         screen.classList.add("leaving");
         return;
       }
       const next = index === titles.length - 1 ? exitStart : (index + 1) * greetingDuration;
       timer = window.setTimeout(tick, Math.ceil(next - elapsed));
     }
-    tick();
+    // Start the word clock and the CSS stroke in the same rendered frame.
+    // Hydration can otherwise consume the first word on slower phones.
+    const frame = requestAnimationFrame(() => {
+      start = performance.now();
+      document.documentElement.dataset.intro = "playing";
+      tick();
+    });
     const fallback = window.setTimeout(finish, totalDuration + 1500);
     const cleanup = () => {
       if (disposed) return;
       disposed = true;
+      cancelAnimationFrame(frame);
       window.clearTimeout(timer);
       window.clearTimeout(fallback);
-      document.documentElement.style.removeProperty("--reveal-duration");
       release();
     };
     releaseRef.current = cleanup;
@@ -139,7 +129,7 @@ export default function Intro() {
         {words.map(([lang, word]) => (
           <span className="intro-greeting" lang={lang} key={word}>
             {Array.from(word, (letter, index) => (
-              <span key={index}>{letter}</span>
+              <span key={index} style={{ "--delay": `${index * 9}ms` } as CSSProperties}>{letter}</span>
             ))}
           </span>
         ))}

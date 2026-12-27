@@ -50,6 +50,11 @@ h2 { max-width: 850px; margin-bottom: 22px; font-size: clamp(2.7rem,5.2vw,4.5rem
 .section-heading p, .about-statement > p, .experience-intro > p, .certification-copy > p { max-width: 570px; color: var(--muted); font-size: 1rem; line-height: 1.8; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 
+/* Keep timing local to the animated surfaces. Updating a variable on the
+   document at the cut would invalidate styles across all seven chapters. */
+.intro-screen, .intro-screen ~ .site-nav, .intro-screen ~ main #top, .intro-screen ~ main .journey-dock {
+  --reveal-duration: 2s;
+}
 .intro-screen {
   --seal-size: min(74vmin, 720px);
   position: fixed;
@@ -64,16 +69,20 @@ h2 { max-width: 850px; margin-bottom: 22px; font-size: clamp(2.7rem,5.2vw,4.5rem
 }
 .intro-screen[hidden] { display: none; }
 html[data-intro=playing] .intro-screen { animation: none; }
-.intro-screen::before, .intro-screen.leaving::after {
+/* A single canvas layer surrounds a small, independently fading
+   disc. Align both tiles at the centre so the weave crosses the rim. */
+.intro-screen::before, .intro-title::before {
   content: "";
   position: absolute;
   inset: 0;
-  background:
-    url("/textures/grain.svg") repeat 0 0 / 150px 150px,
-    var(--canvas-weave) repeat 0 0 / 68px 68px,
-    #211c19;
-  background-blend-mode: soft-light, normal;
+  background: #211c19 var(--canvas-weave) center / 68px 68px;
+  /* Keep the portrait eligible for painting before the first visible fade. */
+  opacity: .996;
   pointer-events: none;
+}
+.intro-screen::before {
+  --radius: calc(var(--seal-size) * .494);
+  mask-image: radial-gradient(circle, transparent calc(var(--radius) - 1px), black var(--radius));
 }
 .intro-title {
   position: relative;
@@ -87,15 +96,12 @@ html[data-intro=playing] .intro-screen { animation: none; }
   text-shadow: 0 1px #fff8e6, 0 3px #946745, 2px 5px 3px #100905, 6px 12px 20px #0f0907;
 }
 .intro-title::before {
-  content: "";
-  position: absolute;
-  inset: 0;
   border-radius: 50%;
   box-shadow: inset 3px 5px 9px #130b08a8, inset -2px -2px 4px #ffdeac38,
     2px 3px 2px #fbd49940, -2px -2px 3px #120c0999;
 }
 .intro-title > span { grid-area: 1 / 1; white-space: nowrap; }
-.intro-greeting { display: flex; perspective: 900px; }
+.intro-greeting { position: relative; display: flex; }
 .intro-greeting:lang(ja), .intro-greeting:lang(ko), .intro-greeting:lang(zh) {
   font-family: "Yu Mincho", "Malgun Gothic", "SimSun", serif;
   font-size: .78em;
@@ -103,17 +109,21 @@ html[data-intro=playing] .intro-screen { animation: none; }
 }
 .intro-greeting > span {
   opacity: 0;
-  backface-visibility: hidden;
-  transform: translateY(.55em) rotateX(-95deg);
-  transition: transform .24s cubic-bezier(.2,.72,.28,1), opacity .13s ease-out;
+  transform: translateY(.76em) scaleY(.92);
+  transform-origin: 50% 80%;
 }
+/* The next line follows the last one upwards, with the same reading
+   order for both. Shorter words get a longer moment at rest. */
 .intro-greeting.active > span {
   opacity: 1;
-  transform: translateY(0) rotateX(0);
+  transform: none;
+  transition: transform .33s cubic-bezier(.22,.69,.18,1), opacity .19s ease-in-out;
+  transition-delay: calc(90ms + var(--delay));
 }
 .intro-greeting.outgoing > span {
-  transform: translateY(-.55em) rotateX(95deg);
-  transition: transform .19s cubic-bezier(.42,0,.7,.42), opacity .16s ease-in;
+  transform: translateY(-.72em) scaleY(.95);
+  transition: transform .23s cubic-bezier(.42,0,.65,.6), opacity .155s ease-out;
+  transition-delay: calc(.45 * var(--delay));
 }
 .intro-greeting:last-child {
   color: #f3c38c;
@@ -135,34 +145,32 @@ html[data-intro=playing] .intro-progress {
   animation-fill-mode: both;
 }
 @keyframes intro-trace { to { stroke-dashoffset: 0; } }
-/* The finished brass ring becomes a portrait miniature. Fade the solid
-   canvas inside it first, then move the rim and its cutout in lockstep. */
-.intro-screen.leaving::before {
+/* Prepare the painted layers while CFS still covers the portrait. */
+.intro-screen.signing:not([hidden])::before { will-change: transform, opacity; }
+.intro-screen.signing:not([hidden]) .intro-title::before { will-change: opacity; }
+.intro-screen.signing:not([hidden]) ~ main #top .hero-portrait,
+.intro-screen.signing:not([hidden]) .intro-orbit { will-change: transform; }
+.intro-screen.leaving .intro-title::before {
   animation: intro-reveal var(--reveal-duration) ease-in-out forwards;
 }
 @keyframes intro-reveal {
-  0%, 4% { opacity: 1; }
-  28%, 100% { opacity: 0; }
+  0%, 3% { opacity: .996; }
+  31%, 100% { opacity: 0; }
 }
 @keyframes intro-hide { to { opacity: 0; visibility: hidden; } }
 @media (prefers-reduced-motion: no-preference) {
-  .intro-screen.signing::before { will-change: opacity; }
-  .intro-screen.leaving::after {
-    --radius: calc(var(--seal-size) * .494);
-    mask-image: radial-gradient(circle, transparent calc(var(--radius) - 1px), black var(--radius));
-  }
-  .intro-screen.leaving::after, .leaving .intro-title {
+  .intro-screen.leaving::before, .leaving .intro-orbit {
     animation: open-locket var(--reveal-duration) cubic-bezier(.45,0,.28,1) both;
   }
   .leaving .intro-greeting.active {
-    animation: release-signature .35s ease-in both;
+    animation: release-signature .38s ease-in both;
   }
   @keyframes release-signature {
-    to { opacity: 0; transform: translateY(-.08em) scale(.91); }
+    to { opacity: 0; transform: translateY(-.08em) scale(.94); }
   }
   @keyframes open-locket {
-    0%, 23% { transform: scale(1); opacity: 1; }
-    63%, 100% { transform: scale(1.94); opacity: 0; }
+    0%, 28% { transform: scale(1); opacity: .996; }
+    62%, 100% { transform: scale(1.5); opacity: 0; }
   }
 }
 

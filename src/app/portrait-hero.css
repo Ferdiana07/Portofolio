@@ -168,16 +168,20 @@
 /* Fit the entrance inside the preloader's existing exit. Its hidden state
    releases these layers before the scroll camera takes over. */
 @media (prefers-reduced-motion: no-preference) {
-  .intro-screen.leaving:not([hidden]) ~ .site-nav,
-  .intro-screen.leaving:not([hidden]) ~ main .journey-dock {
+  .intro-screen.signing:not([hidden]) ~ .site-nav,
+  .intro-screen.signing:not([hidden]) ~ main .journey-dock {
     animation: studio-frame var(--reveal-duration) ease-out backwards;
   }
   @keyframes studio-frame {
     0%, 42% { opacity: 0; }
     76%, 100% { opacity: 1; }
   }
-  .intro-screen.leaving:not([hidden]) ~ main #top {
+  .intro-screen.signing:not([hidden]) ~ main #top {
     --beat: calc(var(--reveal-duration) / 100);
+    /* The still portrait already contains the shoulders and head. Keep
+       the eye detail, but defer the duplicate breathing layers. */
+    & .portrait-head { background-image: none; mask-image: none; }
+    & .portrait-paint::after { visibility: hidden; }
     & .hero-portrait {
       transform-origin: 50% 36%;
       animation: seat-portrait var(--reveal-duration) cubic-bezier(.34,0,.15,1) both;
@@ -205,7 +209,23 @@
     & .portrait-hero-actions > :nth-child(2) { animation-delay: calc(69 * var(--beat)); }
     & .portrait-hero-socials { animation-delay: calc(73 * var(--beat)); }
   }
-  #top { --sitting-scale: 1.28; --sitting-x: -10.5vw; --sitting-y: 9svh; }
+  /* Rasterise the first frame behind the signature. Only the play state
+     changes when the aperture opens, including on high-DPI phones. */
+  .intro-screen.signing:not([hidden], .leaving) ~ .site-nav,
+  .intro-screen.signing:not([hidden], .leaving) ~ main .journey-dock,
+  .intro-screen.signing:not([hidden], .leaving) ~ main #top :is(
+    .hero-portrait, .portrait-first > span, .portrait-signature,
+    .portrait-signature svg, .portrait-hero-interests, .portrait-hero-actions > *
+  ),
+  .intro-screen.signing:not([hidden], .leaving) ~ main #top .hero-studio::after {
+    animation-play-state: paused;
+  }
+  #top {
+    --sitting-scale: 1.28;
+    --sitting-x: -10.5vw;
+    --sitting-y: 9svh;
+    --portrait-start: translate(var(--sitting-x), var(--sitting-y)) scale(var(--sitting-scale));
+  }
   @media (max-width: 1040px) {
     #top { --sitting-x: -6.5vw; }
   }
@@ -213,7 +233,7 @@
     #top { --sitting-scale: 1.08; --sitting-x: 0px; --sitting-y: calc(50svh - 53px - min(20.52svh, 183.6px)); }
   }
   @keyframes seat-portrait {
-    0%, 20% { transform: translate(var(--sitting-x), var(--sitting-y)) scale(var(--sitting-scale)); }
+    0%, 24% { transform: var(--portrait-start); }
     94%, 100% { transform: none; }
   }
   @keyframes studio-sun {

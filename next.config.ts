@@ -1,7 +1,13 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  async redirects() {
+    return [{
+      source: "/Caesar-Ferdiana-Suwandi-CV.pdf",
+      destination: "/cv/CV.pdf",
+      permanent: false,
+    }];
+  },
 };
 
 export default nextConfig;
