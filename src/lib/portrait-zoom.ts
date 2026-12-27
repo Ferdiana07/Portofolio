@@ -112,20 +112,24 @@ export function contactCamera(section: HTMLElement) {
       for (const element of [hero, studio, portrait, copy, tunnel, canvas]) element.removeAttribute("style");
       hero.removeAttribute("data-zooming");
       hero.removeAttribute("data-closeup");
+      hero.removeAttribute("data-tunnel");
       prepared = false;
       last = -1;
     },
     paint(progress: number) {
+      // Cache while the moon is still small. The return camera stays still
+      // until just before the first tunnel ring is visible, in either direction.
+      if (!prepared && progress > 0 && progress < 1) prepare();
+      progress = Math.max(.36, progress);
       if (last === progress) return;
       last = progress;
-      // Prepare under the tunnel, well before the eye becomes visible.
-      if (!prepared && progress > .4 && progress < 1) prepare();
       const travel = (1 - progress) * .76;
       const finish = Math.min(1, travel / .115);
       const mix = travel * finish * (2 - finish);
       const reveal = eyeReveal(mix);
       const zooming = mix > .001;
       hero.toggleAttribute("data-zooming", zooming);
+      hero.toggleAttribute("data-tunnel", progress > .36 && progress < .73);
       hero.toggleAttribute("data-closeup", progress > .53 && zooming);
       copy.style.pointerEvents = reveal.copy < .5 ? "none" : "";
       copy.style.opacity = String(reveal.copy);

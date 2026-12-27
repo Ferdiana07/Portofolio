@@ -22,7 +22,26 @@
   inset: 0;
   opacity: 0;
 }
-.night-paper {
+/* Match the sticky sky pixel for pixel, including the linen tile origin.
+   The mask hides passing text without painting separate blue bands. */
+.night-edges {
+  --top: 82px;
+  --bottom: 94px;
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+  opacity: 0;
+  mask-image: linear-gradient(black var(--top), transparent calc(var(--top) + 46px),
+    transparent calc(100% - var(--bottom) - 50px), black calc(100% - var(--bottom)));
+}
+@media (max-width: 767px) {
+  .night-edges { --top: 66px; --bottom: 90px; }
+}
+@media (max-height: 630px) and (min-width: 640px) {
+  .night-edges { --top: 53px; --bottom: 74px; }
+}
+.night-paper, .night-edges {
   background: radial-gradient(at 15% 78%, #95b4cf29, transparent 55%),
     linear-gradient(148deg, #041c401a, transparent 67%, #02122a26),
     #203e74 url(/images/linen-lapis.webp) center / 216px;
@@ -97,7 +116,8 @@
   z-index: 0;
   background: radial-gradient(#090710 6%, #93595345 32%, transparent 69%);
 }
-.contact-hero .eye-tunnel i { border-color: #ffdfbc54; }
+.contact-hero .eye-tunnel svg { display: block; width: 100%; color: #ffdfbc70; }
+.contact-hero[data-tunnel] .eye-tunnel { will-change: transform, opacity; }
 .contact-email {
   position: relative;
   display: flex;
@@ -219,10 +239,10 @@
 .meridians {
   will-change: transform;
   position: absolute;
-  inset: -52%;
-  width: 204%;
+  inset: -39%;
+  width: 178%;
   color: #f1d8a2;
-  stroke-width: .85;
+  stroke-width: 1.15;
 }
 .lunar-plate {
   /* Sample the painting at double size before zooming in on the craters. */
@@ -244,6 +264,7 @@
   background: radial-gradient(circle at 40% 42%, #0f254bc9, #193462f7 72%), url(/images/linen-lapis.webp) center / 216px;
   box-shadow: -8px -2px 20px #23385878;
 }
+.star-dust { position: absolute; }
 .firmament {
   mask-image: linear-gradient(110deg, black 26%, #0004 55%, #0008);
 }
@@ -264,26 +285,41 @@
   background: #ffdfab;
   box-shadow: 0 0 5px #ffeba5;
 }
-.firmament i:nth-child(6n) {
+.firmament > i:nth-child(6n) {
   width: 12px;
   height: 14px;
   clip-path: polygon(50% 0, 59% 39%, 100% 50%, 59% 59%, 50% 100%, 40% 59%, 0 50%, 40% 40%);
 }
 
+@media (min-width: 961px) and (max-height: 630px) {
+  .observatory { width: min(9vw, 18svh); }
+}
 @media (max-width: 960px), (max-aspect-ratio: 1/1) {
-  .observatory { width: min(28vw, 17svh); }
+  .observatory { width: min(23vw, 17svh); }
   .terrain { width: min(94vw, 76svh); }
   .constellation { left: 49%; top: 21%; width: 34vw; }
   .pollen i:nth-child(2n) { display: none; }
 }
 @media (max-width: 640px) {
   .observatory { width: min(23vw, 13svh); }
-  .firmament i:nth-child(odd) { display: none; }
-  .firmament i:nth-child(6n) { width: 7px; height: 9px; }
+  .firmament > i:nth-child(odd) { display: none; }
+  .firmament > i:nth-child(6n) { width: 7px; height: 9px; }
   .firmament { mask-image: linear-gradient(90deg, #0007, #0003 45%, #000b); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .firmament i:nth-child(3n) {
+  .lunar-hand { animation: lunar-time 96s linear infinite paused; transform-origin: center; }
+  @keyframes lunar-time { to { transform: rotate(1turn); } }
+  .star-dust {
+    inset: 14% 6% 12% 4%;
+    opacity: .7;
+    animation: star-drift 12s ease-in-out infinite alternate paused;
+  }
+  .star-dust i:nth-child(3n) { width: 3px; height: 3px; }
+  @keyframes star-drift {
+    from { transform: translate(-3vw, 6svh); opacity: .4; }
+    to { transform: translate(4vw, -5svh); opacity: .9; }
+  }
+  .firmament > i:nth-child(6n) {
     animation-name: starlight;
     animation-iteration-count: infinite;
     animation-direction: alternate;
@@ -306,7 +342,8 @@
   }
   .constellation { animation: celestial-drift 18s ease-in-out infinite alternate paused; }
   .journey[data-active=experience][data-motion-paused=false] .pollen i,
-  .journey[data-active=certifications][data-motion-paused=false] .firmament :is(.constellation, i:nth-child(3n)) {
+  .journey[data-active=certifications][data-motion-paused=false]:not([data-hidden=true])
+    :is(.constellation, .lunar-hand, .star-dust, .firmament > i:nth-child(6n)) {
     animation-play-state: running;
   }
   @keyframes celestial-drift { to { transform: translate(-2vw, 1.5svh) rotate(7deg); } }

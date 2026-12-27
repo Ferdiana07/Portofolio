@@ -36,6 +36,7 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
     const rail = root.querySelector<SVGRectElement>(".journey-rail rect");
     const progressBar = root.querySelector<HTMLElement>(".journey-rail");
     const cue = root.querySelector<HTMLElement>(".journey-cue-text");
+    const nightEdges = frame.querySelector<HTMLElement>(".night-edges")!;
     const chrome = [...document.querySelectorAll<HTMLElement>(".site-nav, .journey-dock")];
     const palettes = chapters.map(chapter => ({
       "--chapter-ground": chapter.background,
@@ -337,6 +338,12 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       lastBottom = bottom;
       lastExposure = exposure;
       lastShadow = shadow;
+      // Use viewport-aligned linen over scrolling type, then let the actual
+      // moon, tunnel and portrait reach the controls during the passage.
+      const dusk = Math.min(top, bottom) - firstFolio - 1;
+      const night = reduce.matches ? 0 : Math.max(0, Math.min(1, 2 * dusk - 1));
+      nightEdges.style.opacity = String(night * (1 - exposure));
+      const edgeOpacity = (1 - night) * (1 - exposure) + .27 * exposure;
       chrome.forEach(element => {
         const palette = element.classList.contains("site-nav") ? top : bottom;
         const colorIndex = Math.round(palette);
@@ -346,7 +353,7 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
         const entering = element.dataset.folio !== String(colorIndex)
           || element.dataset.paletteBlend !== blendKey;
         if (blending) element.style.setProperty("--palette-mix", (palette - base).toFixed(3));
-        element.style.setProperty("--edge-exposure", exposure.toFixed(3));
+        element.style.setProperty("--edge-opacity", edgeOpacity.toFixed(3));
         element.style.setProperty("--edge-shadow", shadow.toFixed(3));
         if (!entering) return;
         element.dataset.folio = String(colorIndex);
@@ -421,11 +428,12 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       }
       if (current === firstFolio) folio.hide();
       lastTop = lastBottom = -1;
+      nightEdges.style.removeProperty("opacity");
       chrome.forEach(element => {
         delete element.dataset.folio;
         delete element.dataset.paletteBlend;
         element.style.removeProperty("--palette-mix");
-        element.style.removeProperty("--edge-exposure");
+        element.style.removeProperty("--edge-opacity");
         element.style.removeProperty("--edge-shadow");
       });
       setScrubStart(manual ? Math.min(current, target) : undefined);
@@ -662,7 +670,10 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
     const profileResize = new ResizeObserver(queueCue);
     profileResize.observe(study);
     compact.addEventListener("change", configure);
-    const reducedChange = () => { if (reduce.matches) go(goal, false, true); };
+    const reducedChange = () => {
+      lastTop = lastBottom = -1;
+      if (reduce.matches) go(goal, false, true);
+    };
     reduce.addEventListener("change", reducedChange);
     window.addEventListener("resize", resizeEye);
     window.addEventListener("hashchange", followHash);
@@ -688,11 +699,12 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       window.removeEventListener("popstate", followHash);
       folioPane.removeAttribute("data-arrival");
       delete document.documentElement.dataset.journey;
+      nightEdges.style.removeProperty("opacity");
       chrome.forEach(element => {
         delete element.dataset.folio;
         delete element.dataset.paletteBlend;
         element.style.removeProperty("--palette-mix");
-        element.style.removeProperty("--edge-exposure");
+        element.style.removeProperty("--edge-opacity");
         element.style.removeProperty("--edge-shadow");
         delete element.dataset.transitioning;
         for (const name of names) element.style.removeProperty(name);
@@ -718,6 +730,7 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
           <div className="atelier-leaf" />
         </div>
         <EyeTunnel />
+        <div className="night-edges" aria-hidden="true" />
         <div className="journey-dock" role="group" aria-label="Kontrol perjalanan">
           <div className="journey-status">
             <span className="journey-current">{chapters[active].label}</span>

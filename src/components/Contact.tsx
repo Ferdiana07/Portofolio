@@ -10,7 +10,7 @@ export default function Contact() {
     <section id="contact" className="folio postscript" aria-labelledby="post-heading" tabIndex={-1}>
       <div className="dream-hero contact-hero">
         <HeroPortrait />
-        <EyeTunnel />
+        <EyeTunnel compact />
         <div className="portrait-hero-content">
           <h2 className="portrait-hero-name" id="post-heading">Jangkau <span>saya</span></h2>
           <p className="portrait-hero-bio">

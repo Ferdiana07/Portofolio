@@ -80,7 +80,7 @@ html[data-intro=playing] .intro-screen { animation: none; }
   place-items: center;
   width: min(74vmin, 720px);
   aspect-ratio: 1;
-  font: 550 min(15vw, 16vh, 10rem)/1.4 var(--font-display), Georgia, serif;
+  font: 550 min(14.7vmin, 8.9rem)/1.4 var(--font-display), Georgia, serif;
   letter-spacing: -.055em;
   text-shadow: 0 1px #fff8e6, 0 3px #946745, 2px 5px 3px #100905, 6px 12px 20px #0f0907;
 }
@@ -120,47 +120,34 @@ html[data-intro=playing] .intro-screen { animation: none; }
   letter-spacing: -.08em;
   padding-right: .08em;
 }
-.intro-meter {
+.intro-orbit {
   position: absolute;
-  inset: auto 6vw max(6vh, 24px);
-  display: flex;
-  align-items: center;
-  gap: 1.4rem;
-  font: 500 clamp(1rem, 2vw, 1.6rem)/1 var(--font-geist-mono), monospace;
-}
-.intro-meter > span { min-width: 4ch; text-align: right; }
-.intro-rule {
-  flex: 1;
-  height: 9px;
-  border-radius: 8px;
-  padding: 2px;
-  background: #211813;
-  box-shadow: inset 2px 3px 4px #0c0806, 0 1px 1px #ffe7be55;
-}
-.intro-rule > span {
-  display: block;
+  inset: 0;
+  width: 100%;
   height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #934327, #dc8947, #ffda98);
-  transform-origin: left;
-  transform: scaleX(var(--progress, 0));
+  pointer-events: none;
 }
+html[data-intro=playing] .intro-progress {
+  animation-name: intro-trace;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+@keyframes intro-trace { to { stroke-dashoffset: 0; } }
 /* Prepare the two layers while the signature still covers the home page. */
-.intro-screen.signing:not([hidden]) ~ main .hero-studio,
-.intro-screen.signing:not([hidden]) ~ main .portrait-hero-content {
+.intro-screen.signing:not([hidden]) ~ main #top .hero-studio,
+.intro-screen.signing:not([hidden]) ~ main #top .portrait-hero-content {
   will-change: transform, opacity;
 }
 .intro-screen.signing::before { will-change: opacity; }
 .leaving .intro-title { animation: intro-dissolve .75s cubic-bezier(.4,0,.25,1) forwards; }
-.leaving .intro-meter { animation: intro-hide .35s forwards; }
 .intro-screen.leaving::before {
   animation: intro-reveal var(--reveal-duration) cubic-bezier(.4,0,.38,1) forwards;
 }
-.intro-screen.leaving:not([hidden]) ~ main .hero-studio {
+.intro-screen.leaving:not([hidden]) ~ main #top .hero-studio {
   transform-origin: 64% 40%;
   animation: intro-portrait var(--reveal-duration) cubic-bezier(.28,0,.16,1) both;
 }
-.intro-screen.leaving:not([hidden]) ~ main .portrait-hero-content {
+.intro-screen.leaving:not([hidden]) ~ main #top .portrait-hero-content {
   transform-origin: left center;
   animation: intro-copy var(--reveal-duration) cubic-bezier(.23,.65,.18,1) both;
 }

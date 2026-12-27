@@ -99,20 +99,27 @@ export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
     const settle = ease(arrive, .615, .965) * (1 - ease(depart, .025, .30));
     const rise = ease(arrive, .473, .723);
     const full = ease(depart, .15, .35);
-    const expand = ease(depart, .235, .49) ** 1.45;
+    const expand = ease(depart, .19, .505) ** 1.6;
     const reading = narrow ? ease(progress, 0, .14) : 0;
-    const x = width * (narrow ? .37 + reading * .105 : -.287) * settle;
-    const y = height * (narrow ? -.31 : .216) * settle;
+    const sideBySide = !narrow && height <= 630;
+    const offsetX = sideBySide ? -.125 : -.287;
+    const x = width * (narrow ? .37 + reading * .105 : offsetX) * settle;
+    // Leave room for the navbar on short landscape screens.
+    const centerY = narrow ? Math.max(height * .19, Math.min(126, height * .35))
+      : height * (sideBySide ? .48 : .716);
+    const y = (centerY - height / 2) * settle;
     // Start with the exact projected diameter of the marker (48 map units).
     // The illuminated face appears first, then its shadow sweeps into place.
     const seed = mapWidth * (1 + summitZoom(arrive)) * 48 / 640 / lunarWidth;
-    const size = seed + (1.43 - seed) * rise - settle * (narrow ? .65 : .48);
+    const size = seed + (1.24 - seed) * rise - settle * (narrow ? .46 : .29);
     orbit.style.opacity = String(ease(arrive, .398, .541) * (1 - ease(depart, .448, .53))
       * (narrow ? 1 - settle * (.16 + .59 * reading) : 1));
     orbit.style.transform = `translate3d(${x}px,${y}px,0) scale(${size})`;
-    rings.style.transform = `rotate(${-65 + rise * 58 + progress * 94 + full * 86}deg) scale(${1 + expand * 2})`;
-    rings.style.opacity = String(.84 * ease(arrive, .477, .68) * (1 - ease(depart, .275, .436)));
-    const phase = 108 - 87 * ease(arrive, .51, .763) + progress * 54 + full * 41;
+    // Let the dial slip out of view before the lens fills the screen.
+    rings.style.transform = `rotate(${-18 * (1 - rise) + progress * 24 + full * 8}deg)`;
+    rings.style.opacity = String(.8 * ease(arrive, .477, .68) * (1 - ease(depart, .17, .29)));
+    const phase = 108 - 78 * ease(arrive, .51, .763) + progress * 28 + full * 54;
+    shade.style.opacity = String(1 - ease(depart, .215, .31));
     shade.style.transform = `translate3d(${phase}%, ${-16 * rise}%, 0)`;
     moon.style.transform = `scale(${1 + expand * .88 * Math.hypot(width, height) / lunarWidth})`;
     stars.style.opacity = String(ease(arrive, .27, .64) * (1 - ease(depart, .22, .46)));
@@ -139,7 +146,10 @@ export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
       // Only ease the artwork. Content, links and touch inertia stay native.
       const target = Math.max(ends[0], Math.min(y, offsets[3]));
       const delta = target - previous;
-      const snap = previous < 0 || Math.abs(delta) > height * .75 || Math.abs(delta) < .45;
+      // Fast swipes through the tunnel can span almost a viewport. Reserve
+      // instant jumps for navigation that skips the passage.
+      const jump = height * (Math.min(target, previous) >= ends[2] ? 1.5 : .75);
+      const snap = previous < 0 || Math.abs(delta) > jump || Math.abs(delta) < .45;
       const pos = snap ? target : previous + delta * (1 - Math.exp(-dt / 74));
       const last = previous;
       previous = pos;

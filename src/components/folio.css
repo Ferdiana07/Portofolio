@@ -11,7 +11,7 @@
   content: "";
   position: absolute;
   --fade-size: clamp(22px, 3.7svh, 38px);
-  --feather: calc(var(--fade-size) + 5px + 98px * var(--edge-exposure, 0));
+  --feather: calc(var(--fade-size) + 5px);
   --direction: to top;
   inset: -42px auto calc(-1 * var(--fade-size)) 50%;
   width: calc(100vw + 16px);
@@ -19,15 +19,14 @@
   z-index: -1;
   background: var(--chapter-ground) var(--canvas-weave) center / 74px;
   pointer-events: none;
-  /* Hide type just under the controls, then spread the same gradient
-     across the controls themselves when the artwork fills the viewport. */
+  /* Keep the mask static. Only its opacity changes during the zoom. */
   mask-image: linear-gradient(var(--direction), transparent, #0002 calc(var(--feather) * .2),
     #0008 calc(var(--feather) * .5), #000e calc(var(--feather) * .8), black var(--feather));
-  opacity: calc(1 - .73 * var(--edge-exposure, 0));
+  opacity: var(--edge-opacity, 1);
 }
 .journey-dock[data-folio]::before {
   --fade-size: clamp(36px, 5.5svh, 52px);
-  --feather: calc(var(--fade-size) - 6px + 108px * var(--edge-exposure, 0));
+  --feather: calc(var(--fade-size) - 6px);
   --direction: to bottom;
   inset-block: calc(-1 * var(--fade-size)) -40px;
 }
@@ -301,11 +300,19 @@
   .trail-entry h3.long-name { font-size: 7.4vw; }
   .journey .studies { display: block; padding-block: max(106px, 15svh) max(120px, 20svh); }
   .studies-intro { position: static; padding-top: 0; margin-bottom: 4svh; }
-  .journey .studies-intro h2 { font-size: min(9.2vw, 8svh); }
+  .journey .studies-intro h2 { font-size: min(8.85vw, 8svh); }
   .studies-intro br { display: none; }
   .studies-intro p { max-width: 45ch; margin-top: max(1.4em, 4.5vw); }
   .study-index article { padding: 3.5svh 0; }
 
+}
+@media (min-width: 961px) and (min-aspect-ratio: 3/2) and (max-height: 900px) {
+  .studies-intro { padding-top: 3svh; }
+  .studies-intro p { margin-top: max(1.65em, 4svh); }
+}
+@media (max-height: 630px) and (min-width: 961px) {
+  .studies-intro { padding-top: 0; }
+  .studies-intro p { max-width: 23vw; }
 }
 @media (max-height: 784px) and (min-width: 961px) {
   .work-print { width: min(43vw, 66svh); }

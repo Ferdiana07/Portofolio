@@ -62,26 +62,27 @@ function Relief() {
   );
 }
 
-const graduations = Array.from({ length: 120 }, (_, i) => {
-  const angle = i * Math.PI / 60;
-  const r = i % 10 ? i % 5 ? 173 : 168 : 161;
+const graduations = Array.from({ length: 60 }, (_, i) => {
+  const angle = i * Math.PI / 30;
+  const r = i % 5 ? 177 : 166;
   const at = (radius: number) => [Math.cos(angle), Math.sin(angle)].map(n => Math.round(n * radius)).join(" ");
-  return `M${at(r)}L${at(177)}`;
+  return `M${at(r)}L${at(184)}`;
 }).join("");
 
 function Observatory() {
   return (
     <div className="observatory">
       <svg className="meridians" viewBox="-220 -220 440 440" stroke="currentColor" fill="none">
-        <circle r="181" />
-        <circle r="159" opacity=".56" />
+        <circle r="188" opacity=".68" />
+        <circle r="157" opacity=".45" />
         <path d={graduations} />
-        <ellipse rx="219" ry="94" transform="rotate(-27)" />
-        <ellipse rx="200" ry="137" transform="rotate(53)" opacity=".55" />
-        <g fill="currentColor" stroke="none">
-          <circle cx="195" cy="-100" r="5" />
-          <path d="M0 165Q1 181 16 181Q1 182 0 197Q-1 182-16 181Q-1 181 0 165" />
-          <circle cx="-159" r="3" />
+        {[0, 90, 180, 270].map(angle => (
+          <path key={angle} transform={`rotate(${angle})`} d="M0 -204 3 -190 0 -179 -3 -190Z" fill="currentColor" />
+        ))}
+        <g className="lunar-hand">
+          <path d="M-143 65 A157 157 0 0 1 -111 -111" strokeWidth="2" />
+          <circle cx="-111" cy="-111" r="5" fill="#ffe5ad" />
+          <circle cx="-111" cy="-111" r="10" opacity=".6" />
         </g>
       </svg>
       <div className="lunar-plate"><div className="terminator" /></div>
@@ -96,7 +97,8 @@ export function Landscape() {
     <div className="landscape" aria-hidden="true">
       <div className="night-paper" />
       <div className="firmament">
-        <Motes count={40} />
+        <Motes count={32} />
+        <div className="star-dust"><Motes count={18} /></div>
         <svg viewBox="0 0 280 150" className="constellation" fill="currentColor">
           <path d="M8 93 63 35 113 62 173 47 221 100 262 79 239 132 221 100" stroke="currentColor" strokeWidth=".8" fill="none" />
           {[[8,93],[63,35],[113,62],[173,47],[221,100],[262,79],[239,132]].map(([cx,cy], index) => (

@@ -29,7 +29,6 @@ function staggerLetters(title: HTMLElement) {
 
 export default function Intro() {
   const introRef = useRef<HTMLDivElement>(null);
-  const countRef = useRef<HTMLSpanElement>(null);
   const releaseRef = useRef<() => void>(() => {});
   const pathname = usePathname();
   const finish = useCallback((keyboard = false) => {
@@ -58,24 +57,16 @@ export default function Intro() {
     const screen = introRef.current!;
     const titles = screen.querySelectorAll<HTMLElement>(".intro-greeting");
     titles.forEach(staggerLetters);
-    const fill = screen.querySelector<HTMLElement>(".intro-rule > span")!;
-    const count = countRef.current!;
     screen.hidden = false;
     screen.focus({ preventScroll: true });
 
     let disposed = false;
-    let start: number | undefined;
-    let frame: number;
+    const start = performance.now();
+    let timer: number;
     let current = -1;
 
-    function tick(now: number) {
-      start ??= now;
-      const elapsed = now - start;
-      const progress = Math.min(1, elapsed / loadingDuration);
-      const percent = String(Math.floor(progress * 100));
-      if (count.textContent !== percent) count.textContent = percent;
-      if (elapsed <= loadingDuration) fill.style.transform = `scaleX(${progress})`;
-
+    function tick() {
+      const elapsed = performance.now() - start;
       const index = Math.min(titles.length - 1, Math.floor(elapsed / greetingDuration));
       if (index !== current) {
         titles[current]?.classList.replace("active", "outgoing");
@@ -89,20 +80,20 @@ export default function Intro() {
         return;
       }
       if (elapsed >= exitStart) {
-        fill.style.transform = "scaleX(1)";
         const duration = totalDuration - elapsed;
         document.documentElement.style.setProperty("--reveal-duration", `${duration}ms`);
         screen.classList.add("leaving");
         return;
       }
-      frame = requestAnimationFrame(tick);
+      const next = index === titles.length - 1 ? exitStart : (index + 1) * greetingDuration;
+      timer = window.setTimeout(tick, Math.ceil(next - elapsed));
     }
-    frame = requestAnimationFrame(tick);
+    tick();
     const fallback = window.setTimeout(finish, totalDuration + 1500);
     const cleanup = () => {
       if (disposed) return;
       disposed = true;
-      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
       window.clearTimeout(fallback);
       document.documentElement.style.removeProperty("--reveal-duration");
       release();
@@ -131,6 +122,20 @@ export default function Intro() {
       }}
     >
       <div className="intro-title" aria-hidden="true">
+        <svg className="intro-orbit" viewBox="0 0 200 200" fill="none">
+          <defs>
+            <linearGradient id="intro-brass" x1="0" y1="0" x2="1" y2="1">
+              <stop stopColor="#ffedc1" />
+              <stop offset=".34" stopColor="#cd884f" />
+              <stop offset=".64" stopColor="#ffda96" />
+              <stop offset="1" stopColor="#ad653a" />
+            </linearGradient>
+          </defs>
+          <circle cx="100" cy="100" r="98.8" stroke="#130c09" strokeWidth="2" />
+          <circle className="intro-progress" cx="100" cy="100" r="98.8" transform="rotate(-90 100 100)"
+            pathLength="1" strokeDasharray="1" strokeDashoffset="1" strokeLinecap="round"
+            stroke="url(#intro-brass)" strokeWidth="1.15" style={{ animationDuration: `${loadingDuration}ms` }} />
+        </svg>
         {words.map(([lang, word]) => (
           <span className="intro-greeting" lang={lang} key={word}>
             {Array.from(word, (letter, index) => (
@@ -138,10 +143,6 @@ export default function Intro() {
             ))}
           </span>
         ))}
-      </div>
-      <div className="intro-meter" aria-hidden="true">
-        <div className="intro-rule"><span /></div>
-        <span><span ref={countRef}>0</span>%</span>
       </div>
     </div>
   );
