@@ -325,7 +325,7 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
     let lastTop = -1, lastBottom = -1, lastExposure = -1, lastShadow = -1;
     // Keep the camera continuous without forcing inherited colour styles
     // through every navbar descendant for sub-pixel differences in the mix.
-    const tone = (value: number) => Math.round(value * 80) / 80;
+    const tone = (value: number) => Math.round(value * 56) / 56;
     const folio = folioScroll(folioPane, reduce, (index, progress, top, bottom, exposure, shadow) => {
       announce(index);
       paintProgress(progress);
@@ -399,6 +399,7 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
         const overlay = index === pose.to && pose.mix > 0;
         const visibility = base || overlay ? "visible" : "hidden";
         if (!base && !overlay && panel.style.visibility === "hidden") return;
+        panel.toggleAttribute("data-visible", base || overlay);
         const opacity = base || overlay
           ? String(overlay && studioFrame && pose.from === 2 ? studioFrame.wall : reveal ? (base ? reveal.portrait : reveal.canvas) : 1) : "0";
         if (panel.style.visibility !== visibility) panel.style.visibility = visibility;
@@ -663,10 +664,34 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
     root.addEventListener("touchstart", touchStart, { passive: true });
     root.addEventListener("touchmove", touchMove, { passive: false });
     root.addEventListener("touchend", touchEnd, { passive: true });
+    // Within the native scrollport, keep blocking input listeners off its
+    // ancestor chain. Only the chrome needs to forward wheel gestures.
+    let nativeScroll = false;
+    const syncScrollInput = () => {
+      const native = folioPane.scrollTop > 1 && current === firstFolio;
+      if (native === nativeScroll) return;
+      nativeScroll = native;
+      if (native) {
+        root.removeEventListener("touchmove", touchMove);
+        document.removeEventListener("wheel", wheel);
+        for (const element of chrome) element.addEventListener("wheel", wheel, { passive: false });
+      } else {
+        for (const element of chrome) element.removeEventListener("wheel", wheel);
+        root.addEventListener("touchmove", touchMove, { passive: false });
+        document.addEventListener("wheel", wheel, { passive: false });
+      }
+    };
+    const handleScroll = (event: Event) => {
+      if (event.target === folioPane) {
+        syncScrollInput();
+        if (root.dataset.active !== "contact") return;
+      }
+      queueCue();
+    };
     document.addEventListener("wheel", wheel, { passive: false });
     document.addEventListener("keydown", keyboard);
     document.addEventListener("visibilitychange", visibility);
-    root.addEventListener("scroll", queueCue, { passive: true, capture: true });
+    root.addEventListener("scroll", handleScroll, { passive: true, capture: true });
     const profileResize = new ResizeObserver(queueCue);
     profileResize.observe(study);
     compact.addEventListener("change", configure);
@@ -688,9 +713,10 @@ export default function SceneJourney({ children }: { children: ReactNode }) {
       root.removeEventListener("touchmove", touchMove);
       root.removeEventListener("touchend", touchEnd);
       document.removeEventListener("wheel", wheel);
+      for (const element of chrome) element.removeEventListener("wheel", wheel);
       document.removeEventListener("keydown", keyboard);
       document.removeEventListener("visibilitychange", visibility);
-      root.removeEventListener("scroll", queueCue, true);
+      root.removeEventListener("scroll", handleScroll, true);
       profileResize.disconnect();
       compact.removeEventListener("change", configure);
       reduce.removeEventListener("change", reducedChange);

@@ -61,7 +61,7 @@
   .particles-experience .atmosphere-particle { animation-name: route-drift; animation-duration: 14s; }
   .particles-certifications .atmosphere-particle { animation-name: star-glimmer; animation-duration: 5.5s; }
   .particles-contact .atmosphere-particle { animation-name: message-rise; animation-duration: 16s; }
-  .journey-panel[aria-hidden=false] .atmosphere-particle { animation-play-state: running; }
+  .journey-panel[data-visible] .atmosphere-particle { animation-play-state: running; }
   .journey[data-motion-paused=true] .scene-atmosphere *,.journey[data-hidden=true] .scene-atmosphere * { animation-play-state: paused !important; }
 }
 @keyframes feather-fall { to { transform: translate3d(18px,28px,0) rotate(24deg); } }

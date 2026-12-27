@@ -382,8 +382,8 @@ body:has(.journey:not([data-enhanced=true]) [data-scene=top]) .site-nav[data-sur
     animation: portrait-type 8s steps(var(--type-count)) infinite paused,
       portrait-caret 8s linear infinite paused;
   }
-  html[data-intro=done] .journey[data-motion-paused=false]:not([data-hidden=true], [data-transitioning=true]) {
-    &[data-active=top] #top,
+  html[data-intro=done] .journey[data-motion-paused=false]:not([data-hidden=true]) {
+    & .journey-panel[data-visible] #top,
     &[data-active=contact] .contact-hero:not([data-zooming]) {
       & .portrait-blink { animation: portrait-blink 9.8s ease-in-out infinite; }
       & .portrait-type { animation-play-state: running; }
@@ -409,11 +409,14 @@ body:has(.journey:not([data-enhanced=true]) [data-scene=top]) .site-nav[data-sur
     animation: portrait-breathe 5.4s ease-in-out infinite paused;
   }
   .portrait-head { animation: portrait-nod 5.4s ease-in-out infinite paused; }
-  html[data-intro=done] .journey[data-motion-paused=false]:not([data-hidden=true], [data-transitioning=true]) {
-    &[data-active=top] #top,
+  html[data-intro=done] .journey[data-motion-paused=false]:not([data-hidden=true]) {
+    & .journey-panel[data-visible] #top,
     &[data-active=contact] .contact-hero:not([data-zooming]) {
-      & .portrait-head, & .portrait-paint::after, & .hero-studio-light,
-      & .hero-dust i { animation-play-state: running; }
+      & .portrait-head, & .portrait-paint::after { animation-play-state: running; }
+    }
+    & .journey-panel[data-visible] #top,
+    &[data-active=contact] .contact-hero {
+      & .hero-studio-light, & .hero-dust i { animation-play-state: running; }
     }
   }
 }

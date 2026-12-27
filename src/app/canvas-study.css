@@ -19,8 +19,8 @@
 .music-control[data-enabled=false] .sound-toggle { border-radius: 999px; padding-inline: 13px; background: var(--neu-surface); box-shadow: var(--neu-flat-sm); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .journey-panel[aria-hidden=false] .relief-one { animation: relief-drift 24s ease-in-out infinite alternate; }
-  .journey[data-active=projects] .atmosphere-projects .atmosphere-linework { animation: contour-drift 26s ease-in-out infinite alternate; }
+  .journey-panel[data-visible] .relief-one { animation: relief-drift 24s ease-in-out infinite alternate; }
+  .journey-panel[data-visible] .atmosphere-projects .atmosphere-linework { animation: contour-drift 26s ease-in-out infinite alternate; }
   .journey[data-motion-paused=true] .ambient-loop,.journey[data-hidden=true] .ambient-loop { animation-play-state: paused !important; }
 }
 @keyframes relief-drift { to { transform: translate3d(-16px,18px,0); } }

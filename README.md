@@ -54,7 +54,7 @@ Situs dibangun dengan Next.js App Router, React, dan TypeScript. Animasi menggun
 | [src/lib/portrait-zoom.ts](src/lib/portrait-zoom.ts) | Titik fokus mata dan perpindahan dari terowongan ke potret |
 | [public/images/projects](public/images/projects) | Tangkapan layar dan logo projek |
 
-Untuk mengganti CV, simpan PDF di `public/` dan sesuaikan `profile.resume`. Untuk menambahkan gambar sertifikat, gunakan nama berkas yang sama dengan `id` sertifikat di `public/certificates/`, misalnya `google-ai.webp`. Format yang didukung ialah WebP, PNG, JPG, dan JPEG. Bangun ulang situs setelah mengubah aset.
+Untuk mengganti CV, perbarui `public/cv/CV.pdf`. Gambar sertifikat disimpan per bidang di `public/certificates/`. Ikuti [panduan menambah sertifikat](public/certificates/README.md) untuk memilih folder, nama gambar, dan data yang ditampilkan. Bangun ulang situs setelah mengubah aset.
 
 ## Kredit
 

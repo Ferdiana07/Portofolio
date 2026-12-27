@@ -274,6 +274,7 @@ export const skillCategories = [
 export const certificationCategories = [
   {
     title: "Artificial Intelligence",
+    folder: "ai",
     items: [
       { id: "google-ai", name: "Google AI Professional Certificate", issuer: "Google" },
       { id: "ai-agent", name: "Build an AI Agent", issuer: "IBM" },
@@ -283,6 +284,7 @@ export const certificationCategories = [
   },
   {
     title: "Fullstack Developer",
+    folder: "fullstack",
     items: [
       { id: "mern", name: "Fullstack Development MERN Lastmile 2026", issuer: "SmartBridge" },
       { id: "assistant-web", name: "Assistant Web Developer", issuer: "Digital Talent Academy" },
@@ -291,20 +293,23 @@ export const certificationCategories = [
   },
   {
     title: "Cloud",
+    folder: "cloud",
     items: [
       { id: "aws-cloud", name: "AWS Cloud Practitioner", issuer: "AWS" },
     ],
   },
   {
     title: "Cyber Security",
+    folder: "cyber-security",
     items: [
+      { id: "pre-security", name: "Pre Security", issuer: "TryHackMe" },
       { id: "security-risk", name: "Manage Security Risk", issuer: "Google" },
       { id: "cybersecurity", name: "Foundations of Cybersecurity", issuer: "Google" },
-      { id: "information-security", name: "Introduction to Information Security Course", issuer: "Cyber Academy" },
     ],
   },
   {
     title: "Database",
+    folder: "database",
     items: [
       { id: "database-design", name: "Database Design", issuer: "Oracle" },
       { id: "database-sql", name: "Database Programming with SQL", issuer: "Oracle" },

@@ -194,9 +194,6 @@ body:has(.catalogue-page) { background: #e9e7de; }
 @media (max-width: 1024px) {
   .site-nav { width: calc(100% - 64px); height: 50px; top: 25px; }
   .header-sound { margin-right: 17px; }
-  .mobile-nav { color: #19372d; background: #f0efdf var(--canvas-weave); border-color: rgba(25,55,45,.2); }
-  .mobile-nav a.is-active { color: #19372d; text-decoration: underline; }
-  .mobile-nav .mobile-cv-link { color: #f2f1df; background: #19372d; }
   .journey .site-shell { width: calc(100% - 70px); }
   .journey .certifications-layout { grid-template-columns: 1fr; gap: 24px; }
   .journey .contact-box-grid { gap: 32px; }

@@ -2,13 +2,15 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { ArrowUpRight } from "lucide-react";
 import { certificationCategories, profile } from "@/data/portfolio";
+import { FolioReveal, InkLine } from "./FolioReveal";
+import CertificateRow from "./CertificateRow";
 
 export default function Certifications() {
   const images: Record<string, string> = {};
-  for (const { items } of certificationCategories) {
+  for (const { folder, items } of certificationCategories) {
     for (const { id } of items) {
       const file = ["webp", "png", "jpg", "jpeg"]
-        .map(ext => id + "." + ext)
+        .flatMap(ext => [folder + "/" + id + "." + ext, id + "." + ext])
         .find(name => existsSync(join(process.cwd(), "public", "certificates", name)));
       if (file) images[id] = "/certificates/" + file;
     }
@@ -17,30 +19,34 @@ export default function Certifications() {
   return (
     <section id="certifications" className="folio studies" aria-labelledby="study-heading" tabIndex={-1}>
       <header className="studies-intro">
-        <h2 id="study-heading">
-          Catatan<br /> <span>
-            belajar.
-            <svg aria-hidden="true" viewBox="0 0 320 20" fill="currentColor">
-              <path d="M3 18C67 3 155 0 247 6Q289 8 318 3C289 11 216 10 185 10Q72 9 4 20Z" />
-            </svg>
-          </span>
-        </h2>
-        <p>{total} sertifikat di {certificationCategories.length} bidang, dari dasar AI hingga keamanan siber.</p>
+        <FolioReveal>
+          <InkLine>
+            <h2 id="study-heading">
+              Ruang<br /> <span>belajar.
+                <svg aria-hidden="true" viewBox="0 0 320 20" fill="currentColor">
+                  <path d="M3 18C67 3 155 0 247 6Q289 8 318 3C289 11 216 10 185 10Q72 9 4 20Z" />
+                </svg>
+              </span>
+            </h2>
+          </InkLine>
+          <InkLine>
+            <p>Saya mengumpulkan {total} sertifikat dari {certificationCategories.length} bidang, mulai dari perancangan basis data hingga keamanan siber.</p>
+          </InkLine>
+        </FolioReveal>
       </header>
       <div className="study-index">
         {certificationCategories.map(group => (
           <article key={group.title}>
-            <h3>{group.title}</h3>
-            <ul>
-              {group.items.map(item => (
-                <li key={item.id}>
-                  {images[item.id] ? (
-                    <a href={images[item.id]} target="_blank" rel="noreferrer">{item.name} <ArrowUpRight size={17} /></a>
-                  ) : <span>{item.name}</span>}
-                  <small>{item.issuer}</small>
-                </li>
-              ))}
-            </ul>
+            <FolioReveal>
+              <InkLine horizontal><h3>{group.title}</h3></InkLine>
+              <InkLine>
+                <ul>
+                  {group.items.map(item => (
+                    <CertificateRow key={item.id} {...item} image={images[item.id]} />
+                  ))}
+                </ul>
+              </InkLine>
+            </FolioReveal>
           </article>
         ))}
       </div>

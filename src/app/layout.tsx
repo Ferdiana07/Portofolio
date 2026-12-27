@@ -13,6 +13,7 @@ import "./atmosphere-studies.css";
 import "./cursor-ink.css";
 import "./portrait-hero.css";
 import "./hello-scene.css";
+import "./mobile-menu.css";
 
 const geist = Manrope({
   variable: "--font-geist",

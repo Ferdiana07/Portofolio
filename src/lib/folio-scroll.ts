@@ -39,7 +39,7 @@ export function folioScroll(
 
   const drawTrack = () => {
     track.style.transform = `translate3d(${-x}px,0,0)`;
-    intro.style.setProperty("--shift", -x + "px");
+    intro.style.transform = single ? "" : `translate3d(${-x}px,-11%,0)`;
     woods.forEach((layer, i) => {
       const travel = x * (i ? .68 : .22);
       layer.style.transform = `translate3d(${-(travel % tiles[i])}px,0,0)`;
@@ -75,13 +75,13 @@ export function folioScroll(
     if (reduce.matches) return;
 
     let moving = pass?.moving;
-    if (distance && (y <= distance || x !== distance)) {
+    if (distance && x !== Math.min(y, distance)) {
       const target = Math.min(y, distance);
       // Keep the same gentle follow while scrolling, then bring the prints
       // fully to rest. Tiny residual motion can interfere with focus or taps.
       if (target !== trackTarget) {
         trackTarget = target;
-        remaining = 370;
+        remaining = single ? 310 : 230;
       }
       if (i !== 0 || remaining <= dt || Math.abs(target - x) < .05) {
         remaining = 0;
@@ -125,7 +125,7 @@ export function folioScroll(
     else {
       printEdges.length = 0;
       for (const node of [track, ...prints, ...woods]) node.style.removeProperty("transform");
-      intro.style.removeProperty("--shift");
+      intro.style.removeProperty("transform");
       passages.clear();
     }
     request();
@@ -157,7 +157,19 @@ export function folioScroll(
       pane.scrollTop = offsets[3];
     }
   };
-  const observer = new ResizeObserver(measure);
+  const observer = new ResizeObserver(entries => {
+    // Expanding an inline certificate only moves the end of this chapter
+    // and the contact chapter. Leave the gallery and portrait camera alone.
+    if (offsets.length && entries.length === 1 && entries[0].target === sections[2]) {
+      ends[2] = offsets[2] + sections[2].offsetHeight - height;
+      const contactTop = sections[3].offsetTop;
+      offsets[3] = contactTop + contactRun.offsetHeight;
+      ends[3] = contactTop + sections[3].offsetHeight - height;
+      request();
+      return;
+    }
+    measure();
+  });
   [pane, stage, track, ...sections].forEach(element => observer.observe(element));
   track.addEventListener("focusin", revealFocus);
   sections[3].addEventListener("focusin", revealContact);

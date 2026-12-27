@@ -11,7 +11,7 @@ export default function TravelJournal({ entry, number }: { entry: ExperienceEntr
           <TrainFront size={25} />
           <span>CFS · {entry.period.slice(-4)}</span>
         </div>
-        <small>Catatan {String(number).padStart(2, "0")} / {entry.category}</small>
+        <small>Catatan {String(number).padStart(2, "0")}</small>
         <h2>{entry.name}</h2>
         <strong>{entry.role}</strong>
         {entry.division && <p>{entry.division}</p>}

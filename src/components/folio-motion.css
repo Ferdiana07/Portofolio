@@ -221,7 +221,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .works-stroke { transform-origin: left center; }
-  .journey[data-active=projects]:not([data-hidden=true]) .works-stage .works-stroke {
+  .journey[data-motion-paused=false]:not([data-hidden=true]) .journey-panel[data-visible] .works:not([data-past]) .works-stage .works-stroke {
     animation: tension 4.8s ease-in-out infinite;
   }
   @keyframes tension {
@@ -237,10 +237,10 @@
     background: linear-gradient(90deg, transparent, #ffd796 44%, #fff3cf 50%, #edb471 56%, transparent) 100% 0 / 250% 100%;
     opacity: 0;
   }
-  .journey[data-active=projects]:not([data-hidden=true]) .works-stroke::before {
+  .journey[data-motion-paused=false]:not([data-hidden=true]) .journey-panel[data-visible] .works:not([data-past]) .works-stroke::before {
     animation: thread-light 4.8s ease-in-out infinite;
   }
-  .journey[data-active=projects]:not([data-hidden=true]) .works-stroke::after {
+  .journey[data-motion-paused=false]:not([data-hidden=true]) .journey-panel[data-visible] .works:not([data-past]) .works-stroke::after {
     animation: thread-knot 4.8s ease-in-out infinite;
   }
   @keyframes thread-light {
@@ -259,7 +259,7 @@
   [data-arrival] .works-track {
     animation: lift-prints 790ms cubic-bezier(.22,.74,.21,1) 25ms backwards;
   }
-  .journey[data-active=projects]:not([data-hidden=true]) [data-arrival] .works-stroke {
+  .journey[data-motion-paused=false]:not([data-hidden=true]) .journey-panel[data-visible] [data-arrival] .works:not([data-past]) .works-stroke {
     animation: ink-line 450ms ease-out 325ms backwards, tension 4.8s ease-in-out infinite;
   }
   @keyframes enter-gallery { from { translate: calc(-100% - 9vw) 0; opacity: 0; } }
@@ -279,7 +279,7 @@
 }
 .sill-shadow {
   position: absolute;
-  inset: -15%;
+  inset: 0 0 0 -7%;
   background: linear-gradient(122deg, #5638193b 16%, transparent 18% 36%, #57352124 38% 40%, transparent 42% 61%, #5c392927 64% 66%, transparent 68%),
     linear-gradient(10deg,transparent 26%,#613e2221 29% 32%,transparent 35%);
   mask-image: linear-gradient(105deg,black,transparent 73%);
@@ -291,7 +291,7 @@
   background: url(/images/studio-shade.svg) right top / contain no-repeat;
   transform-origin: 50% 40%;
   scale: -1 1;
-  filter: blur(8px);
+  filter: blur(5px);
   opacity: .12;
 }
 .works .sprig-shadow { inset: -27% auto auto -12%; height: 122%; }
@@ -357,7 +357,7 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .journey[data-active=projects] .works[data-forest] .woodline,
+  .journey-panel[data-visible] .works[data-forest]:not([data-past]) .woodline,
   .works[data-approach] .woodline { will-change: transform; }
   @media (max-width: 700px) {
     .studio-daylight i:nth-of-type(n+16) { display: none; }
@@ -379,20 +379,18 @@
     from { transform: perspective(1200px) rotateX(6deg) translateY(28px) scale(.96); opacity: 0; }
   }
   @keyframes ink-backdrop { from { opacity: 0; } }
-  .journey[data-active=projects] .works .studio-daylight i {
-    animation-name: airborne;
-    animation-iteration-count: infinite;
-    animation-timing-function: ease-in-out;
-  }
-  .journey[data-active=projects] .works .sprig-shadow {
-    animation: dapple 11s ease-in-out infinite alternate;
-  }
-  .journey[data-active=projects] .works .sill-shadow { animation: sidelight 17s ease-in-out infinite alternate; }
-  @media (pointer: coarse), (max-width: 700px) {
-    .journey[data-active=projects] .works :is(.sill-shadow, .sprig-shadow) {
-      animation-play-state: paused;
+  .journey[data-motion-paused=false]:not([data-hidden=true]) .journey-panel[data-visible] .works:not([data-past]) {
+    & .studio-daylight i {
+      animation-name: airborne;
+      animation-iteration-count: infinite;
+      animation-timing-function: ease-in-out;
     }
-    .works .studio-daylight i:nth-of-type(n+9) { display: none; }
+    & .sprig-shadow { animation: dapple 11s ease-in-out infinite alternate; }
+    & .sill-shadow { animation: sidelight 17s ease-in-out infinite alternate; }
+    @media (pointer: coarse), (max-width: 700px) {
+      & .studio-daylight i:nth-of-type(n+9) { display: none; }
+      & .sprig-shadow { filter: none; opacity: .065; }
+    }
   }
   @keyframes airborne {
     0%,100% { opacity: 0; transform: translate(0, 3vh); }

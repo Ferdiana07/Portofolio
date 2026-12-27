@@ -113,9 +113,6 @@
   inset: 0;
   pointer-events: none;
 }
-.journey[data-transitioning=true] :is(.olive-leaves i,.swallows,.swallows svg,.swallows g) {
-  animation-play-state:paused!important;
-}
 .cloud-pass, .swallows { display: none; }
 .journey[data-transitioning=true][data-transition=descent] .cloud-pass { display: block; }
 .cloud-bank { transform: translateY(104%); }
@@ -151,7 +148,7 @@
   .swallows svg { position: absolute; overflow: visible; }
 }
 @media (min-width: 1025px) and (prefers-reduced-motion: no-preference) {
-  .journey[data-active=about][data-motion-paused=false]:not([data-hidden=true]) .swallows {
+  .journey[data-motion-paused=false]:not([data-hidden=true]) .journey-panel[data-visible] .swallows {
     animation: flock-glide 15s ease-in-out infinite alternate;
     & svg { animation: swallow-drift ease-in-out infinite alternate; }
     & g { transform-origin: 50px 35px; animation: swallow-beat ease-in-out infinite; }
@@ -213,7 +210,7 @@
   .olive-leaves i:nth-child(n+45) { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .journey[data-active=about][data-motion-paused=false]:not([data-hidden=true]) .olive-leaves i {
+  .journey[data-motion-paused=false]:not([data-hidden=true]) .journey-panel[data-visible] .olive-leaves i {
     animation-play-state: running;
   }
 }

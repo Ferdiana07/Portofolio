@@ -25,8 +25,14 @@ export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
   const rings = land.querySelector<SVGSVGElement>(".meridians")!;
   const eclipse = land.querySelector<HTMLElement>(".eclipse")!;
   const nightfall = land.querySelector<HTMLElement>(".nightfall")!;
+  const caption = sections[2].querySelector<HTMLElement>(".studies-intro")!;
   const contact = contactCamera(sections[3]);
+  // Sample the fixed SVG in local coordinates before any animation writes.
+  // The marker can now follow the route without asking for layout mid-frame.
   const route = path.getTotalLength();
+  const samples = 256;
+  const points = Array.from({ length: samples + 1 }, (_, i) => path.getPointAtLength(route * i / samples));
+  let lastProgress = -1;
   const stage = sections[0].querySelector<HTMLElement>(".works-stage")!;
   const title = stage.querySelector<HTMLElement>(".works-intro")!;
   const prints = stage.querySelector<HTMLElement>(".works-track")!;
@@ -50,6 +56,10 @@ export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
       }
     }
     sections[0].removeAttribute("data-approach");
+    sections[0].removeAttribute("data-past");
+    land.removeAttribute("data-map");
+    land.removeAttribute("data-sky");
+    caption.style.removeProperty("opacity");
     contact.clear();
     previous = lastZoom = -1;
     approaching = false;
@@ -91,8 +101,14 @@ export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
     pollen.style.opacity = String(arrive * (1 - ease(depart, .22, .52)));
     glint.style.opacity = String(ease(depart, .31, .466));
     mark.style.opacity = String(1 - ease(depart, .47, .586));
-    const point = path.getPointAtLength(route * progress);
-    mark.style.transform = `translate3d(${point.x * 2}%,${point.y * 2}%,0) rotate(${progress * 90}deg)`;
+    if (progress === lastProgress) return;
+    lastProgress = progress;
+    const t = progress * samples;
+    const i = Math.min(samples - 1, Math.floor(t));
+    const a = points[i], b = points[i + 1];
+    const px = a.x + (b.x - a.x) * (t - i);
+    const py = a.y + (b.y - a.y) * (t - i);
+    mark.style.transform = `translate3d(${px * 2}%,${py * 2}%,0) rotate(${progress * 90}deg)`;
   }
 
   function sky(arrive: number, progress: number, depart: number) {
@@ -102,11 +118,13 @@ export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
     const expand = ease(depart, .19, .505) ** 1.6;
     const reading = narrow ? ease(progress, 0, .14) : 0;
     const sideBySide = !narrow && height <= 630;
-    const offsetX = sideBySide ? -.125 : -.287;
-    const x = width * (narrow ? .37 + reading * .105 : offsetX) * settle;
+    // Align the outer brass ring with the left edge of the heading.
+    const gutter = Math.max(width * .07, (width - 1380) / 2);
+    const desktopX = sideBySide ? width * .375 : gutter + lunarWidth * .86;
+    const x = (narrow ? width * (.37 + reading * .105) : desktopX - width / 2) * settle;
     // Leave room for the navbar on short landscape screens.
     const centerY = narrow ? Math.max(height * .19, Math.min(126, height * .35))
-      : height * (sideBySide ? .48 : .716);
+      : height * (sideBySide ? .48 : .26);
     const y = (centerY - height / 2) * settle;
     // Start with the exact projected diameter of the marker (48 map units).
     // The illuminated face appears first, then its shadow sweeps into place.
@@ -136,6 +154,7 @@ export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
       width = w;
       height = h;
       narrow = width <= 960 || height >= width;
+      caption.style.removeProperty("opacity");
       mapWidth = terrain.offsetWidth;
       lunarWidth = Math.max(1, orbit.offsetWidth);
       previous = lastZoom = -1;
@@ -156,6 +175,13 @@ export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
       const travel = (i: number) => clamp((pos - ends[i]) / Math.max(1, offsets[i + 1] - ends[i]));
       const read = (i: number) => clamp((pos - offsets[i]) / Math.max(1, ends[i] - offsets[i]));
       const trees = travel(0), ascent = travel(1), returnTrip = travel(2);
+      // Text follows native scroll, the dial has inertia. Fade before either
+      // reaches the caption, including when reversing a fast swipe.
+      if (!narrow && height > 630) {
+        const leave = (Math.max(y, pos) - ends[2]) / height;
+        const opacity = String(ease(ascent, .53, .72) * (1 - ease(leave, 0, .33)));
+        if (caption.style.opacity !== opacity) caption.style.opacity = opacity;
+      }
       const inForest = y > ends[0] && y < offsets[1];
       if (inForest !== approaching) {
         approaching = inForest;
@@ -165,7 +191,12 @@ export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
         if (zoomEnd < 1) forest(trees);
         // Stop updating the SVG once the summit has dissolved. A jump via
         // navigation still sets both endpoints in a single frame.
-        if (last < offsets[2] || pos <= offsets[2]) {
+        const mapStart = offsets[1] - height;
+        const mapEnd = ends[1] + (offsets[2] - ends[1]) * .76;
+        sections[0].toggleAttribute("data-past", pos >= offsets[1] && y >= offsets[1]);
+        land.toggleAttribute("data-map", pos >= mapStart && pos <= mapEnd);
+        land.toggleAttribute("data-sky", ascent > .22 && returnTrip < .55);
+        if (last < 0 || (Math.max(last, pos) >= mapStart && Math.min(last, pos) <= mapEnd)) {
           map(read(1), ascent, ease(pos, offsets[1] - height * .76, offsets[1] + height * .08));
           night.style.opacity = String(nightMix(ascent));
         }
@@ -175,6 +206,7 @@ export function createPassages(pane: HTMLElement, sections: HTMLElement[]) {
         if (last < 0 || (Math.max(last, pos) >= ends[1] && Math.min(last, pos) <= nightEnd)) {
           sky(ascent, read(2), returnTrip);
         }
+        if (ascent === 1 && returnTrip === 0) contact.warm();
         contact.paint(returnTrip);
       }
       const moving = !snap;

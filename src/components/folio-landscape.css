@@ -152,7 +152,7 @@
   border-radius: 12px;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .journey[data-active=contact][data-motion-paused=false] .contact-hero:not([data-zooming]) {
+  .journey[data-active=contact][data-motion-paused=false]:not([data-hidden=true]) .contact-hero {
     & .hero-studio-light::before { animation: window-light 16s ease-in-out infinite alternate; }
   }
   @keyframes window-light { to { transform: translateX(54%); } }
@@ -223,7 +223,7 @@
   opacity: .36;
 }
 .pollen i:nth-child(3n) { width: 3px; }
-.journey:is([data-active=experience], [data-active=certifications]) :is(.terrain, .relief) {
+.landscape[data-map] :is(.terrain, .relief) {
   will-change: transform;
 }
 
@@ -231,13 +231,13 @@
 .observatory {
   top: 50%;
   left: 50%;
-  width: min(16vw, 20svh);
+  width: min(13vw, 16svh);
   aspect-ratio: 1;
   translate: -50% -50%;
   opacity: 0;
 }
+.landscape[data-sky] :is(.meridians, .lunar-plate) { will-change: transform; }
 .meridians {
-  will-change: transform;
   position: absolute;
   inset: -39%;
   width: 178%;
@@ -246,7 +246,6 @@
 }
 .lunar-plate {
   /* Sample the painting at double size before zooming in on the craters. */
-  will-change: transform;
   position: absolute;
   inset: -50%;
   scale: .5;
@@ -292,7 +291,7 @@
 }
 
 @media (min-width: 961px) and (max-height: 630px) {
-  .observatory { width: min(9vw, 18svh); }
+  .observatory { width: min(8vw, 18svh); }
 }
 @media (max-width: 960px), (max-aspect-ratio: 1/1) {
   .observatory { width: min(23vw, 17svh); }
@@ -341,8 +340,8 @@
     to { transform: translate3d(3vw, -14svh, 0); }
   }
   .constellation { animation: celestial-drift 18s ease-in-out infinite alternate paused; }
-  .journey[data-active=experience][data-motion-paused=false] .pollen i,
-  .journey[data-active=certifications][data-motion-paused=false]:not([data-hidden=true])
+  .journey[data-motion-paused=false]:not([data-hidden=true]) .journey-panel[data-visible] .landscape[data-map] .pollen i,
+  .journey[data-motion-paused=false]:not([data-hidden=true]) .journey-panel[data-visible] .landscape[data-sky]
     :is(.constellation, .lunar-hand, .star-dust, .firmament > i:nth-child(6n)) {
     animation-play-state: running;
   }

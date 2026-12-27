@@ -74,11 +74,12 @@ export function contactCamera(section: HTMLElement) {
   let eye: Eye;
   let last = -1;
   let prepared = false;
+  let pending: number | undefined;
 
   // Cache the full painting, including its feathered edges, in source pixels.
   // From the pupil to the jacket only the compositor moves this one bitmap.
   function prepare() {
-    if (!context || !painting.naturalWidth) return;
+    if (prepared || !context || !painting.naturalWidth) return;
     const { art, bounds, left, top } = eye;
     canvas.width = painting.naturalWidth;
     canvas.height = painting.naturalHeight;
@@ -108,7 +109,18 @@ export function contactCamera(section: HTMLElement) {
       prepared = false;
       last = -1;
     },
+    warm() {
+      // The contact image is already on the page. Draw its masked copy
+      // during an idle slot while the visitor reads the certificates.
+      if (prepared || pending !== undefined || !window.requestIdleCallback) return;
+      pending = window.requestIdleCallback(() => {
+        pending = undefined;
+        prepare();
+      });
+    },
     clear() {
+      if (pending !== undefined) window.cancelIdleCallback(pending);
+      pending = undefined;
       for (const element of [hero, studio, portrait, copy, tunnel, canvas]) element.removeAttribute("style");
       hero.removeAttribute("data-zooming");
       hero.removeAttribute("data-closeup");

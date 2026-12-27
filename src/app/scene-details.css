@@ -4,7 +4,6 @@ html[data-journey=on] .footer { display: none; }
 .journey[data-enhanced=true] { height: 100svh; }
 .journey[data-enhanced=true] .journey-frame { position: fixed; inset: 0; height: 100svh; }
 .journey[data-enhanced=true] .scene-body,.certificate-cards-grid { overscroll-behavior-y: contain; }
-.mobile-nav { max-height: calc(100svh - 110px); overflow-y: auto; overscroll-behavior: contain; }
 .journey-scroll-cue { display: inline-flex; align-items: center; gap: 7px; }
 .journey[data-navigation=arrows] .journey-status { flex-direction: column; align-items: flex-start; gap: 3px; }
 .journey[data-navigation=arrows] .journey-scroll-cue { display: flex; font-size: .57rem; }
@@ -37,7 +36,6 @@ html[data-journey=on] .footer { display: none; }
 .atmosphere-contact .ornament-1 { top: 36%; right: 2%; }
 .atmosphere-contact .ornament-2 { bottom: 20%; left: 3%; }
 @media (prefers-reduced-motion: no-preference) {
-  .journey[data-transitioning=true] .scene-atmosphere * { animation-play-state: paused !important; }
   .journey[data-transitioning=true] .journey-panel[data-transition-role=incoming] .scene-body { --scene-enter-x: 0px; --scene-enter-y: 0px; --scene-enter-scale: .992; --scene-enter-rotate: 0deg; animation: scene-content-arrive .64s cubic-bezier(.22,.78,.22,1) both; }
   .journey[data-transitioning=true][data-transition=iris] .journey-panel[data-transition-role=incoming] .scene-body { --scene-enter-y: 12px; --scene-enter-scale: .988; }
   .journey[data-transitioning=true][data-transition=fold][data-direction=forward] .journey-panel[data-transition-role=incoming] .scene-body { --scene-enter-x: 16px; }
@@ -55,7 +53,7 @@ html[data-journey=on] .footer { display: none; }
   .atmosphere-contact .scene-ornament { animation: message-drift 12s ease-in-out infinite alternate paused; }
   .scene-ornament.ornament-2 { animation-delay: -7s; }
   .scene-ornament.ornament-3 { animation-delay: -12s; }
-  .journey-panel[aria-hidden=false] .scene-ornament { animation-play-state: running; }
+  .journey-panel[data-visible] .scene-ornament { animation-play-state: running; }
   .journey[data-motion-paused=true] .scene-ornament,.journey[data-hidden=true] .scene-ornament { animation-play-state: paused !important; }
 }
 @keyframes scene-content-arrive { from { opacity: .8; transform: translate3d(var(--scene-enter-x),var(--scene-enter-y),0) scale(var(--scene-enter-scale)) rotate(var(--scene-enter-rotate)); } to { opacity: 1; transform: translate3d(0,0,0) scale(1) rotate(0deg); } }
