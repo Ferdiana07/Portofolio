@@ -12,7 +12,7 @@ export const profile = {
   github: "https://github.com/Ferdiana07",
   linkedin: "https://www.linkedin.com/in/caesarferdianasuwandi/",
   instagram: "https://www.instagram.com/caesarf_",
-  resume: "/Caesar-Ferdiana-Suwandi-CV.pdf",
+  resume: "/cv/CV.pdf",
   certificateUrl: "https://bit.ly/4emv0WP",
 };
 
